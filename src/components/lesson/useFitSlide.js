@@ -3,7 +3,7 @@
 // A slide that asks to scroll (a roadmap, kept in one piece) is left at its own size too.
 import { useLayoutEffect } from 'react'
 
-const SMALLEST = 0.5
+const SMALLEST = 0.6 // below this the text is too small to read, so a slide that still does not fit scrolls a little instead
 const LARGEST = 1.3
 const PHONE = 700
 const DRAWING_WIDTH = 1216

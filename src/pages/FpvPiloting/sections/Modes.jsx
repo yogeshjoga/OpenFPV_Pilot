@@ -214,7 +214,7 @@ export default function Modes() {
       </Block>
       ) },
 
-      { id: 'compare', label: 'Compare', node: (
+      { id: 'compare', label: 'Compare, with pros and cons', node: (
         <Block title="Compare all the modes" intro="The same things, side by side.">
         <div className={styles.tableWrap}>
           <table className={styles.compare}>
@@ -234,11 +234,6 @@ export default function Modes() {
             </tbody>
           </table>
         </div>
-      </Block>
-      ) },
-
-      { id: 'pros', label: 'Pros and cons', node: (
-        <Block title="Pros and cons of each mode">
         <div className={styles.proscons}>
           {MODES.map((m) => (
             <article key={m.id} className={styles.pcCard} style={{ '--c': m.color }}>

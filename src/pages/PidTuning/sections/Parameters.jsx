@@ -40,34 +40,31 @@ function Detail({ p }) {
   )
 }
 
-// the settings of one group: pick a name, read about it
-function Group({ group }) {
-  const items = PARAMETERS.filter((p) => p.group === group.id)
-  const [picked, setPicked] = useState(items[0].id)
-  return (
-    <div className={styles.browser}>
-      <div className={styles.names}>
-        <h3>{group.label}</h3>
-        {items.map((p) => <button key={p.id} type="button" aria-pressed={picked === p.id} onClick={() => setPicked(p.id)}>{p.name}</button>)}
-      </div>
-      <Detail p={items.find((p) => p.id === picked)} />
-    </div>
-  )
-}
-
-// search every setting at once
-function Finder() {
+// every setting in one place: search or pick a group, pick a name, read about it
+function Explorer() {
+  const [group, setGroup] = useState('all')
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState(PARAMETERS[0].id)
   const q = query.trim().toLowerCase()
-  const shown = PARAMETERS.filter((p) => !q || `${p.name} ${p.short} ${p.where}`.toLowerCase().includes(q))
+  const shown = PARAMETERS.filter((p) => (group === 'all' || p.group === group) && (!q || `${p.name} ${p.short} ${p.where}`.toLowerCase().includes(q)))
   const current = shown.find((p) => p.id === picked) ?? shown[0]
+  const choose = (id) => { setGroup(id); setQuery('') }
   return (
     <div className={styles.finder}>
-      <label className={styles.search}>
-        <Search size={16} aria-hidden="true" />
-        <input type="search" placeholder="Search a parameter, for example D or filter" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search parameters" />
-      </label>
+      <div className={styles.tools}>
+        <label className={styles.search}>
+          <Search size={16} aria-hidden="true" />
+          <input type="search" placeholder="Search a parameter, for example D or filter" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search parameters" />
+        </label>
+        <div className={styles.groups} role="tablist" aria-label="Parameter groups">
+          <button type="button" role="tab" aria-selected={group === 'all'} onClick={() => choose('all')}>All ({PARAMETERS.length})</button>
+          {GROUPS.map((g) => (
+            <button key={g.id} type="button" role="tab" aria-selected={group === g.id} onClick={() => choose(g.id)}>
+              {g.label} ({PARAMETERS.filter((p) => p.group === g.id).length})
+            </button>
+          ))}
+        </div>
+      </div>
       <div className={styles.chips}>
         {shown.map((p) => <button key={p.id} type="button" aria-pressed={current?.id === p.id} onClick={() => setPicked(p.id)}>{p.name}</button>)}
       </div>
@@ -84,8 +81,7 @@ export default function Parameters() {
       title="Every tuning parameter, explained"
       intro="What each setting does, what happens when you raise or lower it, the pros and cons, a typical value to start from, and where to find it in Betaflight Configurator. Typical values are for a 5-inch freestyle quad."
     >
-      {GROUPS.map((g) => <div key={g.id} data-lesson={g.label}><Group group={g} /></div>)}
-      <div data-lesson="Find a parameter"><Finder /></div>
+      <div data-lesson="The parameter explorer"><Explorer /></div>
     </Section>
   )
 }

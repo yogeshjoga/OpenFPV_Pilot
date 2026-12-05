@@ -157,15 +157,51 @@
   }
 }
 
-/* ---- what one term does ---- */
+/* ---- the P / I / D tabs: the explanation beside its two graphs ---- */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.tab {
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+}
+
+.termGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
 
 .termInfo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(23.75rem, 100%), 1fr));
-  gap: var(--space-6);
-  padding: var(--space-5);
-  font-size: var(--text-base);
-  line-height: 1.65;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.6;
   color: var(--color-text-secondary);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
@@ -173,14 +209,31 @@
   box-shadow: var(--shadow-card);
 }
 
-.termInfo > div {
-  display: grid;
-  gap: var(--space-4);
-  align-content: start;
-}
-
 .termInfo b {
   color: var(--color-text-primary);
+}
+
+.sense {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  line-height: 1.4;
+  color: var(--color-accent-primary);
+}
+
+@container (max-width: 60rem) {
+  .termGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .termInfo {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .termGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .formula {

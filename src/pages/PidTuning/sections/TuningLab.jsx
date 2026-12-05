@@ -169,6 +169,7 @@ export default function TuningLab() {
       title="Tune it yourself"
       intro="Move the sliders and watch the same drone from the lesson respond. The replay is in slow motion so you can see it. Everything on the right is computed from the same physics as the graphs above."
     >
+      {/* the drone, the sliders and what they do, all on one slide */}
       <div data-lesson="The tuning bench">
         <div className={styles.top}>
           <div className={styles.left}>
@@ -246,42 +247,39 @@ export default function TuningLab() {
               </label>
             </details>
           </div>
-        </div>
 
-      </div>
-
-      <div data-lesson="Results: numbers and graphs">
-        <div className={styles.results}>
-          <div className={styles.cards}>
-            {cards.map(([label, value, t, text]) => (
-              <div key={label} className={styles.metric} data-tone={t}>
-                <span className={styles.metricLabel}>{label}</span>
-                <b>{value}</b>
-                <span className={styles.metricText}>{text}</span>
-              </div>
-            ))}
-          </div>
-          {diagnosis && (
-            <div className={styles.diagnosis} data-tone={diagnosis.tone} role="status">
-              <b>{diagnosis.title}</b>
-              <p>{diagnosis.text}</p>
+          <div className={styles.results}>
+            <div className={styles.cards}>
+              {cards.map(([label, value, t, text]) => (
+                <div key={label} className={styles.metric} data-tone={t}>
+                  <span className={styles.metricLabel}>{label}</span>
+                  <b>{value}</b>
+                  <span className={styles.metricText}>{text}</span>
+                </div>
+              ))}
             </div>
-          )}
-          <div className={styles.charts}>
-            <figure className={styles.chartCard}>
-              <figcaption><b>What each term is doing</b><span>P reacts now, I builds slowly and D brakes. The motor command is their sum, limited to the range the motors can give.</span></figcaption>
-              <CurveChart className={styles.chart} label="The P, I and D terms" curves={termsChart.curves} xMax={termsChart.xMax} yMax={termsChart.yMax} yMin={termsChart.yMin} cursor={time} xLabel="time (seconds)" />
-            </figure>
-            <figure className={styles.chartCard}>
-              <figcaption><b>Rotation rate (what the gyro measures)</b><span>D uses this to brake. Sharp changes are the drone speeding up and slowing down.</span></figcaption>
-              <CurveChart className={styles.chart} label="The rotation rate" curves={rateChart.curves} xMax={rateChart.xMax} yMax={rateChart.yMax} yMin={rateChart.yMin} cursor={time} xLabel="time (seconds)" />
-            </figure>
-            <figure className={styles.chartCard}>
-              <figcaption><b>Torque from the motors</b><span>The motor command speeds up one pair of motors and slows the other. That difference twists the drone: torque = I × angular acceleration.</span></figcaption>
-              <CurveChart className={styles.chart} label="The torque from the motors" curves={torqueChart.curves} xMax={torqueChart.xMax} yMax={torqueChart.yMax} yMin={torqueChart.yMin} cursor={time} xLabel="time (seconds)" />
-            </figure>
+            {diagnosis && (
+              <div className={styles.diagnosis} data-tone={diagnosis.tone} role="status">
+                <b>{diagnosis.title}</b>
+                <p>{diagnosis.text}</p>
+              </div>
+            )}
+            <div className={styles.charts}>
+              <figure className={styles.chartCard}>
+                <figcaption><b>What each term is doing</b><span>P reacts now, I builds slowly and D brakes. The motor command is their sum, limited to the range the motors can give.</span></figcaption>
+                <CurveChart className={styles.chart} label="The P, I and D terms" curves={termsChart.curves} xMax={termsChart.xMax} yMax={termsChart.yMax} yMin={termsChart.yMin} cursor={time} xLabel="time (seconds)" />
+              </figure>
+              <figure className={styles.chartCard}>
+                <figcaption><b>Rotation rate (what the gyro measures)</b><span>D uses this to brake. Sharp changes are the drone speeding up and slowing down.</span></figcaption>
+                <CurveChart className={styles.chart} label="The rotation rate" curves={rateChart.curves} xMax={rateChart.xMax} yMax={rateChart.yMax} yMin={rateChart.yMin} cursor={time} xLabel="time (seconds)" />
+              </figure>
+              <figure className={styles.chartCard}>
+                <figcaption><b>Torque from the motors</b><span>The motor command speeds up one pair of motors and slows the other. That difference twists the drone: torque = I × angular acceleration.</span></figcaption>
+                <CurveChart className={styles.chart} label="The torque from the motors" curves={torqueChart.curves} xMax={torqueChart.xMax} yMax={torqueChart.yMax} yMin={torqueChart.yMin} cursor={time} xLabel="time (seconds)" />
+              </figure>
+            </div>
+            <p className={styles.fine}>This is a simplified model of one axis (pitch or roll), with typical, rounded numbers. A real drone adds noise, filters, a battery that sags and air that moves. Use it to build intuition, then confirm with a Blackbox log.</p>
           </div>
-          <p className={styles.fine}>This is a simplified model of one axis (pitch or roll), with typical, rounded numbers. A real drone adds noise, filters, a battery that sags and air that moves. Use it to build intuition, then confirm with a Blackbox log.</p>
         </div>
       </div>
     </Section>

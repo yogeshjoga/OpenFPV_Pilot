@@ -13,7 +13,7 @@ export default function Mind() {
       intro="Good pilots are not born with quick thumbs. They practise in the right way, and they fly with a calm, clear head. Both can be trained."
     >
       <Pages label="Hands and head" items={[
-      { id: 'muscle', label: 'Muscle memory', node: (
+      { id: 'muscle', label: 'Muscle memory, with a four-week plan', scroll: true, node: (
         <Block title="How to build muscle memory fast" intro={MUSCLE.intro}>
         <div className={styles.principles}>
           {MUSCLE.principles.map((p) => (
@@ -23,12 +23,8 @@ export default function Mind() {
             </article>
           ))}
         </div>
-      </Block>
-      ) },
 
-      { id: 'exercises', label: 'Exercises', node: (
-        <Block title="Exercises you can do yourself">
-        <h4 className={styles.sub}><Hand size={18} aria-hidden="true" /> Short, daily, on purpose</h4>
+        <h4 className={styles.sub}><Hand size={18} aria-hidden="true" /> Exercises you can do yourself</h4>
         <div className={styles.exercises}>
           {MUSCLE.exercises.map((e) => (
             <article key={e.title} className={styles.exercise}>
@@ -41,11 +37,8 @@ export default function Mind() {
             </article>
           ))}
         </div>
-      </Block>
-      ) },
 
-      { id: 'plan', label: 'A four-week plan', scroll: true, node: (
-        <Block title="A simple four-week plan">
+        <h4 className={styles.sub}>A simple four-week plan</h4>
         <ol className={styles.plan}>
           {MUSCLE.plan.map((w) => (
             <li key={w.week}>

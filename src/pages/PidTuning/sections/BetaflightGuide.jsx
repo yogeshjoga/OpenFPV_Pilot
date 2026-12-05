@@ -68,16 +68,19 @@ export default function BetaflightGuide() {
         <ConfiguratorMock />
       </Block>
 
-      <Block title="The CLI, in nine commands" intro="The command line is the best way to back up and share a setup.">
-        <dl className={styles.cmds}>
-          {CLI_COMMANDS.map((c) => <div key={c.cmd}><dt><code>{c.cmd}</code></dt><dd>{c.text}</dd></div>)}
-        </dl>
-      </Block>
-      <Block title="Before the first flight" intro="Check every one of these with the props OFF.">
-        <ul className={styles.checklist}>
-          {CHECKLIST.map((c) => <li key={c}><ListChecks size={16} aria-hidden="true" />{c}</li>)}
-        </ul>
-      </Block>
+      {/* side by side: the commands and the checklist that uses them */}
+      <div className={styles.two} data-lesson="The CLI and the first-flight checklist">
+        <Block title="The CLI, in nine commands" intro="The command line is the best way to back up and share a setup.">
+          <dl className={styles.cmds}>
+            {CLI_COMMANDS.map((c) => <div key={c.cmd}><dt><code>{c.cmd}</code></dt><dd>{c.text}</dd></div>)}
+          </dl>
+        </Block>
+        <Block title="Before the first flight" intro="Check every one of these with the props OFF.">
+          <ul className={styles.checklist}>
+            {CHECKLIST.map((c) => <li key={c}><ListChecks size={16} aria-hidden="true" />{c}</li>)}
+          </ul>
+        </Block>
+      </div>
 
       <div data-lesson="Other firmware">
       <Block title="Other firmware" intro="More are on the way. We will explain each in the same way.">
