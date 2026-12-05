@@ -6,7 +6,7 @@
 // Each slide is sized to the screen (see useFitSlide), and the page has its own bar in place of the site's navigation.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, List, Maximize2, Minimize2, Moon, Sun, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, GraduationCap, List, Maximize2, Minimize2, Moon, Sun, X } from 'lucide-react'
 import useUIStore from '@store/useUIStore'
 import { NAV_LINKS } from '@config/constants'
 import { FoldExplanations } from './foldContext.js'
@@ -28,7 +28,9 @@ const titleOf = (el, i) => {
 
 const NO_SLIDES = []
 // the lessons of the Academy, for moving from one to the next without the site's navigation
-const LESSONS = NAV_LINKS.find((l) => l.label === 'Academy')?.subLinks.filter((l) => l.group === 'Learn') ?? []
+const ACADEMY = NAV_LINKS.find((l) => l.label === 'Academy')?.subLinks ?? []
+const LESSONS = ACADEMY.filter((l) => l.group === 'Learn')
+const PRACTICE = ACADEMY.filter((l) => l.group === 'Practise')
 
 const typing = (target) => target instanceof Element && Boolean(target.closest('input, select, textarea, [contenteditable="true"], [role="slider"], [role="tablist"], [role="radiogroup"]'))
 
@@ -98,6 +100,11 @@ export default function LessonDeck({ course, chapters, note }) {
 
   const lastSlide = list.length - 1
   const ready = list.length > 0 // while a chapter is still being drawn, moving on would skip it
+  const lessonIndex = LESSONS.findIndex((l) => l.path === pathname)
+  const nextLesson = LESSONS[lessonIndex + 1]
+  const previousLesson = lessonIndex > 0 ? LESSONS[lessonIndex - 1] : null
+  const atEnd = list.length > 0 && slide === lastSlide && chapterIndex === chapters.length - 1
+  const atStart = slide === 0 && chapterIndex === 0
   const hasNext = slide < lastSlide || chapterIndex < chapters.length - 1
   const hasPrevious = slide > 0 || chapterIndex > 0
   const next = useCallback(() => {
@@ -143,16 +150,31 @@ export default function LessonDeck({ course, chapters, note }) {
 
   return (
     <div ref={root} className={styles.deck} data-deck data-pseudo={pseudo || undefined} data-full={full || undefined}>
+      {/* the Academy: every lesson, in order, and the way back to the website */}
+      <nav className={styles.academy} aria-label="Academy lessons">
+        <Link to="/" className={styles.exit}><ChevronLeft size={16} aria-hidden="true" /><span>Website</span></Link>
+        <span className={styles.academyName}><GraduationCap size={16} aria-hidden="true" /> Academy</span>
+        <ol className={styles.lessons}>
+          {LESSONS.map((l, i) => (
+            <li key={l.path}>
+              <Link to={l.path} aria-current={l.path === pathname ? 'page' : undefined}><span>{i + 1}</span>{l.label}</Link>
+            </li>
+          ))}
+        </ol>
+        {PRACTICE.length > 0 && (
+          <div className={styles.practice}>
+            <span>Practise</span>
+            {PRACTICE.map((l) => <Link key={l.path} to={l.path}>{l.label}</Link>)}
+          </div>
+        )}
+      </nav>
       <header className={styles.top}>
         <button type="button" className={styles.listButton} onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-label="Chapters and slides">
           {menu ? <X size={18} aria-hidden="true" /> : <List size={18} aria-hidden="true" />}
         </button>
-        <Link to="/" className={styles.home} title="Back to the website" aria-label="EGIRE Robotics home">
-          <img src="/icon-192.png" alt="" width="32" height="32" />
-        </Link>
         <div className={styles.names}>
           <h1 className={styles.course}>{course}</h1>
-          <p className={styles.where}>Chapter {chapterIndex + 1} of {chapters.length}: {chapter.title}</p>
+          <p className={styles.where}>{lessonIndex >= 0 && `Lesson ${lessonIndex + 1} of ${LESSONS.length} · `}Chapter {chapterIndex + 1} of {chapters.length}: {chapter.title}</p>
         </div>
         <button type="button" className={styles.themeButton} onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
           {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
@@ -187,9 +209,11 @@ export default function LessonDeck({ course, chapters, note }) {
               </li>
             ))}
           </ol>
+          {/* on a narrow screen the Academy bar is hidden, so the lessons are listed here */}
           <div className={styles.more}>
-            <p>Other lessons</p>
-            {LESSONS.filter((l) => l.path !== pathname).map((l) => <Link key={l.path} to={l.path}>{l.label}</Link>)}
+            <p>All lessons</p>
+            {LESSONS.map((l, i) => <Link key={l.path} to={l.path} aria-current={l.path === pathname ? 'page' : undefined}>{i + 1}. {l.label}</Link>)}
+            {PRACTICE.map((l) => <Link key={l.path} to={l.path}>{l.label}</Link>)}
             <Link to="/">Back to the website</Link>
           </div>
         </nav>
@@ -221,16 +245,29 @@ export default function LessonDeck({ course, chapters, note }) {
       </div>
 
       <footer className={styles.controls}>
-        <button type="button" className={styles.back} onClick={previous} disabled={!hasPrevious}>
-          <ArrowLeft size={18} aria-hidden="true" /> <span>Previous</span>
-        </button>
+        {atStart && previousLesson ? (
+          <Link to={previousLesson.path} className={styles.back}>
+            <ArrowLeft size={18} aria-hidden="true" /> <span>{previousLesson.label}</span>
+          </Link>
+        ) : (
+          <button type="button" className={styles.back} onClick={previous} disabled={!hasPrevious}>
+            <ArrowLeft size={18} aria-hidden="true" /> <span>Previous</span>
+          </button>
+        )}
         <p className={styles.count} aria-live="polite">
           <b>Slide {slide + 1} of {Math.max(list.length, 1)}</b>
           <span>{list[slide]?.title}</span>
         </p>
-        <button type="button" className={styles.forward} onClick={next} disabled={!hasNext}>
-          <span>{slide < lastSlide || !hasNext ? 'Next' : 'Next chapter'}</span> <ArrowRight size={18} aria-hidden="true" />
-        </button>
+        {/* the end of a lesson leads on to the next one */}
+        {atEnd ? (
+          <Link to={nextLesson ? nextLesson.path : '/'} className={styles.forward}>
+            <span>{nextLesson ? `Next lesson: ${nextLesson.label}` : 'Finish'}</span> <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        ) : (
+          <button type="button" className={styles.forward} onClick={next} disabled={!hasNext}>
+            <span>{slide < lastSlide ? 'Next' : 'Next chapter'}</span> <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        )}
       </footer>
     </div>
   )
