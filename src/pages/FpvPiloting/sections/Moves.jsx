@@ -201,7 +201,7 @@ export default function Moves() {
       title="Flips, rolls, loops and race turns, with the sticks"
       intro="Pick a move and press play. The drone flies it from the side or from above, the 3D drone turns, and the sticks move exactly as your thumbs should. Every move is split into short steps you can click."
     >
-      <div>
+      <div data-lesson="Pick a move and fly it">
         <div className={styles.chooserRow}>
           <div className={styles.groups} role="tablist" aria-label="Stunts or racing">
             {MOVE_GROUPS.map((g) => (

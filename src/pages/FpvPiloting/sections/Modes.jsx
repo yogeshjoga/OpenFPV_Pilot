@@ -234,6 +234,11 @@ export default function Modes() {
             </tbody>
           </table>
         </div>
+      </Block>
+      ) },
+
+      { id: 'pros', label: 'Pros and cons', node: (
+        <Block title="Pros and cons of each mode">
         <div className={styles.proscons}>
           {MODES.map((m) => (
             <article key={m.id} className={styles.pcCard} style={{ '--c': m.color }}>

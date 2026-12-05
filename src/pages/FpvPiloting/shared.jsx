@@ -9,6 +9,7 @@ export function Section({ id, kicker, title, intro, children }) {
       <div className="container">
         <motion.header
           className={styles.sectionHead}
+          data-slide-head
           initial={calm ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
@@ -18,7 +19,7 @@ export function Section({ id, kicker, title, intro, children }) {
           <h2 id={`${id}-title`} className={styles.sectionTitle}>{title}</h2>
           {intro && <p className={styles.sectionIntro}>{intro}</p>}
         </motion.header>
-        {children}
+        <div data-slides>{children}</div>
       </div>
     </section>
   )

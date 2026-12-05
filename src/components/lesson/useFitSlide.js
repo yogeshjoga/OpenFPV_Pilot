@@ -1,5 +1,6 @@
 // Sizes the open slide so the whole of it is on the screen, the way a presentation does: a slide never has to be scrolled.
 // A short slide is made larger and a full one smaller. Phones are left alone: shrinking a slide to a phone would make it unreadable.
+// A slide that asks to scroll (a roadmap, kept in one piece) is left at its own size too.
 import { useLayoutEffect } from 'react'
 
 const SMALLEST = 0.5
@@ -7,7 +8,7 @@ const LARGEST = 1.3
 const PHONE = 700
 const DRAWING_WIDTH = 1216
 
-export function useFitSlide(stageRef, frameRef, boxRef, slideKey) {
+export function useFitSlide(stageRef, frameRef, boxRef, slideKey, scrolls = false) {
   useLayoutEffect(() => {
     const stage = stageRef.current
     const frame = frameRef.current
@@ -43,7 +44,7 @@ export function useFitSlide(stageRef, frameRef, boxRef, slideKey) {
     }
 
     const fit = () => {
-      if (window.innerWidth < PHONE) {
+      if (scrolls || window.innerWidth < PHONE) {
         apply('', 0)
       } else {
         const size = room()
@@ -80,5 +81,5 @@ export function useFitSlide(stageRef, frameRef, boxRef, slideKey) {
       screen.disconnect()
       content.disconnect()
     }
-  }, [stageRef, frameRef, boxRef, slideKey])
+  }, [stageRef, frameRef, boxRef, slideKey, scrolls])
 }

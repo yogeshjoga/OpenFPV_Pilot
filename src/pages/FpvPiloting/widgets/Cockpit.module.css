@@ -125,3 +125,9 @@
     max-height: none;
   }
 }
+
+/* on a lesson slide nothing scrolls inside the lab: the whole slide is fitted to the screen instead */
+:global([data-deck]) .right {
+  max-height: none;
+  overflow: visible;
+}

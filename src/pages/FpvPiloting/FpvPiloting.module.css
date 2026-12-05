@@ -439,3 +439,15 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
+
+/* ---- inside a lesson deck ---- */
+
+.inDeck {
+  --nav-height: 0px;
+  --lab-h: 24rem;
+}
+
+/* the deck already shows where you are, and the lab gets the room */
+.inDeck .section {
+  border-bottom: 0;
+}

@@ -98,11 +98,11 @@ export default function Fast() {
       title="Decisions, braking and speed at 100+ km/h"
       intro={FAST.intro}
     >
-      <p className={styles.safety}><TriangleAlert size={18} aria-hidden="true" /> {FAST.safety}</p>
 
       <Pages label="Flying fast" items={[
       { id: 'room', label: 'How much room', node: (
         <Block title="How much room do you need?" intro="Try it. This is the number that changes how you fly.">
+        <p className={styles.safety}><TriangleAlert size={18} aria-hidden="true" /> {FAST.safety}</p>
         <Calculator />
       </Block>
       ) },

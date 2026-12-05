@@ -484,3 +484,9 @@
   font-size: var(--text-sm);
   color: var(--color-text-primary);
 }
+
+/* on a lesson slide nothing scrolls inside the lab: the whole slide is fitted to the screen instead */
+:global([data-deck]) .guidePanel {
+  max-height: none;
+  overflow: visible;
+}

@@ -9,7 +9,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronLeft, GraduationCap, List, Maximize2, Minimize2, Moon, Sun, X } from 'lucide-react'
 import useUIStore from '@store/useUIStore'
 import { NAV_LINKS } from '@config/constants'
-import { FoldExplanations } from './foldContext.js'
+import { FoldExplanations, InDeck } from './foldContext.js'
 import { useFitSlide } from './useFitSlide.js'
 import styles from './LessonDeck.module.css'
 
@@ -78,7 +78,9 @@ export default function LessonDeck({ course, chapters, note }) {
     list.forEach((s, i) => s.el.toggleAttribute('data-off', i !== slide))
   }, [list, slide])
 
-  useFitSlide(stage, frame, box, `${chapter.id} ${slide} ${list.length} ${full}`)
+  // a roadmap is kept whole: its slide scrolls instead of being shrunk (marked data-scroll)
+  const scrolls = Boolean(list[slide]?.el.hasAttribute('data-scroll'))
+  useFitSlide(stage, frame, box, `${chapter.id} ${slide} ${list.length} ${full}`, scrolls)
 
   const outline = useRef(null)
   useEffect(() => {
@@ -218,13 +220,15 @@ export default function LessonDeck({ course, chapters, note }) {
           </div>
         </nav>
 
-        <div className={styles.stage} ref={stage} data-title-slide={onTitle || undefined} data-ready={list.length > 0 || undefined}>
+        <div className={styles.stage} ref={stage} data-scrolls={scrolls || undefined} data-title-slide={onTitle || undefined} data-ready={list.length > 0 || undefined}>
           <div className={styles.sheet}>
             <div className={styles.frame} ref={frame}>
               <div className={styles.fit} ref={box}>
-                <FoldExplanations.Provider value>
-                  <chapter.Body key={chapter.id} />
-                </FoldExplanations.Provider>
+                <InDeck.Provider value>
+                  <FoldExplanations.Provider value>
+                    <chapter.Body key={chapter.id} />
+                  </FoldExplanations.Provider>
+                </InDeck.Provider>
                 {onTitle && list.length > 1 && (
                   <div className={styles.agenda} data-long={list.length > 7 || undefined}>
                     <p>In this chapter</p>
