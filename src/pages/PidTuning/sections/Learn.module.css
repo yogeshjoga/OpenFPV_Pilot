@@ -49,7 +49,7 @@
   box-shadow: var(--shadow-card);
 }
 
-.card figcaption b {
+.card figcaption > b {
   display: block;
   margin-bottom: var(--space-1);
   font-size: var(--text-base);
@@ -124,51 +124,48 @@
   color: var(--color-text-primary);
 }
 
-/* ---- the P / I / D tabs ---- */
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-6);
+/* a card with the words on the left and the graph on the right */
+.wide {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: var(--space-5);
 }
 
-.tab {
-  padding: var(--space-2) var(--space-5);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: var(--font-semibold);
-  color: var(--color-text-secondary);
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.tab:hover {
-  color: var(--color-accent-primary);
-  border-color: var(--color-accent-primary);
-}
-
-.tab[aria-selected='true'] {
-  color: var(--color-on-accent);
-  background: var(--color-accent-primary);
-  border-color: var(--color-accent-primary);
-}
-
-.termGrid {
+.wide figcaption,
+.plot {
   display: grid;
-  grid-template-columns: minmax(0, 23.75rem) minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.takeaway strong {
+  display: block;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
   align-items: start;
 }
 
+@media (max-width: 800px) {
+  .wide,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- what one term does ---- */
+
 .termInfo {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(23.75rem, 100%), 1fr));
+  gap: var(--space-6);
   padding: var(--space-5);
-  font-size: var(--text-sm);
-  line-height: 1.6;
+  font-size: var(--text-base);
+  line-height: 1.65;
   color: var(--color-text-secondary);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
@@ -176,14 +173,14 @@
   box-shadow: var(--shadow-card);
 }
 
-.termInfo b {
-  color: var(--color-text-primary);
+.termInfo > div {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
 }
 
-.sense {
-  font-size: var(--text-lg);
-  font-weight: var(--font-semibold);
-  color: var(--color-accent-primary);
+.termInfo b {
+  color: var(--color-text-primary);
 }
 
 .formula {
@@ -259,12 +256,6 @@
 
 .symptoms dd {
   margin: 0;
-}
-
-.termCharts {
-  display: grid;
-  gap: var(--space-6);
-  min-width: 0;
 }
 
 /* ---- the metric glossary ---- */
@@ -503,10 +494,4 @@
 .dot[aria-selected='true'] {
   background: var(--color-accent-primary);
   transform: scale(1.3);
-}
-
-@media (max-width: 980px) {
-  .termGrid {
-    grid-template-columns: 1fr;
-  }
 }

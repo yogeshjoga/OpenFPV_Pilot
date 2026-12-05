@@ -4,7 +4,7 @@ import styles from './Physics.module.css'
 export default function Formula({ name, expr, symbols = [], note }) {
   return (
     <figure className={styles.formula}>
-      <figcaption className={styles.formulaName}>{name}</figcaption>
+      <figcaption className={styles.formulaName} data-formula>{name}</figcaption>
       <p className={styles.expr}>{expr}</p>
       {symbols.length > 0 && (
         <dl className={styles.symbols}>

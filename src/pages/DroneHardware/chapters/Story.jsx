@@ -79,39 +79,54 @@ const STOPS = [
   { Icon: MapPin, Pic: RemoteId, tag: 'The rules', colour: 'var(--color-warning)', title: 'Remote ID: your drone says who and where', text: 'In many countries a drone must now broadcast its identity and position. Check the rules where you fly.' },
 ]
 
+// two stops to a slide, so each one can be read without scrolling past the others
+const SLIDES = [
+  { name: 'Stops 1 and 2: cheap sensors, open code', from: 0, to: 2 },
+  { name: 'Stops 3 and 4: freestyle and firmware', from: 2, to: 4 },
+  { name: 'Stops 5 and 6: radio links and war', from: 4, to: 6 },
+  { name: 'Stop 7: the rules, and today', from: 6, to: STOPS.length },
+]
+
+function End({ label, text }) {
+  return (
+    <li className={styles.roadEnd}>
+      <span className={styles.roadFlag}><Flag size={22} aria-hidden="true" /></span>
+      <b>{label}</b>
+      <span>{text}</span>
+    </li>
+  )
+}
+
 export default function Story() {
   return (
     <Chapter
       id="story"
       kicker="Chapter 5 · The story"
       title="The road from a game controller to your drone"
-      lead="Seven stops on the road that brought FPV here. Follow it from the top: each stop was a new idea that made the next one possible."
+      lead="Seven stops on the road that brought FPV here. Follow it in order: each stop was a new idea that made the next one possible."
     >
-      <ol className={styles.road}>
-        <li className={styles.roadEnd}>
-          <span className={styles.roadFlag}><Flag size={22} aria-hidden="true" /></span>
-          <b>Start</b>
-          <span>Sensors are big, costly and only for aircraft</span>
-        </li>
-        {STOPS.map(({ Icon, Pic, tag, colour, title, text }, i) => (
-          <li key={title} className={styles.stop} data-side={i % 2 === 0 ? 'left' : 'right'} style={{ '--c': colour }}>
-            <span className={styles.badge}><Icon size={26} aria-hidden="true" /></span>
-            <article className={styles.stopCard}>
-              <svg viewBox="0 0 96 64" className={styles.pic} role="img" aria-label={title}><Pic /></svg>
-              <div>
-                <p className={styles.stopTag}>Stop {i + 1} · {tag}</p>
-                <h4>{title}</h4>
-                <p>{text}</p>
-              </div>
-            </article>
-          </li>
-        ))}
-        <li className={styles.roadEnd}>
-          <span className={styles.roadFlag}><Flag size={22} aria-hidden="true" /></span>
-          <b>Today</b>
-          <span>You can build, tune and fly your own</span>
-        </li>
-      </ol>
+      {SLIDES.map(({ name, from, to }) => (
+        <ol key={name} className={styles.road} data-lesson={name} start={from + 1}>
+          {from === 0 && <End label="Start" text="Sensors are big, costly and only for aircraft" />}
+          {STOPS.slice(from, to).map(({ Icon, Pic, tag, colour, title, text }, n) => {
+            const i = from + n
+            return (
+              <li key={title} className={styles.stop} data-side={i % 2 === 0 ? 'left' : 'right'} style={{ '--c': colour }}>
+                <span className={styles.badge}><Icon size={26} aria-hidden="true" /></span>
+                <article className={styles.stopCard}>
+                  <svg viewBox="0 0 96 64" className={styles.pic} role="img" aria-label={title}><Pic /></svg>
+                  <div>
+                    <p className={styles.stopTag}>Stop {i + 1} · {tag}</p>
+                    <h4>{title}</h4>
+                    <p>{text}</p>
+                  </div>
+                </article>
+              </li>
+            )
+          })}
+          {to === STOPS.length && <End label="Today" text="You can build, tune and fly your own" />}
+        </ol>
+      ))}
     </Chapter>
   )
 }

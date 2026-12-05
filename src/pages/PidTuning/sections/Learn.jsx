@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Check, TriangleAlert } from 'lucide-react'
 import CurveChart from '@components/charts/CurveChart'
 import { DEFAULT_SLIDERS, HOVER, hoverInducedVelocity, inducedVelocity, powerW } from '../../DroneLesson/physics.js'
@@ -10,20 +10,35 @@ import styles from './Learn.module.css'
 const tune = (changes) => ({ ...DEFAULT_SLIDERS, ...changes })
 
 // a chart of recorded runs, with the numbers underneath
-function ResponseCard({ title, text, runs, channel = 'angle', override, takeaway }) {
+function ResponseCard({ title, text, runs, channel = 'angle', override, takeaway, wide = false }) {
   const chart = useMemo(() => {
     const c = responseChart(runs, channel)
     return override ? { ...c, ...override } : c
   }, [runs, channel, override])
+  const lesson = takeaway && <p className={styles.takeaway}><strong>What to take away:</strong> {takeaway}</p>
+  const picture = <CurveChart className={styles.chart} label={title} curves={chart.curves} xMax={chart.xMax} yMax={chart.yMax} yMin={chart.yMin} xLabel="time (seconds)" />
+  // wide: the words on the left and the graph on the right
+  if (wide) {
+    return (
+      <figure className={`${styles.card} ${styles.wide}`}>
+        <figcaption>
+          <b>{title}</b>
+          <span>{text}</span>
+          {lesson}
+        </figcaption>
+        <div className={styles.plot}>{picture}<MetricTable rows={runs} /></div>
+      </figure>
+    )
+  }
   return (
     <figure className={styles.card}>
       <figcaption>
         <b>{title}</b>
         <span>{text}</span>
       </figcaption>
-      <CurveChart className={styles.chart} label={title} curves={chart.curves} xMax={chart.xMax} yMax={chart.yMax} yMin={chart.yMin} xLabel="time (seconds)" />
+      {picture}
       <MetricTable rows={runs} />
-      {takeaway && <p className={styles.takeaway}><b>What to take away:</b> {takeaway}</p>}
+      {lesson}
     </figure>
   )
 }
@@ -98,13 +113,10 @@ const TERMS = [
 const SIZES = DRONES.map((d, i) => ({ ...d, color: [LINE.blue, LINE.good, LINE.bad][i] }))
 
 export default function Learn() {
-  const [term, setTerm] = useState('P')
-  const current = TERMS.find((t) => t.id === term)
-
   // every experiment is run once from the real physics (see ../sim.js)
-  const termRuns = useMemo(
-    () => current.charts.map((c) => ({ ...c, runs: c.runs.map((r) => ({ ...r, result: simulate({ test: c.test, sliders: r.sliders }) })) })),
-    [current],
+  const terms = useMemo(
+    () => TERMS.map((t) => ({ ...t, runCharts: t.charts.map((c) => ({ ...c, runs: c.runs.map((r) => ({ ...r, result: simulate({ test: c.test, sliders: r.sliders }) })) })) })),
+    [],
   )
   const why = useMemo(() => [
     { label: 'No PID (all zero)', color: LINE.bad, result: simulate({ test: 'gust', sliders: { p: 0, i: 0, d: 0 } }) },
@@ -167,83 +179,106 @@ export default function Learn() {
         <LoopDiagram />
       </Block>
 
-      <Block title="P, I and D, one at a time" intro="Pick a term. Each graph below comes from running the real simulation with only that term changed.">
-        <div role="tablist" aria-label="PID terms" className={styles.tabs}>
-          {TERMS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={term === t.id} className={styles.tab} onClick={() => setTerm(t.id)}>{t.name}</button>
-          ))}
-        </div>
-        <div className={styles.termGrid}>
-          <aside className={styles.termInfo}>
-            <p className={styles.sense}>{current.senses}</p>
-            <code className={styles.formula}>{current.formula}</code>
-            <p><b>Think of it like this.</b> {current.analogy}</p>
-            <p><b>The physics.</b> {current.physics}</p>
-            <div className={styles.proscons}>
+      {/* two slides to a term: what it is, then the same term on the graphs */}
+      {terms.flatMap((t) => [
+        <div key={t.id} data-lesson={`${t.name}: what it does`}>
+          <Block title={t.name} intro={t.senses}>
+            <div className={styles.termInfo}>
               <div>
-                <h5>Pros</h5>
-                <ul>{current.pros.map((p) => <li key={p}><Check size={14} aria-hidden="true" />{p}</li>)}</ul>
+                <code className={styles.formula}>{t.formula}</code>
+                <p><b>Think of it like this.</b> {t.analogy}</p>
+                <p><b>The physics.</b> {t.physics}</p>
               </div>
               <div>
-                <h5>Cons</h5>
-                <ul>{current.cons.map((p) => <li key={p}><TriangleAlert size={14} aria-hidden="true" />{p}</li>)}</ul>
+                <div className={styles.proscons}>
+                  <div>
+                    <h5>Pros</h5>
+                    <ul>{t.pros.map((p) => <li key={p}><Check size={14} aria-hidden="true" />{p}</li>)}</ul>
+                  </div>
+                  <div>
+                    <h5>Cons</h5>
+                    <ul>{t.cons.map((p) => <li key={p}><TriangleAlert size={14} aria-hidden="true" />{p}</li>)}</ul>
+                  </div>
+                </div>
+                <dl className={styles.symptoms}>
+                  <div><dt>Too low</dt><dd>{t.tooLow}</dd></div>
+                  <div><dt>Too high</dt><dd>{t.tooHigh}</dd></div>
+                </dl>
               </div>
             </div>
-            <dl className={styles.symptoms}>
-              <div><dt>Too low</dt><dd>{current.tooLow}</dd></div>
-              <div><dt>Too high</dt><dd>{current.tooHigh}</dd></div>
-            </dl>
-          </aside>
-          <div className={styles.termCharts}>
-            {termRuns.map((c) => (
-              <ResponseCard key={c.title} title={c.title} text={c.text} runs={c.runs} channel={c.channel} takeaway={c.takeaway} />
-            ))}
-          </div>
-        </div>
-      </Block>
+          </Block>
+        </div>,
+        <div key={`${t.id}-graphs`} data-lesson={`${t.name}: on the graphs`}>
+          <Block title={`${t.name}: on the graphs`} intro="Each graph comes from running the real simulation with only this term changed.">
+            <div className={styles.pair}>
+              {t.runCharts.map((c) => <ResponseCard key={c.title} title={c.title} text={c.text} runs={c.runs} channel={c.channel} takeaway={c.takeaway} />)}
+            </div>
+          </Block>
+        </div>,
+      ])}
 
-      <Block title="Where physics meets aerodynamics" intro="A tune does not work in a vacuum. It works on a body that is pushed by air, powered by motors that take time to react, and sized to its props. Each card links one real effect to a graph and to the Betaflight setting that deals with it.">
-        <div className={styles.cards}>
-          <figure className={styles.card}>
+      {/* where physics meets aerodynamics: one real effect to a slide */}
+      <div data-lesson="Air and physics: throttle">
+        <Block title="Where physics meets aerodynamics" intro="A tune works on a body that is pushed by air, powered by motors that take time to react, and sized to its props. The next slides link one real effect each to a graph and to the Betaflight setting that deals with it.">
+          <figure className={`${styles.card} ${styles.wide}`}>
             <figcaption>
               <b>1. Thrust grows with speed squared, so control grows with throttle</b>
               <span>Thrust ∝ n². A small change in motor command changes thrust more when the motors are already fast, so the loop has more punch at high throttle. The first chart is how much torque a full PID output makes at each throttle.</span>
+              <p className={styles.takeaway}><strong>What to take away:</strong> The same tune feels sharper and rings more at full throttle, because the loop is stronger there. That is what <b>TPA</b>, <b>thrust linearization</b> and <b>anti-gravity</b> are for.</p>
             </figcaption>
-            <CurveChart className={styles.chartShort} label="Control authority against throttle" curves={[{ xs: authLine.xs, ys: authLine.ys, color: LINE.good, width: 2.6, label: 'torque from full PID output (N m)' }]} xMax={1} yMax={0.6} xLabel="throttle (0 to 1)" markers={[{ x: HOVER, label: 'hover', color: LINE.warn }]} />
-            <CurveChart className={styles.chart} label="The same hot tune at three throttle levels" curves={responseChart(throttle).curves} xMax={responseChart(throttle).xMax} yMax={responseChart(throttle).yMax} yMin={responseChart(throttle).yMin} xLabel="time (seconds)" />
-            <MetricTable rows={throttle} />
-            <p className={styles.takeaway}><b>What to take away:</b> The same tune feels sharper and rings more at full throttle, because the loop is stronger there. That is what <b>TPA</b>, <b>thrust linearization</b> and <b>anti-gravity</b> are for.</p>
+            <div className={styles.plot}>
+              <CurveChart className={styles.chartShort} label="Control authority against throttle" curves={[{ xs: authLine.xs, ys: authLine.ys, color: LINE.good, width: 2.6, label: 'torque from full PID output (N m)' }]} xMax={1} yMax={0.6} xLabel="throttle (0 to 1)" markers={[{ x: HOVER, label: 'hover', color: LINE.warn }]} />
+              <CurveChart className={styles.chartShort} label="The same hot tune at three throttle levels" curves={responseChart(throttle).curves} xMax={responseChart(throttle).xMax} yMax={responseChart(throttle).yMax} yMin={responseChart(throttle).yMin} xLabel="time (seconds)" />
+              <MetricTable rows={throttle} />
+            </div>
           </figure>
+        </Block>
+      </div>
 
-          <ResponseCard
-            title="2. Delay is the enemy of D"
-            text="Motors need time to change speed, and every filter adds delay too. Here the same balanced tune meets 10, 25 and 45 milliseconds of delay."
-            runs={lag}
-            takeaway="The more delay, the later the braking arrives, and the more the drone overshoots. That is why modern Betaflight uses the RPM filter (it removes noise with almost no delay) so that D can stay high."
-          />
-          <ResponseCard
-            title="3. Size and inertia"
-            text="The same tune on a 3-inch, a 5-inch and a 7-inch drone. Bigger drones are heavier and have longer arms, so they resist turning more."
-            runs={size}
-            takeaway="A heavy 7-inch drone is slower to start and to stop, and overshoots more with a tune made for a 5-inch. Big drones usually want lower P and more D. Small ones are quick and forgiving."
-          />
-          <ResponseCard
-            title="4. Steady wind and the I term"
-            text="A crosswind, an off-centre battery or a camera hanging on one side pushes steadily on the drone."
-            runs={wind}
-            takeaway="Without I the drone settles tilted. I keeps adding until the error is gone. This is also why the I-term relax setting exists: so that I does not wind up during fast moves."
-          />
-          <ResponseCard
-            title="5. Prop wash"
-            text="When a drone falls or turns hard, it flies into its own downwash. The air is turbulent, and the drone gets shaken."
-            runs={wash}
-            takeaway="D is what quietens the shaking. Dynamic idle (it keeps the motors spinning at least this fast) and a clean RPM filter also help."
-          />
-          <figure className={styles.card}>
-            <figcaption>
-              <b>6. Why the feel changes with speed</b>
-              <span>Momentum theory for the props: the air pushed down by the props moves more slowly through them when the drone is flying forward. The chart shows the average speed of that air for this 5-inch drone.</span>
-            </figcaption>
+      <div data-lesson="Air and physics: delay">
+        <ResponseCard
+          wide
+          title="2. Delay is the enemy of D"
+          text="Motors need time to change speed, and every filter adds delay too. Here the same balanced tune meets 10, 25 and 45 milliseconds of delay."
+          runs={lag}
+          takeaway="The more delay, the later the braking arrives, and the more the drone overshoots. That is why modern Betaflight uses the RPM filter (it removes noise with almost no delay) so that D can stay high."
+        />
+      </div>
+      <div data-lesson="Air and physics: size and inertia">
+        <ResponseCard
+          wide
+          title="3. Size and inertia"
+          text="The same tune on a 3-inch, a 5-inch and a 7-inch drone. Bigger drones are heavier and have longer arms, so they resist turning more."
+          runs={size}
+          takeaway="A heavy 7-inch drone is slower to start and to stop, and overshoots more with a tune made for a 5-inch. Big drones usually want lower P and more D. Small ones are quick and forgiving."
+        />
+      </div>
+      <div data-lesson="Air and physics: steady wind">
+        <ResponseCard
+          wide
+          title="4. Steady wind and the I term"
+          text="A crosswind, an off-centre battery or a camera hanging on one side pushes steadily on the drone."
+          runs={wind}
+          takeaway="Without I the drone settles tilted. I keeps adding until the error is gone. This is also why the I-term relax setting exists: so that I does not wind up during fast moves."
+        />
+      </div>
+      <div data-lesson="Air and physics: prop wash">
+        <ResponseCard
+          wide
+          title="5. Prop wash"
+          text="When a drone falls or turns hard, it flies into its own downwash. The air is turbulent, and the drone gets shaken."
+          runs={wash}
+          takeaway="D is what quietens the shaking. Dynamic idle (it keeps the motors spinning at least this fast) and a clean RPM filter also help."
+        />
+      </div>
+      <div data-lesson="Air and physics: forward speed">
+        <figure className={`${styles.card} ${styles.wide}`}>
+          <figcaption>
+            <b>6. Why the feel changes with speed</b>
+            <span>Momentum theory for the props: the air pushed down by the props moves more slowly through them when the drone is flying forward. The chart shows the average speed of that air for this 5-inch drone.</span>
+            <p className={styles.takeaway}><strong>What to take away:</strong> In a hover the props push through still, turbulent air. At speed the air is already moving, so there is less turbulence and less prop wash. Prop wash is worst when you slow down and drop, which is why it shows up at the end of a dive.</p>
+          </figcaption>
+          <div className={styles.plot}>
             <CurveChart className={styles.chart} label="Speed of the air pushed down against forward speed" curves={[{ xs: airSpeeds.xs, ys: airSpeeds.ys, color: LINE.blue, width: 2.6, label: 'air pushed down (m/s)' }]} xMax={40} yMax={Math.ceil(hoverInducedVelocity() + 1)} xLabel="forward speed (m/s)" />
             <div className={styles.tableWrap}>
               <table className={styles.metricTable}>
@@ -253,10 +288,9 @@ export default function Learn() {
                 </tbody>
               </table>
             </div>
-            <p className={styles.takeaway}><b>What to take away:</b> In a hover the props push through still, turbulent air. At speed the air is already moving, so there is less turbulence and less prop wash. Prop wash is worst when you slow down and drop, which is why it shows up at the end of a dive.</p>
-          </figure>
-        </div>
-      </Block>
+          </div>
+        </figure>
+      </div>
 
       <Block title="How to read the numbers" intro="Four numbers describe almost every response. You will see them again in the tuning lab.">
         <dl className={styles.glossary}>

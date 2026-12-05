@@ -125,13 +125,13 @@ export default function Rotation() {
       <div className={styles.ideas}>
         <Formula
           name="Torque from thrust"
-          expr={<>τ = F × d &nbsp;&nbsp; α = τ ÷ I</>}
+          expr={<>τ = F × d <br /> α = τ ÷ I</>}
           symbols={[['τ', 'torque, newton-metres'], ['F', 'the difference in thrust, newtons'], ['d', 'distance from the centre, metres'], ['I', 'moment of inertia, kg·m²'], ['α', 'angular acceleration, rad/s²']]}
           note="For an X-shaped quad the motors sit L ÷ √2 from each axis, where L is the arm length."
         />
         <Formula
           name="Yaw from reaction torque"
-          expr={<>Q = P ÷ (2π n) &nbsp;&nbsp; τ<sub>yaw</sub> = ΣQ<sub>CCW</sub> − ΣQ<sub>CW</sub></>}
+          expr={<>Q = P ÷ (2π n) <br /> τ<sub>yaw</sub> = ΣQ<sub>CCW</sub> − ΣQ<sub>CW</sub></>}
           symbols={[['Q', 'torque each propeller needs, N·m'], ['P', 'shaft power, W'], ['n', 'turns per second']]}
           note="Newton's third law again: the motor twists the propeller, so the propeller twists the drone the opposite way."
         />
@@ -140,7 +140,7 @@ export default function Rotation() {
       <div className={styles.ideas}>
         <Formula
           name="Balance point and moment of inertia"
-          expr={<>x<sub>cg</sub> = Σ(m x) ÷ Σm &nbsp;&nbsp; I = Σ m r²</>}
+          expr={<>x<sub>cg</sub> = Σ(m x) ÷ Σm <br /> I = Σ m r²</>}
           symbols={[['x_cg', 'position of the balance point'], ['m', 'mass of each part'], ['r', 'distance of that part from the axis']]}
           note="Because r is squared, weight at the arm tips costs far more than weight near the centre."
         />

@@ -169,113 +169,120 @@ export default function TuningLab() {
       title="Tune it yourself"
       intro="Move the sliders and watch the same drone from the lesson respond. The replay is in slow motion so you can see it. Everything on the right is computed from the same physics as the graphs above."
     >
-      <div className={styles.top}>
-        <div className={styles.stage} ref={stageRef}>
-          <canvas ref={canvasRef} className={styles.canvas} aria-label="3D drone tilting in response to the test" />
-          {error && <p className={styles.error} role="status">{error}</p>}
-          <div className={styles.hud} aria-live="off">
-            <div><span>Drone angle</span><b>{angle.toFixed(1)}°</b></div>
-            <div><span>Stick asks</span><b>{target.toFixed(1)}°</b></div>
-            <div><span>Time</span><b>{(time * 1000).toFixed(0)} ms</b></div>
-          </div>
-          <div className={styles.player}>
-            <button type="button" onClick={() => (playing ? setPlaying(false) : time >= duration ? replay() : setPlaying(true))} aria-label={playing ? 'Pause' : time >= duration ? 'Replay' : 'Play'}>
-              {playing ? <Pause size={16} aria-hidden="true" /> : time >= duration ? <RotateCcw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-              {playing ? 'Pause' : time >= duration ? 'Replay' : 'Play'}
-            </button>
-            <label className={styles.speed}>
-              <span>Speed</span>
-              <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-                {SPEEDS.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
-              </select>
-            </label>
-            <input className={styles.scrub} type="range" min="0" max={duration} step={duration / 200} value={time} onChange={(e) => { setPlaying(false); setTime(Number(e.target.value)) }} aria-label="Time in the replay" />
-          </div>
-        </div>
-
-        <div className={styles.panel}>
-          <fieldset className={styles.group}>
-            <legend>1. Choose a drone</legend>
-            <div className={styles.pills} role="radiogroup">
-              {DRONES.map((d) => <button key={d.id} type="button" role="radio" aria-checked={drone === d.id} onClick={() => setDrone(d.id)}>{d.name}</button>)}
+      <div data-lesson="The tuning bench">
+        <div className={styles.top}>
+          <div className={styles.left}>
+            <div className={styles.stage} ref={stageRef}>
+              <canvas ref={canvasRef} className={styles.canvas} aria-label="3D drone tilting in response to the test" />
+              {error && <p className={styles.error} role="status">{error}</p>}
+              <div className={styles.hud} aria-live="off">
+                <div><span>Drone angle</span><b>{angle.toFixed(1)}°</b></div>
+                <div><span>Stick asks</span><b>{target.toFixed(1)}°</b></div>
+                <div><span>Time</span><b>{(time * 1000).toFixed(0)} ms</b></div>
+              </div>
+              <div className={styles.player}>
+                <button type="button" onClick={() => (playing ? setPlaying(false) : time >= duration ? replay() : setPlaying(true))} aria-label={playing ? 'Pause' : time >= duration ? 'Replay' : 'Play'}>
+                  {playing ? <Pause size={16} aria-hidden="true" /> : time >= duration ? <RotateCcw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                  {playing ? 'Pause' : time >= duration ? 'Replay' : 'Play'}
+                </button>
+                <label className={styles.speed}>
+                  <span>Speed</span>
+                  <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
+                    {SPEEDS.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
+                  </select>
+                </label>
+                <input className={styles.scrub} type="range" min="0" max={duration} step={duration / 200} value={time} onChange={(e) => { setPlaying(false); setTime(Number(e.target.value)) }} aria-label="Time in the replay" />
+              </div>
             </div>
-            <p className={styles.hint}>{droneInfo.note}</p>
-          </fieldset>
+            <figure className={styles.chartCard}>
+              <figcaption><b>The angle follows the stick</b><span>The dashed line is what the stick asks for. The solid line is the drone.</span></figcaption>
+              <CurveChart className={styles.liveChart} label="The drone's angle against the stick" curves={angleChart.curves} xMax={angleChart.xMax} yMax={angleChart.yMax} yMin={angleChart.yMin} cursor={time} xLabel="time (seconds)" />
+            </figure>
+          </div>
 
-          <fieldset className={styles.group}>
-            <legend>2. Choose a test</legend>
-            <div className={styles.pills} role="radiogroup">
-              {TESTS.map((t) => <button key={t.id} type="button" role="radio" aria-checked={test === t.id} onClick={() => setTest(t.id)}>{t.label}</button>)}
-            </div>
-            <p className={styles.hint}>{testInfo.text}</p>
-          </fieldset>
+          <div className={styles.panel}>
+            <fieldset className={styles.group}>
+              <legend>1. Choose a drone</legend>
+              <div className={styles.pills} role="radiogroup">
+                {DRONES.map((d) => <button key={d.id} type="button" role="radio" aria-checked={drone === d.id} onClick={() => setDrone(d.id)}>{d.name}</button>)}
+              </div>
+              <p className={styles.hint}>{droneInfo.note}</p>
+            </fieldset>
 
-          <fieldset className={styles.group}>
-            <legend>3. Tune it</legend>
-            {GAINS.map((g) => (
-              <label key={g.key} className={styles.gain}>
-                <span className={styles.gainHead}><b>{g.label}</b> {g.name}<output>{sliders[g.key]}</output></span>
-                <input type="range" min="0" max={g.max} step="1" value={sliders[g.key]} onChange={(e) => choose(g.key, Number(e.target.value))} />
-                <span className={styles.hint}>{g.hint}</span>
+            <fieldset className={styles.group}>
+              <legend>2. Choose a test</legend>
+              <div className={styles.pills} role="radiogroup">
+                {TESTS.map((t) => <button key={t.id} type="button" role="radio" aria-checked={test === t.id} onClick={() => setTest(t.id)}>{t.label}</button>)}
+              </div>
+              <p className={styles.hint}>{testInfo.text}</p>
+            </fieldset>
+
+            <fieldset className={styles.group}>
+              <legend>3. Tune it</legend>
+              {GAINS.map((g) => (
+                <label key={g.key} className={styles.gain}>
+                  <span className={styles.gainHead}><b>{g.label}</b> {g.name}<output>{sliders[g.key]}</output></span>
+                  <input type="range" min="0" max={g.max} step="1" value={sliders[g.key]} onChange={(e) => choose(g.key, Number(e.target.value))} />
+                  <span className={styles.hint}>{g.hint}</span>
+                </label>
+              ))}
+              <div className={styles.presets} role="group" aria-label="Example tunes">
+                {PRESETS.map((p) => <button key={p.id} type="button" onClick={() => applyPreset(p)}>{p.label}</button>)}
+              </div>
+              <p className={styles.hint}>{note}</p>
+            </fieldset>
+
+            <details className={styles.advanced}>
+              <summary>Advanced: throttle and motor delay</summary>
+              <label className={styles.gain}>
+                <span className={styles.gainHead}>Throttle level<output>{Math.round(base * 100)}%</output></span>
+                <input type="range" min="0.2" max="0.95" step="0.01" value={base} onChange={(e) => setBase(Number(e.target.value))} />
+                <span className={styles.hint}>Thrust grows with speed squared, so control is stronger at high throttle.</span>
               </label>
-            ))}
-            <div className={styles.presets} role="group" aria-label="Example tunes">
-              {PRESETS.map((p) => <button key={p.id} type="button" onClick={() => applyPreset(p)}>{p.label}</button>)}
-            </div>
-            <p className={styles.hint}>{note}</p>
-          </fieldset>
-
-          <details className={styles.advanced}>
-            <summary>Advanced: throttle and motor delay</summary>
-            <label className={styles.gain}>
-              <span className={styles.gainHead}>Throttle level<output>{Math.round(base * 100)}%</output></span>
-              <input type="range" min="0.2" max="0.95" step="0.01" value={base} onChange={(e) => setBase(Number(e.target.value))} />
-              <span className={styles.hint}>Thrust grows with speed squared, so control is stronger at high throttle.</span>
-            </label>
-            <label className={styles.gain}>
-              <span className={styles.gainHead}>Motor and filter delay<output>{lag} ms</output></span>
-              <input type="range" min="5" max="50" step="1" value={lag} onChange={(e) => setLag(Number(e.target.value))} />
-              <span className={styles.hint}>More delay means the braking arrives late.</span>
-            </label>
-          </details>
+              <label className={styles.gain}>
+                <span className={styles.gainHead}>Motor and filter delay<output>{lag} ms</output></span>
+                <input type="range" min="5" max="50" step="1" value={lag} onChange={(e) => setLag(Number(e.target.value))} />
+                <span className={styles.hint}>More delay means the braking arrives late.</span>
+              </label>
+            </details>
+          </div>
         </div>
+
       </div>
 
-      <div className={styles.results}>
-        <div className={styles.cards}>
-          {cards.map(([label, value, t, text]) => (
-            <div key={label} className={styles.metric} data-tone={t}>
-              <span className={styles.metricLabel}>{label}</span>
-              <b>{value}</b>
-              <span className={styles.metricText}>{text}</span>
-            </div>
-          ))}
-        </div>
-        {diagnosis && (
-          <div className={styles.diagnosis} data-tone={diagnosis.tone} role="status">
-            <b>{diagnosis.title}</b>
-            <p>{diagnosis.text}</p>
+      <div data-lesson="Results: numbers and graphs">
+        <div className={styles.results}>
+          <div className={styles.cards}>
+            {cards.map(([label, value, t, text]) => (
+              <div key={label} className={styles.metric} data-tone={t}>
+                <span className={styles.metricLabel}>{label}</span>
+                <b>{value}</b>
+                <span className={styles.metricText}>{text}</span>
+              </div>
+            ))}
           </div>
-        )}
-        <div className={styles.charts}>
-          <figure className={styles.chartCard}>
-            <figcaption><b>The angle follows the stick</b><span>The dashed line is what the stick asks for. The solid line is the drone.</span></figcaption>
-            <CurveChart className={styles.chart} label="The drone's angle against the stick" curves={angleChart.curves} xMax={angleChart.xMax} yMax={angleChart.yMax} yMin={angleChart.yMin} cursor={time} xLabel="time (seconds)" />
-          </figure>
-          <figure className={styles.chartCard}>
-            <figcaption><b>What each term is doing</b><span>P reacts now, I builds slowly and D brakes. The motor command is their sum, limited to the range the motors can give.</span></figcaption>
-            <CurveChart className={styles.chart} label="The P, I and D terms" curves={termsChart.curves} xMax={termsChart.xMax} yMax={termsChart.yMax} yMin={termsChart.yMin} cursor={time} xLabel="time (seconds)" />
-          </figure>
-          <figure className={styles.chartCard}>
-            <figcaption><b>Rotation rate (what the gyro measures)</b><span>D uses this to brake. Sharp changes are the drone speeding up and slowing down.</span></figcaption>
-            <CurveChart className={styles.chart} label="The rotation rate" curves={rateChart.curves} xMax={rateChart.xMax} yMax={rateChart.yMax} yMin={rateChart.yMin} cursor={time} xLabel="time (seconds)" />
-          </figure>
-          <figure className={styles.chartCard}>
-            <figcaption><b>Torque from the motors</b><span>The motor command speeds up one pair of motors and slows the other. That difference twists the drone: torque = I × angular acceleration.</span></figcaption>
-            <CurveChart className={styles.chart} label="The torque from the motors" curves={torqueChart.curves} xMax={torqueChart.xMax} yMax={torqueChart.yMax} yMin={torqueChart.yMin} cursor={time} xLabel="time (seconds)" />
-          </figure>
+          {diagnosis && (
+            <div className={styles.diagnosis} data-tone={diagnosis.tone} role="status">
+              <b>{diagnosis.title}</b>
+              <p>{diagnosis.text}</p>
+            </div>
+          )}
+          <div className={styles.charts}>
+            <figure className={styles.chartCard}>
+              <figcaption><b>What each term is doing</b><span>P reacts now, I builds slowly and D brakes. The motor command is their sum, limited to the range the motors can give.</span></figcaption>
+              <CurveChart className={styles.chart} label="The P, I and D terms" curves={termsChart.curves} xMax={termsChart.xMax} yMax={termsChart.yMax} yMin={termsChart.yMin} cursor={time} xLabel="time (seconds)" />
+            </figure>
+            <figure className={styles.chartCard}>
+              <figcaption><b>Rotation rate (what the gyro measures)</b><span>D uses this to brake. Sharp changes are the drone speeding up and slowing down.</span></figcaption>
+              <CurveChart className={styles.chart} label="The rotation rate" curves={rateChart.curves} xMax={rateChart.xMax} yMax={rateChart.yMax} yMin={rateChart.yMin} cursor={time} xLabel="time (seconds)" />
+            </figure>
+            <figure className={styles.chartCard}>
+              <figcaption><b>Torque from the motors</b><span>The motor command speeds up one pair of motors and slows the other. That difference twists the drone: torque = I × angular acceleration.</span></figcaption>
+              <CurveChart className={styles.chart} label="The torque from the motors" curves={torqueChart.curves} xMax={torqueChart.xMax} yMax={torqueChart.yMax} yMin={torqueChart.yMin} cursor={time} xLabel="time (seconds)" />
+            </figure>
+          </div>
+          <p className={styles.fine}>This is a simplified model of one axis (pitch or roll), with typical, rounded numbers. A real drone adds noise, filters, a battery that sags and air that moves. Use it to build intuition, then confirm with a Blackbox log.</p>
         </div>
-        <p className={styles.fine}>This is a simplified model of one axis (pitch or roll), with typical, rounded numbers. A real drone adds noise, filters, a battery that sags and air that moves. Use it to build intuition, then confirm with a Blackbox log.</p>
       </div>
     </Section>
   )

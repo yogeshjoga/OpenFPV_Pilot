@@ -8,17 +8,18 @@ import styles from './PageWrapper.module.css'
 /**
  * PageWrapper — wraps all page content with Navbar and Footer.
  * Pass fullHeight=true for pages that need a full-viewport canvas.
+ * presentation gives the whole screen to the page: no site navigation, footer or floating buttons (the page brings its own bar).
  */
-export default function PageWrapper({ children, fullHeight = false, hideFooter = false }) {
+export default function PageWrapper({ children, fullHeight = false, hideFooter = false, presentation = false }) {
   return (
     <div className={`${styles.wrapper} ${fullHeight ? styles.fullHeight : ''}`}>
-      <Navbar />
-      <main className={styles.main} id="main-content">
+      {!presentation && <Navbar />}
+      <main className={`${styles.main} ${presentation ? styles.bare : ''}`} id="main-content">
         {children}
       </main>
-      {!hideFooter && <Footer />}
-      <WhatsAppButton />
-      <VoiceAgentWidget />
+      {!hideFooter && !presentation && <Footer />}
+      {!presentation && <WhatsAppButton />}
+      {!presentation && <VoiceAgentWidget />}
     </div>
   )
 }

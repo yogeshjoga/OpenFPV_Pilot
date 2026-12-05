@@ -307,7 +307,7 @@ export default function Radio() {
       <ChirpLab />
       <ModulationLab />
       <ReturnLab />
-      <div className={styles.cards}>
+      <div className={styles.cards} data-lesson="Two RF design rules">
         <article className={styles.card} style={{ '--c': 'var(--color-accent-primary)' }}>
           <h4>Why everything in RF is 50 ohms</h4>
           <p>It is a compromise from the early days of coaxial cable. An air-filled cable carries the most power at about 30 ohms and loses the least signal at about 77 ohms. The middle of those, near 50, gives a cable that is good at both. The standard stuck, so antennas, cables, filters and chips are all designed for 50 ohms, and they only pass power cleanly when they match.</p>

@@ -138,13 +138,13 @@ export default function Forces() {
       <div className={styles.ideas}>
         <Formula
           name="Weight and the force law"
-          expr={<>W = m × g &nbsp;&nbsp; F = m × a</>}
+          expr={<>W = m × g <br /> F = m × a</>}
           symbols={[['W', 'weight, in newtons (N)'], ['m', 'mass, in kilograms (kg)'], ['g', 'gravity, 9.81 m/s²'], ['a', 'acceleration, m/s²']]}
           note="A 700 g drone weighs 0.7 × 9.81 = 6.9 N. To hover, the four propellers must push up with a total of 6.9 N."
         />
         <Formula
           name="Thrust to weight and hover throttle"
-          expr={<>TWR = T<sub>max</sub> ÷ W &nbsp;&nbsp; throttle<sub>hover</sub> ≈ √(1 ÷ TWR)</>}
+          expr={<>TWR = T<sub>max</sub> ÷ W <br /> throttle<sub>hover</sub> ≈ √(1 ÷ TWR)</>}
           symbols={[['TWR', 'thrust-to-weight ratio'], ['T', 'total thrust, newtons']]}
           note="Thrust grows with the square of motor speed, so a drone with a TWR of 4 hovers at about half throttle (√¼ = 0.5)."
         />
@@ -153,13 +153,13 @@ export default function Forces() {
       <div className={styles.ideas}>
         <Formula
           name="Momentum theory (the ideal rotor)"
-          expr={<>v<sub>i</sub> = √( T ÷ 2ρA ) &nbsp;&nbsp; P<sub>ideal</sub> = T × v<sub>i</sub></>}
+          expr={<>v<sub>i</sub> = √( T ÷ 2ρA ) <br /> P<sub>ideal</sub> = T × v<sub>i</sub></>}
           symbols={[['v_i', 'speed of air through the disc, m/s'], ['ρ', 'air density, 1.225 kg/m³ at sea level'], ['A', 'disc area = π (D/2)², m²'], ['P', 'power, watts']]}
           note="This is the least power any rotor needs. Real propellers and motors need more, because of friction, spin in the wake and motor heat."
         />
         <Formula
           name="Propeller laws"
-          expr={<>T = C<sub>T</sub> ρ n² D⁴ &nbsp;&nbsp; P = C<sub>P</sub> ρ n³ D⁵</>}
+          expr={<>T = C<sub>T</sub> ρ n² D⁴ <br /> P = C<sub>P</sub> ρ n³ D⁵</>}
           symbols={[['n', 'turns per second (rpm ÷ 60)'], ['D', 'propeller diameter, m'], ['C_T', 'thrust coefficient, about 0.1 for a 5 inch propeller'], ['C_P', 'power coefficient, about 0.045']]}
           note="These are the formulas behind every thrust chart. They also say why thin air (small ρ) gives less thrust."
         />

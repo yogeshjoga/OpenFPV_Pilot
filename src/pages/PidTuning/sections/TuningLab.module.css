@@ -3,15 +3,26 @@
 .top {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-4);
   align-items: start;
+}
+
+.left {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.liveChart {
+  display: block;
+  width: 100%;
+  height: 10rem;
 }
 
 .stage {
   position: relative;
-  align-self: stretch;
   overflow: hidden;
-  min-height: 32.5rem;
+  height: 18rem;
   background: var(--color-bg-tertiary);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -238,7 +249,6 @@
 .results {
   display: grid;
   gap: var(--space-4);
-  margin-top: var(--space-6);
 }
 
 .cards {
@@ -322,7 +332,7 @@
 
 .charts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(27.5rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -354,7 +364,7 @@
 .chart {
   display: block;
   width: 100%;
-  height: 14.375rem;
+  height: 12rem;
 }
 
 .fine {
@@ -362,12 +372,30 @@
   color: var(--color-text-muted);
 }
 
+/* a wide screen: the controls stand in two columns beside the drone */
+@container (min-width: 62rem) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+
+  .panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    align-items: start;
+  }
+
+  .panel > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .panel > :not(:nth-child(3)) {
+    grid-column: 1;
+  }
+}
+
 @media (max-width: 980px) {
   .top {
     grid-template-columns: 1fr;
-  }
-
-  .stage {
-    min-height: 23.75rem;
   }
 }

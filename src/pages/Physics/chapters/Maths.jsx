@@ -63,7 +63,7 @@ export default function Maths() {
       title="From school maths to drone physics"
       lead="You do not need university mathematics to understand how a drone flies. You need a handful of school topics, used well. Here they are, with where each one shows up on a drone, a formula sheet and four worked examples with real numbers."
     >
-      <div className={styles.toolkit}>
+      <div className={styles.toolkit} data-lesson="Maths toolkit">
         {TOOLKIT.map((t) => (
           <article key={t.title} className={styles.tool}>
             <span className={styles.tag}>{t.level}</span>
@@ -74,14 +74,19 @@ export default function Maths() {
         ))}
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead><tr><th>Formula</th><th>What it gives</th><th>Unit</th></tr></thead>
-          <tbody>{SHEET.map(([f, what, unit]) => <tr key={f}><td>{f}</td><td>{what}</td><td>{unit}</td></tr>)}</tbody>
-        </table>
+      {/* two columns, so the whole sheet is in view at once */}
+      <div className={styles.sheets} data-lesson="Formula sheet">
+        {[SHEET.slice(0, Math.ceil(SHEET.length / 2)), SHEET.slice(Math.ceil(SHEET.length / 2))].map((rows) => (
+          <div key={rows[0][0]} className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead><tr><th>Formula</th><th>What it gives</th><th>Unit</th></tr></thead>
+              <tbody>{rows.map(([f, what, unit]) => <tr key={f}><td>{f}</td><td>{what}</td><td>{unit}</td></tr>)}</tbody>
+            </table>
+          </div>
+        ))}
       </div>
 
-      <div className={styles.ideas}>
+      <div className={styles.ideas} data-lesson="Worked examples">
         <article className={styles.worked}>
           <h3>Worked example 1: power to hover</h3>
           <ol>
@@ -122,10 +127,12 @@ export default function Maths() {
         </article>
       </div>
 
-      <h3 className={styles.sectionHeading}>A learning path</h3>
-      <ol className={styles.steps}>
-        {PATH.map(([title, task]) => <li key={title}><b>{title}</b> {task}</li>)}
-      </ol>
+      <div className={styles.path} data-lesson="A learning path">
+        <h3 className={styles.sectionHeading}>A learning path</h3>
+        <ol className={styles.steps}>
+          {PATH.map(([title, task]) => <li key={title}><b>{title}</b> {task}</li>)}
+        </ol>
+      </div>
     </Chapter>
   )
 }

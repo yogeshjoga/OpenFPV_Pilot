@@ -208,7 +208,7 @@ export default function Air() {
         />
         <Formula
           name="Flight time"
-          expr={<>t = E × usable ÷ P &nbsp;&nbsp; E = (mAh ÷ 1000) × cells × 3.7</>}
+          expr={<>t = E × usable ÷ P <br /> E = (mAh ÷ 1000) × cells × 3.7</>}
           symbols={[['E', 'battery energy, watt-hours'], ['P', 'average power, watts'], ['usable', 'fraction you actually use, about 0.8']]}
         />
       </div>

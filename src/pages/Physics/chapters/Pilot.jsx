@@ -97,10 +97,10 @@ export default function Pilot() {
       title="What a CPL ground class teaches, and why drone pilots should learn it"
       lead="A Commercial Pilot Licence (CPL) is the licence for flying manned aircraft for a living. Before any flying, a CPL student spends months in ground classes learning the science and the rules of flight. A drone remote pilot certificate is a different, shorter licence, but the same ground subjects are the foundation of safe, skilled drone flying."
     >
-      <p className={styles.callout}>
+      <p className={styles.callout} data-lesson="Is a CPL a drone licence?">
         <b>Plain honesty:</b> a CPL is not a drone licence, and learning these subjects does not give you one. In India, commercial drone pilots train with an approved training organisation and get a remote pilot certificate under the DGCA's drone rules. The exact syllabus can change, so check the Digital Sky platform and the DGCA website. What follows is the knowledge, not the paperwork.
       </p>
-      <div className={styles.subjects}>
+      <div className={styles.subjects} data-lesson="What a ground class covers">
         {SUBJECTS.map((s) => (
           <article key={s.title} className={styles.subject} style={{ '--c': s.c }}>
             <h3>{s.title}</h3>
@@ -115,7 +115,7 @@ export default function Pilot() {
       <div className={styles.ideas}>
         <Formula
           name="The wind triangle"
-          expr={<>sin(WCA) = (W ÷ V) × sin β &nbsp;&nbsp; GS = V cos(WCA) − W cos β</>}
+          expr={<>sin(WCA) = (W ÷ V) × sin β <br /> GS = V cos(WCA) − W cos β</>}
           symbols={[['V', "the drone's speed through the air"], ['W', 'wind speed'], ['β', 'angle between the track and the direction the wind blows from'], ['WCA', 'wind correction angle'], ['GS', 'ground speed']]}
           note="Heading = track + WCA. If W sin β is bigger than V, the sine would be more than 1: there is no heading that holds the track."
         />

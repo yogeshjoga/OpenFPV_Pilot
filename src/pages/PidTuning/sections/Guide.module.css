@@ -1218,3 +1218,32 @@
     border-bottom: 1px solid var(--mock-line);
   }
 }
+
+/* on a wide lesson slide the notes stand in two columns, so the whole tour is in view */
+@container (min-width: 68rem) {
+  .tour {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-4);
+  }
+
+  .explain .callouts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .windowBody {
+    min-height: 0;
+  }
+
+  .menu {
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+
+  .menuGroup {
+    gap: 0;
+  }
+
+  .menuItem {
+    padding: 2px var(--space-2);
+  }
+}

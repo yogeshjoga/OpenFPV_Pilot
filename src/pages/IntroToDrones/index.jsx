@@ -1,41 +1,42 @@
-import { motion } from 'framer-motion'
-import { Target, Video, Bird, Flag, Mountain, ChevronRight } from 'lucide-react'
+import { Target, Video, Bird, Flag, Mountain } from 'lucide-react'
 import PageWrapper from '@components/layout/PageWrapper'
+import LessonDeck from '@components/lesson/LessonDeck.jsx'
+import { Chapter } from '../DroneHardware/parts.jsx'
 import styles from './Intro.module.css'
 
 const DRONE_TYPES = [
   {
     id: 'tinywhoop',
     name: 'Tiny Whoops',
-    icon: <Target size={32} />,
+    icon: <Target size={44} />,
     desc: 'Small, lightweight (under 50g), and equipped with propeller guards (ducts). Perfect for flying indoors, safely around people, and learning the basics without risk of damage.',
     specs: ['Size: 65mm - 85mm', 'Battery: 1S - 2S LiPo', 'Use Case: Indoor, Safe'],
   },
   {
     id: 'cinewhoop',
     name: 'Cinewhoops',
-    icon: <Video size={32} />,
+    icon: <Video size={44} />,
     desc: 'Larger than Tiny Whoops and designed specifically to carry action cameras like GoPros. Their ducted design makes them safe to fly near subjects for cinematic video production.',
     specs: ['Size: 2.5" - 3.5"', 'Battery: 4S - 6S LiPo', 'Use Case: Cinematic, Real Estate'],
   },
   {
     id: 'freestyle',
     name: 'Freestyle (5-inch)',
-    icon: <Bird size={32} />,
+    icon: <Bird size={44} />,
     desc: 'The gold standard of FPV. Open-propeller design for maximum thrust and agility. Built for acrobatic maneuvers, diving buildings, and raw power.',
     specs: ['Size: 5"', 'Battery: 4S - 6S LiPo', 'Use Case: Acrobatics, Bando flying'],
   },
   {
     id: 'racer',
     name: 'Racers',
-    icon: <Flag size={32} />,
+    icon: <Flag size={44} />,
     desc: 'Stripped down to the bare minimum weight for pure speed. Highly aerodynamic frames designed for navigating tight tracks at 100+ mph.',
     specs: ['Size: 5"', 'Battery: 6S LiPo', 'Use Case: Professional Racing'],
   },
   {
     id: 'macro',
     name: 'Long Range / Macro',
-    icon: <Mountain size={32} />,
+    icon: <Mountain size={44} />,
     desc: 'Large drones built for efficiency and stability. Equipped with GPS and high-capacity batteries to fly miles away for mountain surfing.',
     specs: ['Size: 7" - 10"', 'Battery: 6S Li-Ion', 'Use Case: Mountain surfing, Exploration'],
   }
@@ -100,98 +101,78 @@ const BRANDS = [
   }
 ]
 
-export default function IntroToDrones() {
+// "Size: 5 inch" as its two halves
+const spec = (line) => {
+  const at = line.indexOf(':')
+  return [line.slice(0, at), line.slice(at + 1).trim()]
+}
+
+// one class of drone to a slide, then all of them side by side
+function Types() {
   return (
-    <PageWrapper>
-      {/* HEADER SECTION */}
-      <section className={styles.heroSection}>
-        <div className="container">
-          <motion.div
-            className={styles.heroContent}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <p className={styles.eyebrow}>Academy</p>
-            <h1 className={styles.title}>Intro to Drones</h1>
-            <p className={styles.subtitle}>
-              Understanding the different classes of FPV drones and the major brands that power the industry.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+    <Chapter id="types" kicker="Chapter 1 · The classes" title="Types of drones" lead="From tiny indoor fliers to long-range mountain surfers: five classes of FPV drone, what each one is for and what powers it.">
+      {DRONE_TYPES.map((type, i) => (
+        <article key={type.id} className={styles.type} data-lesson={type.name}>
+          <div className={styles.typeIcon} aria-hidden="true">{type.icon}</div>
+          <p className={styles.count}>Class {i + 1} of {DRONE_TYPES.length}</p>
+          <h3>{type.name}</h3>
+          <p className={styles.typeDesc}>{type.desc}</p>
+          <dl className={styles.specs}>
+            {type.specs.map(spec).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+        </article>
+      ))}
+      <div className={styles.compare} data-lesson="All five side by side">
+        <h3>All five side by side</h3>
+        <table>
+          <thead><tr><th scope="col">Class</th>{DRONE_TYPES[0].specs.map(spec).map(([label]) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <tbody>
+            {DRONE_TYPES.map((type) => <tr key={type.id}><th scope="row">{type.name}</th>{type.specs.map(spec).map(([label, value]) => <td key={label}>{value}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
+    </Chapter>
+  )
+}
 
-      {/* TYPES OF DRONES */}
-      <section className={`section ${styles.typesSection}`}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <h2>Types of Drones</h2>
-            <p>From tiny indoor fliers to long-range mountain surfers.</p>
-          </div>
-          
-          <div className={styles.grid}>
-            {DRONE_TYPES.map((type, idx) => (
-              <motion.div
-                key={type.id}
-                className={styles.card}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.1 }}
-              >
-                <div className={styles.cardIcon}>{type.icon}</div>
-                <h3 className={styles.cardTitle}>{type.name}</h3>
-                <p className={styles.cardDesc}>{type.desc}</p>
-                <ul className={styles.specList}>
-                  {type.specs.map((spec, i) => (
-                    <li key={i}><span><ChevronRight size={14} aria-hidden="true" /></span> {spec}</li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+const BRAND_SLIDES = [
+  { name: 'Video, drones and radios', brands: BRANDS.slice(0, 4) },
+  { name: 'Tuning, cinewhoops and long range', brands: BRANDS.slice(4) },
+]
 
-      {/* BRANDS SHOWCASE */}
-      <section className={`section ${styles.brandsSection}`}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <h2>Major Brands</h2>
-            <p>The top manufacturers in the FPV space.</p>
-          </div>
-
-          <div className={styles.brandList}>
-            {BRANDS.map((brand, idx) => (
-              <motion.div
-                key={brand.id}
-                className={styles.brandItem}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.1 }}
-                style={{ '--brand-color': brand.color }}
-              >
-                {brand.logo ? (
-                  <div className={styles.brandLogoWrapper}>
-                    <img src={brand.logo} alt={`${brand.name} logo`} className={styles.brandLogoImg} />
-                  </div>
-                ) : (
-                  <div className={styles.brandLogoPlaceholder}>
-                    {brand.name.toUpperCase()}
-                  </div>
-                )}
-                <div className={styles.brandInfo}>
-                  <h3>{brand.name}</h3>
-                  <span className={styles.brandTagline}>{brand.tagline}</span>
+function Brands() {
+  return (
+    <Chapter id="brands" kicker="Chapter 2 · The makers" title="Major brands" lead="The top manufacturers in the FPV space, and what each is best known for.">
+      {BRAND_SLIDES.map((slide) => (
+        <div key={slide.name} data-lesson={slide.name}>
+          <h3 className={styles.slideTitle}>{slide.name}</h3>
+          <div className={styles.brands}>
+            {slide.brands.map((brand) => (
+              <article key={brand.id} className={styles.brand} style={{ '--brand-color': brand.color }}>
+                <div className={styles.logo}><img src={brand.logo} alt={`${brand.name} logo`} /></div>
+                <div>
+                  <h4>{brand.name}</h4>
+                  <p className={styles.tagline}>{brand.tagline}</p>
                   <p>{brand.desc}</p>
                 </div>
-              </motion.div>
+              </article>
             ))}
           </div>
         </div>
-      </section>
+      ))}
+    </Chapter>
+  )
+}
 
+const CHAPTERS = [
+  { id: 'types', title: 'Types of drones', Body: Types },
+  { id: 'brands', title: 'Major brands', Body: Brands },
+]
+
+export default function IntroToDrones() {
+  return (
+    <PageWrapper presentation>
+      <LessonDeck course="Intro to drones" chapters={CHAPTERS} />
     </PageWrapper>
   )
 }

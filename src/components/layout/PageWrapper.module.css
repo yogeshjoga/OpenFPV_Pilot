@@ -14,3 +14,7 @@
   padding-top: var(--nav-height);
   flex: 1;
 }
+
+.main.bare {
+  padding-top: 0;
+}

@@ -68,19 +68,18 @@ export default function BetaflightGuide() {
         <ConfiguratorMock />
       </Block>
 
-      <div className={styles.two}>
-        <Block title="The CLI, in nine commands" intro="The command line is the best way to back up and share a setup.">
-          <dl className={styles.cmds}>
-            {CLI_COMMANDS.map((c) => <div key={c.cmd}><dt><code>{c.cmd}</code></dt><dd>{c.text}</dd></div>)}
-          </dl>
-        </Block>
-        <Block title="Before the first flight" intro="Check every one of these with the props OFF.">
-          <ul className={styles.checklist}>
-            {CHECKLIST.map((c) => <li key={c}><ListChecks size={16} aria-hidden="true" />{c}</li>)}
-          </ul>
-        </Block>
-      </div>
+      <Block title="The CLI, in nine commands" intro="The command line is the best way to back up and share a setup.">
+        <dl className={styles.cmds}>
+          {CLI_COMMANDS.map((c) => <div key={c.cmd}><dt><code>{c.cmd}</code></dt><dd>{c.text}</dd></div>)}
+        </dl>
+      </Block>
+      <Block title="Before the first flight" intro="Check every one of these with the props OFF.">
+        <ul className={styles.checklist}>
+          {CHECKLIST.map((c) => <li key={c}><ListChecks size={16} aria-hidden="true" />{c}</li>)}
+        </ul>
+      </Block>
 
+      <div data-lesson="Other firmware">
       <Block title="Other firmware" intro="More are on the way. We will explain each in the same way.">
         <ul className={styles.other}>
           {OTHER_FIRMWARE.map((f) => (
@@ -92,8 +91,8 @@ export default function BetaflightGuide() {
           ))}
         </ul>
       </Block>
-
       <p className={styles.legal}>Betaflight is open-source software made by its own community. We are not affiliated with it, and this page is an independent learning guide. Menu names can change a little between versions, so check the official documentation for your version.</p>
+      </div>
     </Section>
   )
 }

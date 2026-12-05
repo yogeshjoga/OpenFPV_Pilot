@@ -1,0 +1,602 @@
+/* ---- a lesson as a presentation: a top bar, the slide list, the slide, and Previous / Next ---- */
+
+.deck {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  min-height: 28rem;
+  background: var(--color-bg-primary);
+}
+
+.deck:fullscreen {
+  height: 100%;
+  margin: 0;
+}
+
+.deck[data-pseudo] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  height: 100dvh;
+  margin: 0;
+}
+
+.top {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-5);
+  background: var(--color-bg-card);
+}
+
+.names {
+  flex: 1;
+  min-width: 0;
+}
+
+.course {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-accent-primary);
+}
+
+.where {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+}
+
+.home {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.home img {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+}
+
+.themeButton,
+.fullButton,
+.listButton {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-accent-primary);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.listButton {
+  display: none;
+}
+
+.track {
+  height: 3px;
+  background: var(--color-border);
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent-secondary);
+  transition: width var(--transition-base);
+}
+
+.body {
+  position: relative;
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 0;
+}
+
+.outline {
+  min-height: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+  background: var(--color-bg-card);
+  border-right: 1px solid var(--color-border);
+}
+
+.outline ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapterButton {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  line-height: 1.35;
+  text-align: left;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.chapterButton:hover {
+  background: var(--color-bg-secondary);
+}
+
+.chapterButton[aria-current] {
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+}
+
+.num {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+}
+
+.outline .slideList {
+  gap: 0;
+  margin: var(--space-1) 0 var(--space-2) 1.5rem;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-border);
+}
+
+.slideList button {
+  width: 100%;
+  padding: var(--space-2) var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  text-align: left;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.slideList button:hover {
+  background: var(--color-bg-secondary);
+}
+
+.slideList button[aria-current] {
+  font-weight: var(--font-semibold);
+  color: var(--color-accent-primary);
+  background: var(--color-bg-secondary);
+}
+
+.more {
+  display: grid;
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.more p {
+  padding: 0 var(--space-3) var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-muted);
+}
+
+.more a {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+}
+
+.more a:hover {
+  color: var(--color-accent-primary);
+  background: var(--color-bg-secondary);
+}
+
+.stage {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4);
+  overflow: auto;
+}
+
+/* nothing is shown until the slides have been read, so the whole chapter never flashes past */
+.stage:not([data-ready]) {
+  visibility: hidden;
+}
+
+/* the slide sits in the middle of the screen; its size is set by useFitSlide so that all of it shows */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  height: 100%;
+}
+
+.frame {
+  flex: none;
+  width: 100%;
+}
+
+.fit {
+  display: flow-root;
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.stage [data-off] {
+  display: none !important;
+}
+
+/* the chapter's own page layout is set aside: the deck gives each slide its place */
+.stage section[aria-labelledby] {
+  padding: 0;
+  background: none;
+  border: 0;
+  scroll-margin-top: calc(var(--nav-height) + 10rem);
+}
+
+.stage section[aria-labelledby] > div {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.stage [data-slides] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.stage [data-slides] > * {
+  min-width: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.stage [data-slide-head] {
+  max-width: 48rem;
+  margin: 0 auto;
+  text-align: center;
+  /* a slide is shown whole at once: no fade-in waiting for a scroll */
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.stage:not([data-title-slide]) [data-slide-head] {
+  display: none;
+}
+
+.agenda {
+  width: 100%;
+  max-width: 40rem;
+  margin: var(--space-6) auto 0;
+}
+
+.agenda[data-long] {
+  max-width: 70rem;
+}
+
+.agenda[data-long] ol {
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+}
+
+.agenda > p {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.agenda ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda button {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  text-align: left;
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.agenda button:hover {
+  border-color: var(--color-accent-primary);
+}
+
+.agenda button span {
+  font-family: var(--font-mono);
+  color: var(--color-accent-secondary);
+}
+
+.note {
+  max-width: 40rem;
+  margin: var(--space-6) auto 0;
+  font-size: var(--text-xs);
+  line-height: 1.8;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.note a {
+  color: var(--color-accent-primary);
+}
+
+/* ---- a 3D lab on a slide: title, then the picture, the controls and the things to try, side by side ---- */
+
+.stage [data-part='lab'] {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+}
+
+.stage [data-part='lab-head'] {
+  grid-column: 1 / -1;
+  align-items: center;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.stage [data-part='lab-idea'] {
+  grid-column: 1 / -2;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.stage [data-part='lab-idea'][data-folded='true'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.stage [data-part='lab-more'] {
+  grid-column: -2 / -1;
+  align-self: start;
+  justify-self: end;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  line-height: 1.7;
+  color: var(--color-accent-primary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* the 3D picture keeps one height; the whole slide is then sized to the screen */
+.stage [data-part='lab'] figure > div > div:first-child {
+  height: 17rem;
+}
+
+.stage [data-part='lab'] > [data-part='lab-notice'] {
+  grid-column: 1 / -1;
+  align-content: start;
+}
+
+.stage [data-part='lab-side'] {
+  gap: var(--space-2);
+}
+
+.stage [data-part='readout'] {
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+}
+
+.stage [data-part='readout'] div {
+  align-content: space-between;
+  padding: var(--space-1) var(--space-2);
+}
+
+.stage [data-part='readout'] b {
+  font-size: var(--text-sm);
+}
+
+.stage [data-part='lab-notice'] {
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.stage [data-part='lab-notice']::before {
+  content: 'Try this';
+  margin-left: calc(-1 * var(--space-4));
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+/* wide enough for three columns */
+@container (min-width: 70rem) {
+  .stage [data-part='lab'] {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+
+  .stage [data-part='lab'] > [data-part='lab-notice'] {
+    grid-column: auto;
+  }
+}
+
+@container (max-width: 46rem) {
+  .stage [data-part='lab'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage [data-part='lab-idea'],
+  .stage [data-part='lab-more'] {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* ---- Previous, where you are, Next ---- */
+
+.controls {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-bg-card);
+  border-top: 1px solid var(--color-border);
+}
+
+.back,
+.forward {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 9rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-5);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  border: 1px solid var(--color-accent-primary);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.back {
+  color: var(--color-accent-primary);
+  background: transparent;
+}
+
+.forward {
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+}
+
+.back:disabled,
+.forward:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.count {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.count b {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.count span {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+}
+
+/* ---- narrower screens: the slide list opens over the slide ---- */
+
+@media (max-width: 1024px) {
+  .listButton {
+    display: inline-flex;
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .outline {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: none;
+    border-right: 0;
+  }
+
+  .outline[data-open] {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .top,
+  .controls {
+    padding-inline: var(--space-3);
+  }
+
+  .stage {
+    padding: var(--space-3);
+  }
+
+  .stage [data-part='lab'] {
+    padding: var(--space-4);
+  }
+
+  .fullButton span,
+  .themeButton {
+    display: none;
+  }
+
+  .back,
+  .forward {
+    min-width: 0;
+    padding: 0 var(--space-4);
+  }
+
+  .back span {
+    display: none;
+  }
+}

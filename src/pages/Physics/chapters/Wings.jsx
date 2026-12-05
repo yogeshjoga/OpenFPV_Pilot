@@ -168,13 +168,13 @@ export default function Wings() {
       <div className={styles.ideas}>
         <Formula
           name="Lift and drag"
-          expr={<>L = ½ ρ V² S C<sub>L</sub> &nbsp;&nbsp; D = ½ ρ V² S C<sub>D</sub></>}
+          expr={<>L = ½ ρ V² S C<sub>L</sub> <br /> D = ½ ρ V² S C<sub>D</sub></>}
           symbols={[['ρ', 'air density, kg/m³'], ['V', 'speed through the air, m/s'], ['S', 'wing area, m²'], ['C_L, C_D', 'lift and drag coefficients']]}
           note="The ½ρV² part is the dynamic pressure, the push of moving air. Double the speed, quadruple the force."
         />
         <Formula
           name="Lift coefficient of a thin wing"
-          expr={<>C<sub>L</sub> ≈ 2π α &nbsp;&nbsp; (α in radians, up to about 14°)</>}
+          expr={<>C<sub>L</sub> ≈ 2π α <br /> (α in radians, up to about 14°)</>}
           symbols={[['α', 'angle of attack'], ['2π', 'about 6.28 per radian, or 0.11 per degree']]}
           note="At 5° the lift coefficient is about 0.55. Past the stall angle the real curve falls instead of rising."
         />
@@ -183,7 +183,7 @@ export default function Wings() {
       <div className={styles.ideas}>
         <Formula
           name="Tilted flight"
-          expr={<>T cos θ = W &nbsp;&nbsp; T sin θ = D &nbsp;&nbsp; tan θ = D ÷ W</>}
+          expr={<>T cos θ = W <br /> T sin θ = D <br /> tan θ = D ÷ W</>}
           symbols={[['θ', 'tilt angle from level'], ['T', 'thrust'], ['W', 'weight'], ['D', 'drag']]}
           note="Resolve the thrust into an up part and a forward part. Hold height (T cos θ = W) and the forward part (T sin θ) is what fights drag."
         />
@@ -198,7 +198,7 @@ export default function Wings() {
       <div className={styles.ideas}>
         <Formula
           name="Level turn"
-          expr={<>n = 1 ÷ cos φ &nbsp;&nbsp; r = V² ÷ (g tan φ)</>}
+          expr={<>n = 1 ÷ cos φ <br /> r = V² ÷ (g tan φ)</>}
           symbols={[['φ', 'bank angle'], ['n', 'load factor, in g'], ['r', 'turn radius, m']]}
         />
         <Idea title="Why this matters for racing">
