@@ -109,7 +109,7 @@ function EscLab() {
       notice={[
         <>Every 60° of turn the pattern moves on: the pull jumps ahead of the magnet, the magnet chases it, then it jumps again.</>,
         <>The floating wire is useful. The ESC reads its voltage to find out where the magnet is, with no extra sensor.</>,
-        <>All of this is software inside the ESC, called firmware. Who can read, change and share that firmware is a big part of the story in chapter 5.</>,
+        <>All of this is software inside the ESC, called firmware. Who can read, change and share that firmware is a big part of the story in chapter 7.</>,
       ]}
     />
   )

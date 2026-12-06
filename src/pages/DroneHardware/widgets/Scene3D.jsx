@@ -8,7 +8,7 @@ import styles from './Scene3D.module.css'
 //
 // A browser allows only a handful of live 3D contexts, and this page has ten scenes. So a scene only exists while it is on or near
 // the screen: it is built when it scrolls close and its 3D context is released when it scrolls far away.
-export default function Scene3D({ create, stateRef, view, target, label, floorY = 0, minDistance = 50, maxDistance = 700 }) {
+export default function Scene3D({ create, stateRef, view, target, label, floorY = 0, minDistance = 50, maxDistance = 700, hint = 'Drag to turn · scroll to zoom' }) {
   const canvasRef = useRef(null)
   const stageRef = useRef(null)
   const createRef = useRef(create)
@@ -130,7 +130,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
     <div ref={stageRef} className={styles.stage}>
       {near && <canvas key={epoch} ref={canvasRef} className={styles.canvas} aria-label={label} role="img" />}
       {near && !ready && !error && <span className={styles.loading}><Spinner label="Loading the 3D view" /></span>}
-      <span className={styles.hint}>Drag to turn · scroll to zoom</span>
+      <span className={styles.hint}>{hint}</span>
       {error && <p className={styles.error} role="status">{error}</p>}
     </div>
   )

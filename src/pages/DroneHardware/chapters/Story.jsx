@@ -74,7 +74,7 @@ const STOPS = [
   { Icon: Cpu, Pic: Board, tag: 'Open software', colour: 'var(--color-success)', title: 'MultiWii: a small board that levels itself', text: 'Makers wired that gyro to a small board and shared the flight code, called MultiWii. A drone that held itself level became something anyone could build.' },
   { Icon: Flame, Pic: Loop, tag: 'A new way to fly', colour: 'var(--color-warning)', title: 'Freestyle: flying like an acrobat', text: 'Racing was about the fastest lap. Freestyle was flips, power loops and dives. It began as weekend experiments, and teams like Rotor Riot showed it to the world.' },
   { Icon: Unlock, Pic: Firmware, tag: 'Who owns the code', colour: 'var(--color-error)', title: 'ESC firmware: closed, open, or switched off', text: 'KISS was closed: fly it, but never fork it. BLHeli_32 was everywhere, until its company shut down in 2024. AM32 is the open answer anyone can read and fix.' },
-  { Icon: RadioTower, Pic: Link, tag: 'Hobbyists win', colour: 'var(--color-accent-primary)', title: 'ExpressLRS: a radio built by hobbyists', text: 'Using the chirp idea from chapter 4, an open project gave fast, long-range control links. A community out-engineered closed products.' },
+  { Icon: RadioTower, Pic: Link, tag: 'Hobbyists win', colour: 'var(--color-accent-primary)', title: 'ExpressLRS: a radio built by hobbyists', text: 'Using the chirp idea from chapter 6, an open project gave fast, long-range control links. A community out-engineered closed products.' },
   { Icon: Shield, Pic: Military, tag: 'Beyond the hobby', colour: 'var(--color-text-secondary)', title: 'Hobby drones become military hardware', text: 'Small, cheap, fast and well supported by open software: the same strengths that make FPV fun made these drones useful in war.' },
   { Icon: MapPin, Pic: RemoteId, tag: 'The rules', colour: 'var(--color-warning)', title: 'Remote ID: your drone says who and where', text: 'In many countries a drone must now broadcast its identity and position. Check the rules where you fly.' },
 ]
@@ -93,7 +93,7 @@ export default function Story() {
   return (
     <Chapter
       id="story"
-      kicker="Chapter 5 · The story"
+      kicker="Chapter 7 · The story"
       title="The road from a game controller to your drone"
       lead="Seven stops on the road that brought FPV here. Follow it from the top: each stop was a new idea that made the next one possible."
     >

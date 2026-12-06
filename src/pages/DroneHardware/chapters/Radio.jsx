@@ -298,7 +298,7 @@ export default function Radio() {
   return (
     <Chapter
       id="radio"
-      kicker="Chapter 4 · Radio"
+      kicker="Chapter 6 · Radio"
       title="How a drone talks, and how far"
       lead="Your sticks and your video are both radio. A few ideas explain nearly everything about it: wave size, how signal fades with distance, how noise is beaten, and why circuits are drawn the way they are."
     >
