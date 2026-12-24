@@ -54,7 +54,7 @@ const LEVELS = [
     title: 'Simulation Skill Certificate',
     subtitle: 'Team-Based • Group Controllers',
     color: '#4f8a4b',
-    duration: '7 Days',
+    duration: '7 Days, 15 Hours', // was '7 Days'
     cert: 'Simulation Based Skill Certificate',
     includes: [
       { icon: <Gamepad2 size={16} />, text: 'Shared controller, team-wise rotation' },
@@ -72,11 +72,11 @@ const LEVELS = [
     title: 'Moderate Skill Certificate',
     subtitle: 'Individual Controller • Cinewoop Flying',
     color: '#b8862b',
-    duration: '7 Days',
+    duration: '10 Days, 40 Hours', // was '7 Days'
     cert: 'Moderate Skill Certificate',
     includes: [
       { icon: <Gamepad2 size={16} />, text: 'Personal controller for each student' },
-      { icon: <MonitorPlay size={16} />, text: '7-day simulation training' },
+      { icon: <MonitorPlay size={16} />, text: 'Simulator training, from first hover to Acro mode' }, // was '7-day simulation training'
       { icon: <Plane size={16} />, text: 'Cinewoop indoor + outdoor practice' },
       { icon: <BookOpen size={16} />, text: 'Theory: Drone systems & components' },
       { icon: <Atom size={16} />, text: 'Physics & flight dynamics' },
@@ -91,12 +91,12 @@ const LEVELS = [
     title: 'Professional Certificate',
     subtitle: 'Full Build • AI Integration • Pro Certificate',
     color: '#b94a3c',
-    duration: '7 Days',
+    duration: '15 Days, 70 Hours', // was '7 Days'
     cert: 'Professional Certificate',
     highlight: 'Certification Included',
     includes: [
       { icon: <Gamepad2 size={16} />, text: 'Personal controller for each student' },
-      { icon: <MonitorPlay size={16} />, text: '7-day simulation training' },
+      { icon: <MonitorPlay size={16} />, text: 'Simulator training, from first hover to Acro mode' }, // was '7-day simulation training'
       { icon: <Plane size={16} />, text: 'Cinewoop indoor + outdoor practice' },
       { icon: <BookOpen size={16} />, text: 'Theory, physics & aerodynamics' },
       { icon: <Wrench size={16} />, text: 'In-depth drone component knowledge' },
@@ -236,7 +236,8 @@ export default function Workshops() {
         <section id="grades" className={`section ${styles.levelsSection}`}>
           <div className="container">
             <h2 className={styles.sectionTitle}>College workshops and certification grades</h2>
-            <p className={styles.sectionSub}>Choose the right workshop for your institution. The three certification grades are 7-day intensive workshops, and the special course runs for 90 days.</p>
+            <p className={styles.sectionSub}>Choose the right workshop for your institution. Grade 3 runs for 7 days, Grade 2 for 10 days and Grade 1 for 15 days. The special course runs for 90 days.</p>
+            {/* was: The three certification grades are 7-day intensive workshops, and the special course runs for 90 days. */}
 
             {/* Layout Wrapper */}
             <div className={styles.levelsSplitLayout}>

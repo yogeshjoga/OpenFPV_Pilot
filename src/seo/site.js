@@ -49,7 +49,7 @@ export const ROUTES = [
     h1: 'Drone, AI and robotics programs, workshops and internships in India',
     priority: 0.95,
     body: [
-      'Two programs are open now, the 50-day FPV Drone Engineering Programme and a 45-day online Drone Technology internship, both with a downloadable brochure. EGIRE Robotics also runs hands-on workshops for engineering colleges, universities and schools. A 7-day FPV piloting workshop starts in the simulator and moves to real flying, with certificates for each skill grade.',
+      'Two programs are open now, the 50-day FPV Drone Engineering Programme and a 45-day online Drone Technology internship, both with a downloadable brochure. EGIRE Robotics also runs hands-on workshops for engineering colleges, universities and schools. College workshops come in three grades, each with a certificate: Grade 3 Simulation Skill (7 days, 15 hours), Grade 2 Moderate Skill (10 days, 40 hours) and Grade 1 Professional (15 days, 70 hours).',
       'Workshops cover FPV piloting, building a drone from scratch, drone racing practice, cinematography, agriculture drones, 3D mapping and AI.',
       'Fees start from Rs 7,999 per person. Send an enquiry to arrange a workshop at your college.',
     ],
