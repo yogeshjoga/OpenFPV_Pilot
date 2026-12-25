@@ -1,8 +1,9 @@
 // The 3D scenes for the Physics page. Each `create...` takes { THREE, scene } and returns { update(state, seconds, dt), dispose() }.
 // Units are millimetres. x points forward (the nose), y up, z to the right of the drone. Angles in the state are in degrees.
 
-import { buildDroneModel, carbonTexture, MOTORS } from '../../components/three/droneModel.js'
-import { DEFAULT_BUILD, resolveBuild } from '../DroneConfigurator/catalog.js'
+import { createRealQuad } from '../DroneHardware/widgets/realQuad.js'
+// import { buildDroneModel, carbonTexture, MOTORS } from '../../components/three/droneModel.js'
+// import { DEFAULT_BUILD, resolveBuild } from '../DroneConfigurator/catalog.js'
 import { makeCloud, makeSlice, makeStreamlines, pressurePixel, pressureSample, speedSample, thresholded } from './cfd.js'
 import { AIR_DENSITY, floorPressure, flowVelocity, rotorPressure } from './flow.js'
 import { CHORD_RAW, EPS as EPSILON, X_LEADING, aerofoilVelocity, outline } from './airfoil.js'
@@ -11,28 +12,32 @@ import { HUB_PROFILE, makeBlade } from '../../components/three/propBlade.js'
 const RAD = Math.PI / 180
 const TAU = Math.PI * 2
 
-const MOTOR_SPOTS = MOTORS.map((m) => m.at) // [forward, right] of each motor in the model, in mm
+// const MOTOR_SPOTS = MOTORS.map((m) => m.at) // [forward, right] of each motor in the model, in mm
 
 const COLORS = { thrust: 0x30a46c, weight: 0xe5484d, drag: 0xf5a524, lift: 0x3e8ef7, wind: 0x14b8a6, track: 0xf5c518, air: 0x3e8ef7 }
 
-function label(THREE, text, width = 46) {
+// A name in the scene. It keeps the same size on the screen however near or far the camera is, so it can always be read.
+function label(THREE, text) {
+  const FONT = '600 54px system-ui, sans-serif'
   const c = document.createElement('canvas')
-  c.width = 512
-  c.height = 96
   const g = c.getContext('2d')
-  g.fillStyle = 'rgba(14, 17, 22, 0.78)'
+  g.font = FONT
+  c.width = Math.ceil(g.measureText(text).width) + 56
+  c.height = 88
+  g.fillStyle = 'rgba(14, 17, 22, 0.82)'
   g.beginPath()
-  g.roundRect(4, 8, 504, 80, 18)
+  g.roundRect(2, 2, c.width - 4, 84, 20)
   g.fill()
   g.fillStyle = '#f2f4f7'
-  g.font = '600 38px system-ui, sans-serif'
+  g.font = FONT // changing the size of the canvas clears it
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.fillText(text, 256, 49)
+  g.fillText(text, c.width / 2, 46)
   const map = new THREE.CanvasTexture(c)
   map.colorSpace = THREE.SRGBColorSpace
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false }))
-  sprite.scale.set(width, width * (96 / 512), 1)
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, sizeAttenuation: false }))
+  const height = 0.042
+  sprite.scale.set((height * c.width) / c.height, height, 1)
   sprite.renderOrder = 10
   return sprite
 }
@@ -71,6 +76,11 @@ function points(THREE, count, { size = 3.2, colors = true } = {}) {
 // `arm` is the distance from the centre to a motor in mm; the model is scaled to fit it (113 mm is full size).
 // ---------------------------------------------------------------------------------------------------------------
 const FULL_ARM = 80 * Math.SQRT2
+
+// The drone is now our own 5-inch, from the real CAD files, in the same frame of reference and with the same handles.
+const makeQuad = (THREE, { arm = 110 } = {}) => createRealQuad(THREE, { arm })
+
+/* The model used before, from the drone configurator. Kept for reference; backup/labs-2026-12-25 has the whole file.
 const STACK_U = 29 // height of the flight controller above the feet, in the model's own units
 
 function makeQuad(THREE, { arm = 110 } = {}) {
@@ -93,6 +103,8 @@ function makeQuad(THREE, { arm = 110 } = {}) {
   return {
     group, props, discs: model.discs, motorPositions, arm, rotorY,
     rotorR: 63.5 * k, // the radius of each propeller, in the group's millimetres
+    // shows only the named groups of parts: 'motor', 'prop', 'battery', 'video' (the frame always stays)
+    show(names) { model.exploders.forEach((e) => { const c = e.g.userData.category; e.g.visible = c === 'frame' || names.includes(c) }) },
     // slides the battery along the nose (+x), in the group's own millimetres
     shiftBattery(x) { battery.position.z = -x / k },
     spin(dt, rate) { props.forEach((q) => { q.node.rotation.y += q.dir * rate * dt }) },
@@ -100,11 +112,14 @@ function makeQuad(THREE, { arm = 110 } = {}) {
     spinEach(dt, rates) { props.forEach((q, i) => { q.node.rotation.y += q.dir * rates[i] * dt }) },
   }
 }
+*/
 
 // ---------------------------------------------------------------------------------------------------------------
 // 1. Forces on a drone that is hovering or flying forward, with the air each propeller throws down drawn as streamlines.
 // The drone tilts, and so do its four rotors. Pitching the nose down makes the rear propellers spin faster than the front ones.
 // state: { tiltDeg (nose down), thrustN (total), weightN, dragN, airspeed (m/s), thrustSplit: { front, rear }, rate, paused }
+// for the story of chapter 1 also: climb (m/s2, the drone leaves its place), home (come back to it), floorDrop (how far down the ground is),
+// fullN (the force a full-length arrow stands for), secret (hide the thrust), parts (the groups on the drone), cargo (an action camera on top)
 // ---------------------------------------------------------------------------------------------------------------
 export function createForces({ THREE, scene }) {
   const quad = makeQuad(THREE, { arm: FULL_ARM })
@@ -113,10 +128,26 @@ export function createForces({ THREE, scene }) {
   const weight = arrow(THREE, scene, COLORS.weight)
   const drag = arrow(THREE, scene, COLORS.drag)
   const tags = { thrust: label(THREE, 'Thrust'), weight: label(THREE, 'Weight'), drag: label(THREE, 'Drag') }
-  const propTags = [label(THREE, 'front propellers', 40), label(THREE, 'rear propellers', 40)]
+  const propTags = [label(THREE, 'front propellers'), label(THREE, 'rear propellers')]
   Object.values(tags).forEach((t) => scene.add(t))
   propTags.forEach((t) => scene.add(t))
   const origin = new THREE.Vector3(0, 40, 0)
+  // the ground of the stage: with `climb` (m/s²) set, it falls away as the drone climbs and comes up as it sinks
+  const ground = scene.children.filter((o) => o.isGridHelper || o.geometry?.type === 'PlaneGeometry').map((o) => ({ o, y: o.position.y }))
+  // the action camera a pilot straps on top
+  const cargo = new THREE.Group()
+  const black = new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.5 })
+  const glass = new THREE.MeshStandardMaterial({ color: 0x4d7fb8, roughness: 0.15, metalness: 0.4 })
+  const body = new THREE.Mesh(new THREE.BoxGeometry(24, 40, 56), black)
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 8, 32), glass)
+  lens.rotation.z = Math.PI / 2
+  lens.position.set(15, 7, 13)
+  cargo.add(body, lens)
+  cargo.position.set(48, 58, 0)
+  cargo.visible = false
+  quad.group.add(cargo)
+  let height = 0
+  let rising = 0
   const rotors = quad.motorPositions.map((m) => ({ x: m.x, y: m.y, z: m.z, R: quad.rotorR, vi: 7, floor: false }))
   const stream = [0, 0, 0] // the air moving past the drone, in the world
   const induced = [0, 0, 0]
@@ -163,6 +194,18 @@ export function createForces({ THREE, scene }) {
     update(state, seconds, dt) {
       const step = state.paused ? 0 : dt
       tilt = state.tiltDeg * RAD
+      if (state.tagWidth) Object.values(tags).forEach((t) => t.scale.set(state.tagWidth, state.tagWidth * (96 / 512), 1))
+      if (state.parts) quad.show(state.parts)
+      cargo.visible = Boolean(state.cargo)
+      if (state.climb !== undefined) {
+        const lowest = -(state.floorDrop ?? 210)
+        if (state.home) { height += (0 - height) * Math.min(1, step * 2.2); rising = 0 }
+        rising += (state.climb * 26 - rising * 1.1) * step
+        height += rising * step
+        if (height < lowest) { height = lowest; rising = Math.max(0, rising) } // on the ground
+        if (height > 700) { height = 700; rising = Math.min(0, rising) }
+        ground.forEach(({ o, y }) => { o.position.y = y - height })
+      }
       quad.group.position.copy(origin)
       quad.group.rotation.z = -tilt
       // thrust of each propeller: nose down means the rear ones push harder
@@ -186,9 +229,10 @@ export function createForces({ THREE, scene }) {
         })
       }
       lines.update(step, speedMax)
-      const k = 150 / Math.max(state.thrustN, state.weightN, 1)
+      const k = 150 / (state.fullN ?? Math.max(state.thrustN, state.weightN, 1))
       const up = new THREE.Vector3(Math.sin(-tilt) * -1, Math.cos(tilt), 0)
-      aim(thrust, origin, up, state.thrustN * k)
+      aim(thrust, origin, up, state.secret ? 0 : state.thrustN * k)
+      tags.thrust.visible = !state.secret && state.thrustN * k > 2
       aim(weight, origin, new THREE.Vector3(0, -1, 0), state.weightN * k)
       aim(drag, origin, new THREE.Vector3(-1, 0, 0), state.dragN * k)
       tags.thrust.position.copy(origin).addScaledVector(up, state.thrustN * k + 14)
@@ -202,7 +246,7 @@ export function createForces({ THREE, scene }) {
       })
       propTags[0].visible = propTags[1].visible = Math.abs(split.rear - split.front) > 0.02
     },
-    dispose() { lines.dispose(); cloud.dispose(); Object.values(tags).forEach((t) => { t.material.map.dispose(); t.material.dispose() }); propTags.forEach((t) => { t.material.map.dispose(); t.material.dispose() }) },
+    dispose() { lines.dispose(); cloud.dispose(); [body, lens].forEach((m) => { m.geometry.dispose(); m.material.dispose() }); Object.values(tags).forEach((t) => { t.material.map.dispose(); t.material.dispose() }); propTags.forEach((t) => { t.material.map.dispose(); t.material.dispose() }) },
   }
 }
 
@@ -258,7 +302,7 @@ export function createAirflow({ THREE, scene }) {
   ring.rotation.x = Math.PI / 2
   scene.add(ring)
   const thrust = arrow(THREE, scene, COLORS.thrust)
-  const tags = [label(THREE, 'air drawn in: slow, low pressure', 78), label(THREE, 'air thrown down: fast', 62), label(THREE, 'Thrust', 30)]
+  const tags = [label(THREE, 'air drawn in: slow, low pressure'), label(THREE, 'air thrown down: fast'), label(THREE, 'Thrust')]
   tags.forEach((t) => scene.add(t))
   let built = 0
   let painted = ''
@@ -436,7 +480,7 @@ export function createAerofoil({ THREE, scene }) {
   scene.add(wing)
   const lift = arrow(THREE, scene, COLORS.lift)
   const drag = arrow(THREE, scene, COLORS.drag)
-  const tags = [label(THREE, 'Lift', 24), label(THREE, 'Drag', 24), label(THREE, 'air flow', 30), label(THREE, 'low pressure above', 52), label(THREE, 'higher pressure below', 56), label(THREE, 'wingtip vortex', 40)]
+  const tags = [label(THREE, 'Lift'), label(THREE, 'Drag'), label(THREE, 'air flow'), label(THREE, 'low pressure above'), label(THREE, 'higher pressure below'), label(THREE, 'wingtip vortex')]
   tags.forEach((t) => scene.add(t))
   const FINITE = (SPAN / CHORD) / (SPAN / CHORD + 2) // a short wing makes less lift per metre of span than the ideal section
   const TIP = SPAN / 2 * 0.94
@@ -577,7 +621,7 @@ export function createTorque({ THREE, scene }) {
     scene.add(g)
     return g
   })
-  const tags = ['front right', 'front left', 'rear right', 'rear left'].map((t) => { const s = label(THREE, t, 34); scene.add(s); return s })
+  const tags = ['front right', 'front left', 'rear right', 'rear left'].map((t) => { const s = label(THREE, t); scene.add(s); return s })
   let roll = 0
   let pitch = 0
   let yaw = 0
@@ -627,7 +671,7 @@ export function createBalance({ THREE, scene }) {
   centre.rotation.x = Math.PI / 2
   cg.renderOrder = centre.renderOrder = 6 // drawn over the drone, so they can be seen
   scene.add(cg, centre)
-  const tags = [label(THREE, 'centre of gravity', 44), label(THREE, 'centre of the motors', 48), label(THREE, 'front motors', 36), label(THREE, 'rear motors', 36)]
+  const tags = [label(THREE, 'centre of gravity'), label(THREE, 'centre of the motors'), label(THREE, 'front motors'), label(THREE, 'rear motors')]
   tags.forEach((t) => scene.add(t))
 
   return {
@@ -645,9 +689,9 @@ export function createBalance({ THREE, scene }) {
       })
       aim(weight, new THREE.Vector3(state.cgX, 20, 0), new THREE.Vector3(0, -1, 0), state.weightN * k * 0.5)
       tags[0].position.set(state.cgX, -60, 0)
-      tags[1].position.set(0, 80, 0)
-      tags[2].position.set(95, 36, -130)
-      tags[3].position.set(-95, 36, -130)
+      tags[1].position.set(0, 118, 0)
+      tags[2].position.set(70, 52, -100)
+      tags[3].position.set(-120, 20, -40)
     },
     dispose() { tags.forEach((t) => { t.material.map.dispose(); t.material.dispose() }) },
   }
@@ -696,7 +740,7 @@ export function createAtmosphere({ THREE, scene }) {
   let painted = ''
   const gauge = new THREE.Mesh(new THREE.BoxGeometry(14, 1, 14), new THREE.MeshBasicMaterial({ color: 0x3e8ef7 }))
   scene.add(gauge)
-  const tag = label(THREE, 'air density', 40)
+  const tag = label(THREE, 'air density')
   scene.add(tag)
   const cold = new THREE.Color(0x7fb8ff)
   const hot = new THREE.Color(0xff8a5c)
@@ -772,7 +816,7 @@ export function createGroundEffect({ THREE, scene }) {
   // the volume of moving air (or of pressure) under and round the drone
   const cloud = makeCloud(THREE, { count: 14000, size: 8 })
   scene.add(cloud.object)
-  const gain = label(THREE, 'more thrust', 36)
+  const gain = label(THREE, 'more thrust')
   scene.add(gain)
   let painted = ''
 
@@ -830,8 +874,8 @@ export function createWindTriangle({ THREE, scene }) {
   const trackLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]), new THREE.LineDashedMaterial({ color: COLORS.track, dashSize: 10, gapSize: 8 }))
   scene.add(trackLine)
   const tags = {
-    n: label(THREE, 'N', 18), e: label(THREE, 'E', 18), s: label(THREE, 'S', 18), w: label(THREE, 'W', 18),
-    air: label(THREE, 'where the nose points', 52), wind: label(THREE, 'wind pushes', 34), ground: label(THREE, 'where it goes', 36),
+    n: label(THREE, 'N'), e: label(THREE, 'E'), s: label(THREE, 'S'), w: label(THREE, 'W'),
+    air: label(THREE, 'where the nose points'), wind: label(THREE, 'wind pushes'), ground: label(THREE, 'where it goes'),
   }
   Object.values(tags).forEach((t) => scene.add(t))
   tags.n.position.set(0, 1, -250); tags.s.position.set(0, 1, 250); tags.e.position.set(250, 1, 0); tags.w.position.set(-250, 1, 0)

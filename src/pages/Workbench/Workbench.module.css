@@ -1,0 +1,526 @@
+/* ---- the workbench lesson: the meter, the soldering station, the battery ---- */
+
+.lab {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab h3,
+.rules h3 {
+  font-size: var(--text-3xl);
+}
+
+.say {
+  max-width: 50rem;
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+.small {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.meterBench,
+.solderBench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.drawing {
+  position: sticky;
+  top: var(--lesson-top);
+  display: block;
+  width: 100%;
+  background: var(--color-sky);
+  border-radius: var(--radius-lg);
+}
+
+.meterSide {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.meterSide ol,
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-6);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.meterSide li button {
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-full);
+}
+
+.meterSide li button::before {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--space-2);
+  content: '';
+  background: var(--art-carbon);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-full);
+}
+
+.meterSide li button[data-colour='red']::before {
+  background: var(--art-red);
+}
+
+.meterSide li button[aria-pressed='true'] {
+  outline: 3px solid var(--color-accent-secondary);
+}
+
+.reading,
+.verdict,
+.watch {
+  margin: 0;
+  padding: var(--space-4);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+}
+
+/* room for the longest note, so the goals below do not jump */
+.reading {
+  min-height: 7.5rem;
+}
+
+.verdict {
+  min-height: 8.5rem;
+}
+
+.verdict b {
+  font-size: var(--text-lg);
+}
+
+.verdict[data-tone='good'] {
+  box-shadow: inset 0 0 0 2px var(--color-success);
+}
+
+.reading[data-danger],
+.verdict[data-tone='bad'] {
+  box-shadow: inset 0 0 0 2px var(--color-error);
+}
+
+.fix,
+.hands button {
+  min-height: 3rem;
+  padding: 0 var(--space-5);
+  font: inherit;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-md);
+}
+
+.hands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.hands button:first-child {
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+}
+
+.hands button[aria-pressed='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent-secondary);
+  border-color: var(--color-accent-secondary);
+}
+
+/* ---- the drawings ---- */
+
+.case,
+.probe [data-lead],
+.probe [data-grip],
+.probe [data-tip] {
+  stroke-linecap: round;
+}
+
+.case {
+  fill: var(--art-orange);
+}
+
+.face {
+  fill: var(--art-carbon);
+}
+
+.lcd {
+  fill: var(--color-sky-line);
+}
+
+.lcd[data-danger] {
+  fill: var(--art-red);
+}
+
+.digits {
+  font-family: var(--font-mono);
+  font-size: var(--text-5xl);
+  font-weight: var(--font-semibold);
+  text-anchor: end;
+  fill: var(--art-slot);
+}
+
+.lcdNote {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  fill: var(--art-slot);
+}
+
+.mark {
+  cursor: pointer;
+}
+
+.mark circle {
+  fill: transparent;
+}
+
+.mark text,
+.socket text {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  text-anchor: middle;
+  fill: var(--color-logo-surface);
+}
+
+.mark:hover circle,
+.mark:focus-visible circle {
+  fill: var(--art-steel);
+}
+
+.mark[aria-pressed='true'] circle {
+  fill: var(--art-green);
+}
+
+.dial {
+  transform-origin: 170px 350px;
+  transition: transform var(--transition-slow);
+  pointer-events: none;
+}
+
+.dial circle {
+  fill: var(--art-steel);
+}
+
+.dial rect {
+  fill: var(--color-logo-surface);
+}
+
+.socket circle {
+  fill: var(--art-slot);
+  stroke: var(--art-steel);
+  stroke-width: 4;
+}
+
+.socket text {
+  font-size: var(--text-base);
+}
+
+.battery {
+  fill: var(--art-battery);
+}
+
+.strap {
+  fill: var(--art-orange);
+}
+
+.board {
+  fill: var(--art-board);
+}
+
+.chip {
+  fill: var(--art-carbon);
+}
+
+.metal {
+  fill: var(--art-steel);
+}
+
+.pad {
+  fill: color-mix(in srgb, var(--art-red) calc(var(--glow, 0) * 70%), var(--art-orange));
+}
+
+.solder {
+  fill: var(--color-border-hover);
+  stroke: var(--art-steel);
+  stroke-width: 3;
+}
+
+.solder[data-dull] {
+  fill: var(--art-steel);
+}
+
+.solder[data-burnt] {
+  fill: var(--art-carbon);
+}
+
+.xt60 {
+  fill: var(--art-orange);
+}
+
+.jst {
+  fill: var(--color-logo-surface);
+}
+
+.plusWire,
+.minusWire,
+.thin,
+.thinDark,
+.bare {
+  fill: none;
+  stroke: var(--art-red);
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+
+.minusWire,
+.thinDark {
+  stroke: var(--art-carbon);
+}
+
+.minusWire[data-fat] {
+  stroke-width: 64;
+}
+
+.thin,
+.thinDark {
+  stroke-width: 5;
+}
+
+.bare {
+  stroke: var(--art-orange);
+  stroke-width: 10;
+  stroke-linecap: butt;
+}
+
+.strand {
+  stroke: var(--art-orange);
+  stroke-width: 6;
+}
+
+.onDark {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  text-anchor: middle;
+  fill: var(--color-logo-surface);
+}
+
+.point {
+  cursor: pointer;
+}
+
+.point circle {
+  fill: var(--color-border-hover);
+  stroke: var(--art-slot);
+  stroke-width: 3;
+}
+
+.point [data-hit] {
+  fill: transparent;
+  stroke: none;
+}
+
+.point:hover circle:not([data-hit]),
+.point:focus-visible circle:not([data-hit]) {
+  stroke: var(--art-air);
+  stroke-width: 6;
+}
+
+.point[data-on] circle:not([data-hit]) {
+  fill: var(--art-digits);
+}
+
+.point text {
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  text-anchor: middle;
+  fill: var(--art-slot);
+}
+
+.point text[data-dark] {
+  fill: var(--color-logo-surface);
+}
+
+.probe {
+  pointer-events: none;
+}
+
+.probe path {
+  fill: none;
+  stroke: var(--art-carbon);
+  transition: d var(--transition-slow);
+}
+
+.probe[data-colour='red'] path {
+  stroke: var(--art-red);
+}
+
+.probe [data-lead] {
+  stroke-width: 7;
+}
+
+.probe [data-grip] {
+  stroke-width: 20;
+}
+
+.probe[data-colour] [data-tip] {
+  stroke: var(--art-steel);
+  stroke-width: 7;
+}
+
+.iron path {
+  fill: var(--art-steel);
+}
+
+.iron [data-grip] {
+  fill: none;
+  stroke: var(--art-orange);
+  stroke-width: 54;
+  stroke-linecap: round;
+}
+
+.solderWire {
+  fill: none;
+  stroke: var(--art-steel);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.thermo rect {
+  fill: var(--color-bg-card);
+}
+
+.thermo [data-fill] {
+  fill: var(--art-red);
+}
+
+.thermo line {
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+}
+
+.thermo text {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  text-anchor: end;
+  fill: var(--color-text-primary);
+}
+
+/* ---- rules, stories and the plan of a pack ---- */
+
+.rules {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.rules ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-5) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rules li {
+  padding-top: var(--space-3);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  border-top: 2px solid var(--color-accent-secondary);
+}
+
+.rules b {
+  display: block;
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+}
+
+.plan {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.plan svg {
+  width: 100%;
+  max-height: 24rem;
+}
+
+.cell {
+  fill: var(--art-air);
+}
+
+.cell[data-up] {
+  fill: var(--art-red);
+}
+
+.under {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  text-anchor: middle;
+  fill: var(--color-text-primary);
+}
+
+.plan dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.plan dl > div {
+  padding: var(--space-3);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+}
+
+.plan dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.plan dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 960px) {
+  .meterBench,
+  .solderBench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .drawing {
+    position: static;
+  }
+
+  .plan dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,112 @@
+/* the drone that stays beside the steps, with the throttle stick over its corner */
+
+.view {
+  position: relative;
+  height: 100%;
+}
+
+.view > div:first-child {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.stick {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+}
+
+.stick p {
+  display: grid;
+  min-width: 4.5rem;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.stick b {
+  font-size: var(--text-2xl);
+  color: var(--color-text-primary);
+}
+
+.slot {
+  position: relative;
+  width: 0.5rem;
+  height: 5rem;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-full);
+}
+
+.slot i {
+  position: absolute;
+  left: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0 0 -0.875rem -0.875rem;
+  background: var(--art-orange);
+  border-radius: var(--radius-full);
+  transition: bottom 300ms ease;
+}
+
+.foot {
+  position: absolute;
+  inset: auto var(--space-4) var(--space-8) var(--space-4);
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.foot > div {
+  flex: 1;
+  max-width: 26rem;
+  margin-right: auto;
+}
+
+.foot button {
+  background: var(--color-bg-card);
+}
+
+.sum {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  color: var(--color-text-primary);
+}
+
+.sum span {
+  font-size: var(--text-base);
+}
+
+.sum b {
+  font-size: var(--text-4xl);
+}
+
+.small {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 760px) {
+  .slot {
+    height: 3rem;
+  }
+
+  .stick {
+    top: var(--space-2);
+    left: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .foot {
+    bottom: var(--space-3);
+  }
+}

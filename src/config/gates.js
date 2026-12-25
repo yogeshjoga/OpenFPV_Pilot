@@ -1,5 +1,15 @@
 // What a signed-out visitor sees in place of each Academy page: a title, one sentence and a few teasers. The page itself opens after sign-in.
 export const GATES = {
+  prerequisites: {
+    title: 'Prerequisites',
+    blurb: 'The first step into drone technology: robots, drones and where they work.',
+    bullets: ['Robots on land, at sea, in the air and in space', 'Manned and unmanned, explained with real photos', 'Every kind of drone and the job it does'],
+  },
+  simulator: {
+    title: 'the simulator lessons',
+    blurb: 'Set up a drone simulator at home, then train from a first hover to race tracks.',
+    bullets: ['Check whether your computer can run it', 'Test your radio in the browser', 'Ten levels with a clear pass mark'],
+  },
   intro: {
     title: 'Intro to Drones',
     blurb: 'Start from zero: what a drone is, how it flies and what every part does.',
@@ -24,6 +34,11 @@ export const GATES = {
     title: 'Drone Lab',
     blurb: 'See how a drone works inside, and configure your own with live charts.',
     bullets: ['How a drone works, in 2D and 3D', 'A configurator with live performance', 'Physics and radio, interactive'],
+  },
+  workbench: {
+    title: 'the workbench',
+    blurb: 'The hand skills behind every drone: measure, solder and build a battery.',
+    bullets: ['A multimeter you can practise with', 'Soldering, from a motor wire to an XT60 plug', 'How a 6S lithium-ion pack is built, step by step'],
   },
   wiringLab: {
     title: 'Wiring Lab',

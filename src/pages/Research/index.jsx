@@ -1,33 +1,11 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight,
-  BrainCircuit,
-  CheckCircle2,
-  CircuitBoard,
-  Cpu,
-  Building2,
-  Flag,
-  FlaskConical,
-  Gamepad2,
-  Globe,
-  GraduationCap,
-  Landmark,
-  Mail,
-  Network,
-  Package,
-  Plane,
-  RadioTower,
-  ScanSearch,
-  Telescope,
-  Thermometer,
-  WifiOff,
-  Zap,
-  Cog,
-} from 'lucide-react'
+import { ArrowRight, Building2, FlaskConical, GraduationCap, Landmark, Mail } from 'lucide-react'
 import PageWrapper from '@components/layout/PageWrapper'
 import { CONTACT_EMAIL } from '@config/constants'
+import { ART } from '@config/academy'
+import { Options } from '@components/lesson/Scene.jsx'
 import useDocumentMeta from '@lib/useDocumentMeta'
-import HeroVisual from './HeroVisual'
 import styles from './Research.module.css'
 
 // The five-year plan, in the order we intend to build it, grouped into four phases.
@@ -39,28 +17,32 @@ const PHASES = [
     stages: [
       {
         n: 1,
-        icon: <Gamepad2 size={20} />,
+        art: 'sim_desk',
+        alt: "A laptop with a drone simulator and a hand controller joined by a cable",
         title: 'Simulator controller',
         plain: 'A hand controller for practising on a computer first, so a pilot can learn without risking a real drone.',
         result: 'A USB controller for flight simulators',
       },
       {
         n: 2,
-        icon: <RadioTower size={20} />,
+        art: 'radio_link',
+        alt: "A radio controller sending commands to a drone in the air",
         title: 'ELRS controller',
         plain: 'The hand controller used to fly a real drone. It uses ExpressLRS, an open and widely used long-range radio link.',
         result: 'A radio transmitter for real flights',
       },
       {
         n: 3,
-        icon: <Zap size={20} />,
+        art: 'esc_board',
+        alt: "A speed controller board",
         title: 'ESC (speed controller)',
         plain: 'The small board that tells each motor how fast to spin. It decides how the drone climbs, turns and stops.',
         result: 'Speed controller boards for FPV motors',
       },
       {
         n: 4,
-        icon: <CircuitBoard size={20} />,
+        art: 'fc_board',
+        alt: "A flight controller board",
         title: 'FC (flight controller)',
         plain: 'The drone’s brain. It reads its sensors many times a second and keeps the drone steady and level.',
         result: 'A flight controller board with its own software',
@@ -74,14 +56,16 @@ const PHASES = [
     stages: [
       {
         n: 5,
-        icon: <Cpu size={20} />,
+        art: 'ai_board',
+        alt: "A flight controller with a small AI chip on it, and its camera",
         title: 'FC with an AI chip',
         plain: 'The same brain with a small AI computer beside it. The drone can understand what its camera sees without sending video to a ground computer.',
         result: 'A flight controller with on-board AI',
       },
       {
         n: 6,
-        icon: <BrainCircuit size={20} />,
+        art: 'ai_learning',
+        alt: "A drone learning to fly through a gate: two tries fail, one succeeds",
         title: 'AI FPV pilot (reinforcement learning)',
         plain: 'Software that learns to fly by practising millions of times in a simulator, rewarded for good flying. It is aimed at the needs of Indian defence.',
         result: 'An autonomous AI pilot for FPV drones',
@@ -95,7 +79,8 @@ const PHASES = [
     stages: [
       {
         n: 7,
-        icon: <Network size={20} />,
+        art: 'ecosystem',
+        alt: "Parts, builders, pilots and trainers joined in a circle around one drone",
         title: 'An India-based FPV drone ecosystem',
         plain: 'Parts, makers, trainers and pilots working together in India, so an FPV drone can be designed, built and flown without depending on imports.',
         result: 'A connected supply and skills chain in India',
@@ -109,7 +94,8 @@ const PHASES = [
     stages: [
       {
         n: 8,
-        icon: <Package size={20} />,
+        art: 'heavy_lift',
+        alt: "A large drone with many propellers lifting a crate",
         title: 'Heavy-payload drones for enterprise',
         plain: 'Research into larger drones that can lift and carry heavy loads for businesses. “Payload” means whatever the drone carries.',
         result: 'Research on heavy-lift enterprise drones',
@@ -133,57 +119,72 @@ const GLOSSARY = [
 // Why we do not simply buy what already exists.
 const REASONS = [
   {
-    icon: <ScanSearch size={22} />,
     title: 'We cannot see inside what we buy',
+    art: 'sealed_box',
+    alt: 'A closed black box with a question mark, next to an open circuit board',
     example: 'A ready-made radio or flight controller is a sealed box. You trust what its maker says is inside. For sensitive work, you want to read and check every part yourself.',
     answer: 'Our own controllers and flight software that we can inspect fully (stages 2 to 4).',
   },
   {
-    icon: <Globe size={22} />,
     title: 'The parts come from far away',
+    art: 'far_parts',
+    alt: 'Drone parts travelling a long way across the sea',
     example: 'Most flight controllers, speed controllers and radios used for FPV drones are made abroad. If supply is delayed or stopped, every drone that depends on them is delayed too.',
     answer: 'Parts designed and made in India, and a local supply chain (stages 3 and 7).',
   },
   {
-    icon: <Thermometer size={22} />,
     title: 'Hobby parts are not built for hard work',
+    art: 'hard_work',
+    alt: 'A drone over a hot desert and a drone in snow',
     example: 'Most FPV gear is designed for racing and filming. Heat, dust, cold, shaking and long storage are different problems, and they need parts designed with them in mind.',
     answer: 'Designs made for tougher conditions, tested before they are used (stages 3 to 5).',
   },
   {
-    icon: <WifiOff size={22} />,
     title: 'Today’s drone needs a live radio link',
-    example: 'If the link between pilot and drone is cut or jammed, a typical FPV drone has no one to guide it and lands or falls. See the diagram below.',
+    example: 'If the link between pilot and drone is cut or jammed, a typical FPV drone has no one to guide it and lands or falls. See the two pictures: what happens today, and with an AI pilot.',
     answer: 'A drone that can keep going by itself with an AI pilot on board (stages 5 and 6).',
   },
   {
-    icon: <GraduationCap size={22} />,
     title: 'India needs the skills as well as the parts',
+    art: 'classroom',
+    alt: 'An instructor teaching a class of students',
     example: 'Making a drone is more than assembling it. India needs engineers, trainers and pilots who understand every layer, not only people who can fly one.',
     answer: 'Training and research that grow together, as we already do in our workshops (stage 7).',
   },
 ]
 
-function Node({ icon, name, text, stage, className = '' }) {
-  return (
-    <div className={`${styles.node} ${className}`}>
-      <span className={styles.nodeIcon} aria-hidden="true">
-        {icon}
-      </span>
-      <h4 className={styles.nodeName}>{name}</h4>
-      <p className={styles.nodeText}>{text}</p>
-      <span className={styles.nodeStage}>{stage}</span>
-    </div>
-  )
-}
+// where each part sits on the opening picture, in percent from the top; a line runs from the label to the part
+const HERO_LABELS = [
+  { y: 37, side: 'right', text: 'AI chip', stage: 'Stage 5' },
+  { y: 46, side: 'left', text: 'Flight controller', stage: 'Stage 4' },
+  { y: 54, side: 'right', text: 'Speed controller', stage: 'Stage 3' },
+]
 
-function FlowLink({ label }) {
+// The chain from the pilot to the motors, each part with its picture.
+const CHAIN = [
+  { id: 'radio', art: 'radio_top', name: 'Pilot’s controller', text: 'Held in the pilot’s hands. Sends the commands.', stage: 'Stages 1 and 2', next: 'Radio link' },
+  { id: 'fc', art: 'fc_board', name: 'Flight controller', text: 'The drone’s brain. Keeps it steady.', stage: 'Stage 4', next: 'How fast?' },
+  { id: 'esc', art: 'esc_board', name: 'Speed controller (ESC)', text: 'Sets how fast each motor spins.', stage: 'Stage 3', next: 'Power' },
+  { id: 'motor', art: 'motor_push', name: 'Motors and propellers', text: 'Spin to lift and move the drone.', stage: 'Existing parts' },
+]
+
+const LINK = [
+  { id: 'link_lost_today', label: 'Today', alt: 'A drone sinking to the ground after its radio link is cut', text: 'The link is cut. Nobody is guiding the drone, so it stops short of its goal and lands or falls.' },
+  { id: 'link_lost_ai', label: 'With an AI pilot on board', alt: 'A drone flying on to its goal after its radio link is cut', text: 'The link is cut, but the drone’s own AI keeps flying and carries on towards its goal.' },
+]
+
+function LinkLost() {
+  const [id, setId] = useState(LINK[0].id)
+  const now = LINK.find((l) => l.id === id)
   return (
-    <div className={styles.link} aria-hidden="true">
-      <span className={styles.linkLine} />
-      <span className={styles.linkDot} />
-      {label && <span className={styles.linkLabel}>{label}</span>}
-    </div>
+    <figure className={styles.lost}>
+      <img key={id} src={ART(id)} alt={now.alt} loading="lazy" />
+      <figcaption>
+        <h4>What happens when the radio link is lost</h4>
+        <Options label="When the link is lost" options={LINK} value={id} onChange={setId} />
+        <p aria-live="polite">{now.text}</p>
+      </figcaption>
+    </figure>
   )
 }
 
@@ -196,250 +197,128 @@ export default function Research() {
   return (
     <PageWrapper>
       <div className={styles.page}>
-        <div className="container">
-          <header className={styles.hero}>
-            <div className={styles.heroText}>
-              <p className={styles.eyebrow}>
-                <Telescope size={16} aria-hidden="true" /> Research
-              </p>
-              <h1 className={styles.title}>Research roadmap: the next five years</h1>
+        <header className={styles.hero}>
+          <div className={`container ${styles.heroInner}`}>
+            <div>
+              <h1>Research roadmap: the next five years</h1>
               <p className={styles.lead}>
                 In five years we plan to design India’s own FPV drone parts, put artificial intelligence on the drone, and help build the industry around them.
                 This page explains what we will build, in what order, and why.
               </p>
-              <dl className={styles.facts}>
-                <div>
-                  <dt>Duration</dt>
-                  <dd>5 years</dd>
-                </div>
-                <div>
-                  <dt>Stages</dt>
-                  <dd>{STAGE_COUNT}</dd>
-                </div>
-                <div>
-                  <dt>Phases</dt>
-                  <dd>{PHASES.length}</dd>
-                </div>
-                <div>
-                  <dt>Status</dt>
-                  <dd>Planned</dd>
-                </div>
-              </dl>
-            </div>
-            <HeroVisual />
-          </header>
-
-          <section className={styles.block} aria-labelledby="how-title">
-            <p className={styles.kicker}>Start here</p>
-            <h2 id="how-title" className={styles.h2}>How a drone is flown, and where we fit in</h2>
-            <p className={styles.sectionLead}>
-              Every drone is a chain of parts. The pilot’s commands travel along it to the motors. We plan to design the parts marked with a stage number.
-            </p>
-
-            <figure className={styles.diagram}>
-              <div className={styles.chain}>
-                <Node icon={<RadioTower size={22} />} name="Pilot’s controller" text="Held in the pilot’s hands. Sends the commands." stage="Stages 1 and 2" />
-                <FlowLink label="Radio link" />
-                <Node icon={<CircuitBoard size={22} />} name="Flight controller" text="The drone’s brain. Keeps it steady." stage="Stage 4" />
-                <Node
-                  className={styles.aiNode}
-                  icon={<Cpu size={22} />}
-                  name="AI chip"
-                  text="An optional second brain that can fly the drone by itself."
-                  stage="Stages 5 and 6"
-                />
-                <FlowLink />
-                <Node icon={<Zap size={22} />} name="Speed controller (ESC)" text="Sets how fast each motor spins." stage="Stage 3" />
-                <FlowLink />
-                <Node icon={<Cog size={22} />} name="Motors and propellers" text="Spin to lift and move the drone." stage="Existing parts" />
+              <p className={styles.facts}>{STAGE_COUNT} stages in {PHASES.length} phases, over 5 years. All of it is planned work.</p>
+              <div className={styles.go}>
+                <a href="#roadmap" className={styles.primary}>See the eight stages</a>
+                <a href="#collaborate" className={styles.secondary}>Work with us</a>
               </div>
-              <figcaption className={styles.caption}>
-                The moving dots show commands travelling from the pilot to the motors. Stage 7 connects all of this into one Indian industry, and stage 8 applies it to larger drones.
-              </figcaption>
+            </div>
+            <figure className={styles.heroArt}>
+              <img src={ART('research_hero')} alt="A drone opened up in layers: battery, top plate, AI chip, flight controller, speed controller, frame and motors" fetchPriority="high" />
+              {HERO_LABELS.map((l) => <span key={l.text} data-side={l.side} style={{ top: `${l.y}%` }}>{l.text}<b>{l.stage}</b></span>)}
             </figure>
-          </section>
+          </div>
+        </header>
 
-          <section className={styles.block} aria-labelledby="why-title">
-            <p className={styles.kicker}>The question we are asked most</p>
-            <h2 id="why-title" className={styles.h2}>Why research new parts when drones already exist?</h2>
-            <p className={styles.sectionLead}>
+        <section className={`container ${styles.block}`} aria-labelledby="how-title">
+          <header className={styles.head}>
+            <h2 id="how-title">How a drone is flown, and where we fit in</h2>
+            <p>Every drone is a chain of parts. The pilot’s commands travel along it to the motors. We plan to design the parts marked with a stage number.</p>
+          </header>
+          <ol className={styles.chain}>
+            {CHAIN.map((c) => (
+              <li key={c.id}>
+                <div className={styles.pic}><img src={ART(c.art)} alt="" loading="lazy" /></div>
+                {c.next && <span className={styles.wire}><i aria-hidden="true" />{c.next}</span>}
+                <h3>{c.name}</h3>
+                <p>{c.text}</p>
+                <b data-ours={c.id !== 'motor' || undefined}>{c.stage}</b>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.ai}>
+            <img src={ART('ai_board')} alt="A flight controller with an AI chip and a camera beside it" loading="lazy" />
+            <div>
+              <h3>AI chip</h3>
+              <p>An optional second brain that can fly the drone by itself. It sits beside the flight controller.</p>
+              <b data-ours>Stages 5 and 6</b>
+            </div>
+          </div>
+          <p className={styles.note}>Stage 7 connects all of this into one Indian industry, and stage 8 applies it to larger drones.</p>
+        </section>
+
+        <section className={`container ${styles.block}`} aria-labelledby="why-title">
+          <header className={styles.head}>
+            <h2 id="why-title">Why research new parts when drones already exist?</h2>
+            <p>
               Good FPV technology already exists, and we use it where it is good. For example, we build on the open ExpressLRS radio link rather than inventing a new one.
               We research where today’s parts leave a gap for India. These are the five gaps, each with an example.
             </p>
-
-            <ol className={styles.reasons}>
-              {REASONS.map((r, i) => (
-                <li key={r.title} className={styles.reason}>
-                  <span className={styles.reasonIcon} aria-hidden="true">
-                    {r.icon}
-                  </span>
-                  <div>
-                    <h3 className={styles.reasonTitle}>
-                      <span className={styles.reasonNum}>{i + 1}.</span> {r.title}
-                    </h3>
-                    <p className={styles.reasonText}>
-                      <strong>Example. </strong>
-                      {r.example}
-                    </p>
-                    <p className={styles.reasonAnswer}>
-                      <CheckCircle2 size={16} aria-hidden="true" />
-                      <span>
-                        <strong>Our plan. </strong>
-                        {r.answer}
-                      </span>
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            <figure className={styles.diagram}>
-              <h3 className={styles.diagramTitle}>What happens when the radio link is lost</h3>
-              <div className={styles.lanes}>
-                <div className={styles.lane}>
-                  <p className={styles.laneLabel}>Today</p>
-                  <div className={`${styles.track} ${styles.trackLost}`} aria-hidden="true">
-                    <span className={styles.trackLine} />
-                    <span className={styles.drone}>
-                      <Plane size={18} />
-                    </span>
-                    <span className={styles.jam}>
-                      <WifiOff size={18} />
-                    </span>
-                    <span className={styles.goal}>
-                      <Flag size={18} />
-                    </span>
-                  </div>
-                  <p className={styles.laneText}>The link is cut. Nobody is guiding the drone, so it stops short of its goal and lands or falls.</p>
+          </header>
+          <ol className={styles.reasons}>
+            {REASONS.map((r, i) => (
+              <li key={r.title}>
+                {r.art ? <figure className={styles.reasonArt}><img src={ART(r.art)} alt={r.alt} loading="lazy" /></figure> : <LinkLost />}
+                <div className={styles.reasonText}>
+                  <h3>{i + 1}. {r.title}</h3>
+                  <p>{r.example}</p>
+                  <p className={styles.plan}><b>Our plan</b>{r.answer}</p>
                 </div>
-                <div className={styles.lane}>
-                  <p className={styles.laneLabel}>With an AI pilot on board</p>
-                  <div className={`${styles.track} ${styles.trackAi}`} aria-hidden="true">
-                    <span className={styles.trackLine} />
-                    <span className={styles.drone}>
-                      <Plane size={18} />
-                    </span>
-                    <span className={styles.jam}>
-                      <WifiOff size={18} />
-                    </span>
-                    <span className={styles.goal}>
-                      <Flag size={18} />
-                    </span>
-                  </div>
-                  <p className={styles.laneText}>The link is cut, but the drone’s own AI keeps flying and carries on towards its goal.</p>
-                </div>
-              </div>
-            </figure>
-          </section>
-
-          <section className={styles.block} aria-labelledby="words-title">
-            <p className={styles.kicker}>Plain-English guide</p>
-            <h2 id="words-title" className={styles.h2}>The words used on this page</h2>
-            <dl className={styles.glossary}>
-              {GLOSSARY.map((g) => (
-                <div key={g.term} className={styles.term}>
-                  <dt>{g.term}</dt>
-                  <dd>{g.text}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section className={styles.block} aria-labelledby="roadmap-title">
-            <p className={styles.kicker}>The plan</p>
-            <h2 id="roadmap-title" className={styles.h2}>The eight stages, in order</h2>
-            <p className={styles.sectionLead}>Each stage builds on the one before it. We start with the controllers a pilot holds and finish with larger drones for enterprise work.</p>
-
-            <div className={styles.phaseGrid}>
-              {PHASES.map((phase) => (
-                <div key={phase.label} className={styles.phaseCard}>
-                  <p className={styles.phaseLabel}>{phase.label}</p>
-                  <h3 className={styles.phaseCardTitle}>{phase.title}</h3>
-                  <ol className={styles.miniList}>
-                    {phase.stages.map((s) => (
-                      <li key={s.n}>
-                        <span className={styles.miniNum}>{s.n}</span>
-                        {s.title}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
-            </div>
-
-            {PHASES.map((phase) => (
-              <div key={phase.label} className={styles.phase}>
-                <div className={styles.phaseHead}>
-                  <p className={styles.phaseLabel}>{phase.label}</p>
-                  <h3 className={styles.phaseTitle}>{phase.title}</h3>
-                  <p className={styles.phaseBlurb}>{phase.blurb}</p>
-                </div>
-
-                <ol className={styles.stages}>
-                  {phase.stages.map((stage) => (
-                    <li key={stage.n} className={styles.stage}>
-                      <div className={styles.stageNum} aria-hidden="true">
-                        {String(stage.n).padStart(2, '0')}
-                      </div>
-                      <div className={styles.stageBody}>
-                        <div className={styles.stageHeading}>
-                          <span className={styles.icon} aria-hidden="true">
-                            {stage.icon}
-                          </span>
-                          <h4 className={styles.stageTitle}>
-                            <span className={styles.srOnly}>Stage {stage.n}: </span>
-                            {stage.title}
-                          </h4>
-                          <span className={styles.status}>Planned</span>
-                        </div>
-                        <p className={styles.stageText}>{stage.plain}</p>
-                        <p className={styles.stageResult}>
-                          <CheckCircle2 size={14} aria-hidden="true" />
-                          <span>
-                            <strong>Result: </strong>
-                            {stage.result}
-                          </span>
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+              </li>
             ))}
-          </section>
+          </ol>
+        </section>
 
-          <p className={styles.disclaimer}>This is a plan, not a list of finished products. Each stage builds on the one before it, and timings will move as the research does.</p>
+        <section id="roadmap" className={`container ${styles.block}`} aria-labelledby="roadmap-title">
+          <header className={styles.head}>
+            <h2 id="roadmap-title">The eight stages, in order</h2>
+            <p>Each stage builds on the one before it. We start with the controllers a pilot holds and finish with larger drones for enterprise work.</p>
+          </header>
+          {PHASES.map((phase) => (
+            <section key={phase.label} className={styles.phase} aria-label={`${phase.label}: ${phase.title}`}>
+              <header>
+                <p>{phase.label}</p>
+                <h3>{phase.title}</h3>
+                <p>{phase.blurb}</p>
+              </header>
+              <ol>
+                {phase.stages.map((s) => (
+                  <li key={s.n} className={styles.stage}>
+                    <img src={ART(s.art)} alt={s.alt} loading="lazy" />
+                    <div>
+                      <h4><span>{s.n}</span>{s.title}</h4>
+                      <p>{s.plain}</p>
+                      <p className={styles.result}><b>Result</b>{s.result}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+          <p className={styles.note}>This is a plan, not a list of finished products. Each stage builds on the one before it, and timings will move as the research does.</p>
+        </section>
 
-          <section className={styles.cta} aria-labelledby="research-cta-title">
-            <div className={styles.ctaMain}>
-              <p className={styles.ctaKicker}>Collaborate</p>
-              <h2 id="research-cta-title" className={styles.ctaTitle}>Work with us on this</h2>
-              <p className={styles.ctaText}>Tell us which stage you would like to work on and what you can bring. We reply to every enquiry.</p>
-              <ul className={styles.ctaWho}>
-                <li>
-                  <GraduationCap size={16} aria-hidden="true" /> Students
-                </li>
-                <li>
-                  <Building2 size={16} aria-hidden="true" /> Colleges
-                </li>
-                <li>
-                  <FlaskConical size={16} aria-hidden="true" /> Researchers
-                </li>
-                <li>
-                  <Landmark size={16} aria-hidden="true" /> Industry and government
-                </li>
-              </ul>
-            </div>
-            <div className={styles.ctaActions}>
-              <Link to="/enquire?type=general&from=research" className={styles.ctaButton}>
-                Send an enquiry <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <a href={`mailto:${CONTACT_EMAIL}`} className={styles.ctaMail}>
-                <Mail size={16} aria-hidden="true" /> {CONTACT_EMAIL}
-              </a>
-            </div>
-          </section>
-        </div>
+        <section className={`container ${styles.block}`} aria-labelledby="words-title">
+          <header className={styles.head}><h2 id="words-title">The words used on this page</h2></header>
+          <dl className={styles.words}>
+            {GLOSSARY.map((g) => <div key={g.term}><dt>{g.term}</dt><dd>{g.text}</dd></div>)}
+          </dl>
+        </section>
+
+        <section id="collaborate" className={`container ${styles.cta}`} aria-labelledby="research-cta-title">
+          <div>
+            <h2 id="research-cta-title">Work with us on this</h2>
+            <p>Tell us which stage you would like to work on and what you can bring. We reply to every enquiry.</p>
+            <ul>
+              <li><GraduationCap size={18} aria-hidden="true" /> Students</li>
+              <li><Building2 size={18} aria-hidden="true" /> Colleges</li>
+              <li><FlaskConical size={18} aria-hidden="true" /> Researchers</li>
+              <li><Landmark size={18} aria-hidden="true" /> Industry and government</li>
+            </ul>
+          </div>
+          <div className={styles.ctaGo}>
+            <Link to="/enquire?type=general&from=research">Send an enquiry <ArrowRight size={18} aria-hidden="true" /></Link>
+            <a href={`mailto:${CONTACT_EMAIL}`}><Mail size={16} aria-hidden="true" /> {CONTACT_EMAIL}</a>
+          </div>
+        </section>
       </div>
     </PageWrapper>
   )

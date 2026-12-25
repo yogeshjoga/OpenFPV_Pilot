@@ -1,42 +1,33 @@
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
+import { Pause, Play, RotateCcw } from 'lucide-react'
 import styles from './RealParts.module.css'
 
-// The Back / Play / Next bar, the step dots and the step's explanation; and the box that says what a clicked part is.
+// The steps of a build or a design as one list: press any step to see it on the 3D model and read why, or let it play by itself.
+// And the box that says what a clicked part is. (The earlier version with Back and Next is in the backup folder.)
 export function StepBar({ steps, list, play = 'Build it', again = 'Take apart' }) {
   const { step, setStep, playing, setPlaying, count } = steps
   const atEnd = step >= count - 1
   return (
     <div className={styles.steps}>
-      <div className={styles.buttons}>
-        <button type="button" onClick={() => { setPlaying(false); setStep(Math.max(0, step - 1)) }} disabled={step === 0} aria-label="Previous step">
-          <ChevronLeft size={16} aria-hidden="true" />Back
-        </button>
-        <button
-          type="button"
-          className={styles.main}
-          onClick={() => {
-            if (atEnd) { setStep(0); setPlaying(false); return }
-            setPlaying(!playing)
-          }}
-          aria-pressed={playing}
-        >
-          {atEnd ? <RotateCcw size={15} aria-hidden="true" /> : playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-          {atEnd ? again : playing ? 'Pause' : play}
-        </button>
-        <button type="button" onClick={() => { setPlaying(false); setStep(Math.min(count - 1, step + 1)) }} disabled={atEnd} aria-label="Next step">
-          Next<ChevronRight size={16} aria-hidden="true" />
-        </button>
-      </div>
-      <div className={styles.dots} aria-hidden="true">
+      <button
+        type="button"
+        className={styles.main}
+        onClick={() => {
+          if (atEnd) { setStep(0); setPlaying(false); return }
+          setPlaying(!playing)
+        }}
+        aria-pressed={playing}
+      >
+        {atEnd ? <RotateCcw size={15} aria-hidden="true" /> : playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+        {atEnd ? again : playing ? 'Pause' : play}
+      </button>
+      <ol className={styles.list}>
         {list.map((s, i) => (
-          <button key={s.title} type="button" tabIndex={-1} data-on={i <= step || undefined} data-now={i === step || undefined} onClick={() => { setPlaying(false); setStep(i) }} title={s.title} />
+          <li key={s.title} data-now={i === step || undefined}>
+            <button type="button" aria-expanded={i === step} onClick={() => { setPlaying(false); setStep(i) }}>{s.title}</button>
+            {i === step && <p>{s.text}</p>}
+          </li>
         ))}
-      </div>
-      <p className={styles.now} aria-live="polite">
-        <span>{step === 0 ? 'Start' : `Step ${step} of ${count - 1}`}</span>
-        <b>{list[step].title}</b>
-      </p>
-      <p className={styles.why}>{list[step].text}</p>
+      </ol>
     </div>
   )
 }

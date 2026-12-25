@@ -41,6 +41,8 @@
   font-size: var(--text-sm);
   font-weight: var(--font-semibold);
   color: var(--color-text-secondary);
+  border: 0;
+  background: transparent;
 }
 
 .tabActive {
@@ -292,6 +294,7 @@
 }
 
 .cardActions {
+  margin-top: var(--space-4);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -462,11 +465,52 @@
 }
 
 /* the name of a board sits above it, out of the way of the wires that leave from below */
-.partLabelAbove {
+.partLabelAbove,
+.partLabelTop {
   top: auto;
   bottom: 100%;
   margin-top: 0;
   margin-bottom: var(--space-2);
+}
+
+/* on a board it starts at the left corner: the wires to the board above leave from the middle */
+.partLabelAbove {
+  left: 0;
+  transform: none;
+}
+
+/* the ESC: outside its top left corner, clear of the wires that come down from the flight controller */
+.partLabelOutside {
+  top: 0;
+  left: auto;
+  right: 100%;
+  margin: 0 var(--space-3) 0 0;
+  transform: none;
+}
+
+/* the capacitor sits between the two battery wires, so its name goes past them */
+.partLabelBeside {
+  top: 60%;
+  left: calc(100% + 32px);
+  margin-top: 0;
+  transform: translateY(-50%);
+}
+
+/* a motor lying on its side: on the outside, away from its wires */
+.partLabelLeft,
+.partLabelRight {
+  top: 50%;
+  margin-top: 0;
+}
+
+.partLabelLeft {
+  left: calc(50% - var(--half));
+  transform: translate(-100%, -50%);
+}
+
+.partLabelRight {
+  left: calc(50% + var(--half));
+  transform: translateY(-50%);
 }
 
 /* A connection point over every pad and wire tip */
@@ -755,7 +799,7 @@
 .sideTag {
   position: absolute;
   top: -22px;
-  left: 0;
+  right: 0;
   padding: 1px var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -795,4 +839,81 @@
   .benchWrap {
     height: 76vh;
   }
+}
+
+/* The guide: the next joint to make, above the bench */
+.guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+}
+
+.guide > svg {
+  color: var(--color-success);
+}
+
+.guideStep {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-sky);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+}
+
+.guideDot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--space-1);
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+
+.more {
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.more summary {
+  cursor: pointer;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.more p {
+  margin: var(--space-2) 0 0;
+}
+
+.more a {
+  color: var(--color-accent-primary);
+}
+
+/* The dark bench is a mid blue mat, so black wires and leads can still be seen on it */
+:global([data-theme='dark']) .benchWrap {
+  background-color: var(--color-sky);
+}
+
+:global([data-theme='dark']) .partLabel {
+  color: var(--color-text-primary);
+}
+
+/* the zoom buttons follow the theme */
+.benchWrap :global(.react-flow__controls-button) {
+  border-bottom-color: var(--color-border);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  fill: currentColor;
 }

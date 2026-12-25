@@ -106,14 +106,15 @@ test('a damaged share link is refused', () => {
   assert.equal(decodeBuild(Buffer.from(JSON.stringify({ v: 2, n: [], w: [] })).toString('base64url')), null)
 })
 
-import { tidyLayout } from './placement.js'
+import { tidyLayout, withMotorTurns } from './placement.js'
+import { boxOf } from './route.js'
 import { PART_BY_ID } from './catalog.js'
 
 test('tidy layout places every part, none on top of another, and each motor beside its own output', () => {
   const lesson = LESSONS.find((l) => l.id === 'full')
   const wires = finished(lesson)
   const at = tidyLayout(lesson.nodes, wires)
-  const boxes = lesson.nodes.map((n) => ({ id: n.id, x: at[n.id].x, y: at[n.id].y, w: PART_BY_ID[n.type].w, h: PART_BY_ID[n.type].h }))
+  const boxes = withMotorTurns(lesson.nodes.map((n) => ({ id: n.id, position: at[n.id], data: { type: n.type } }))).map((n) => ({ id: n.id, ...boxOf({ type: n.data.type, turn: n.data.turn, ...n.position }) }))
   assert.equal(boxes.length, lesson.nodes.length)
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {

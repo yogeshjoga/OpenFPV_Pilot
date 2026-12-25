@@ -1,0 +1,180 @@
+/* the drawings of chapter 1, in the colours of the 3D models (--art-* in tokens.css) */
+
+.carbon { fill: var(--art-carbon); }
+.orange { fill: var(--art-orange); }
+.battery { fill: var(--art-battery); }
+.board { fill: var(--art-board); }
+.lens { fill: var(--art-lens); }
+.nose { fill: var(--art-orange); }
+
+.disc {
+  fill: var(--art-orange);
+  opacity: 0.22;
+}
+
+.arms {
+  fill: none;
+  stroke: var(--art-carbon);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+
+.ground {
+  stroke: var(--color-text-secondary);
+  stroke-width: 3;
+}
+
+.divide {
+  stroke: var(--color-sky-line);
+  stroke-width: 2;
+  stroke-dasharray: 8 8;
+}
+
+.weight,
+.thrust,
+.unknown,
+.cell ~ text,
+.tick text,
+.pushTiles text,
+.powerTiles text {
+  font-family: var(--font-body);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+}
+
+.weight { fill: var(--art-red); stroke: none; }
+.weight line { stroke: var(--art-red); }
+.thrust { fill: var(--art-green); stroke: none; }
+.thrust line { stroke: var(--art-green); }
+
+.unknown { fill: var(--color-text-primary); }
+
+.unknown line {
+  stroke: var(--color-text-primary);
+  stroke-width: 6;
+  stroke-dasharray: 10 10;
+}
+
+.plate { fill: var(--art-steel); }
+.scale { fill: var(--color-bg-card); }
+.screen { fill: var(--art-carbon); }
+
+.digits {
+  font-family: var(--font-mono);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-semibold);
+  fill: var(--art-digits);
+}
+
+.equation text {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  fill: var(--color-text-primary);
+}
+
+.equation .large { font-size: var(--text-4xl); }
+
+.equation .answer {
+  font-size: var(--text-5xl);
+  font-weight: var(--font-semibold);
+}
+
+.gimbal { fill: var(--art-carbon); }
+.slot { fill: var(--art-slot); }
+
+.tick line {
+  stroke: var(--art-steel);
+  stroke-width: 3;
+}
+
+.tick text {
+  font-size: var(--text-xl);
+  fill: var(--color-text-primary);
+}
+
+.knob { transition: transform 600ms cubic-bezier(0.3, 1.2, 0.5, 1); }
+.knobTop { fill: var(--color-logo-surface); opacity: 0.35; }
+
+.pointer {
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+}
+
+.big {
+  font-family: var(--font-display);
+  font-size: var(--text-5xl);
+  font-weight: var(--font-semibold);
+  fill: var(--color-text-primary);
+}
+
+.fastAir {
+  stroke: var(--art-red);
+  stroke-width: 4;
+  opacity: 0.75;
+}
+
+.slowAir {
+  stroke: var(--art-air);
+  stroke-width: 4;
+  opacity: 0.8;
+}
+
+.cell {
+  fill: var(--color-bg-card);
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+}
+
+.cell ~ text { fill: var(--color-text-primary); }
+.charge { fill: var(--art-green); }
+.low { fill: var(--art-red); }
+
+.again {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.tile { animation: drop 260ms ease both; }
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+.pushTiles .tile { fill: var(--art-green); }
+.powerTiles .tile { fill: var(--art-orange); }
+
+.pushTiles text,
+.powerTiles text { fill: var(--color-text-primary); }
+
+.spin path,
+.spinFast path {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.spin .spinHead,
+.spinFast .spinHead {
+  fill: var(--color-text-primary);
+  stroke: none;
+}
+
+.spinFast path { stroke: var(--art-red); stroke-width: 9; }
+.spinFast .spinHead { fill: var(--art-red); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { animation: none; }
+  .knob { transition: none; }
+}

@@ -28,12 +28,13 @@ export const MOTOR = {
   id: 'motor',
   name: 'Motor (2306)',
   blurb: 'Three wires. Any order works, the order sets which way it spins.',
-  w: 150,
-  h: 190,
+  // the three wires are as far apart as the three pads of a motor output, so they run straight to them
+  w: 116,
+  h: 170,
   pads: [
-    lead('w1', 'Wire 1', 40, 184, '#4b7bec', 3.6),
-    lead('w2', 'Wire 2', 75, 184, '#e5b82a', 3.6),
-    lead('w3', 'Wire 3', 110, 184, '#38a869', 3.6),
+    lead('w1', 'Wire 1', 28, 164, '#4b7bec', 3.6),
+    lead('w2', 'Wire 2', 58, 164, '#e5b82a', 3.6),
+    lead('w3', 'Wire 3', 88, 164, '#38a869', 3.6),
   ],
   internal: [],
   motorLeads: ['w1', 'w2', 'w3'],
@@ -47,8 +48,8 @@ export const BATTERY = {
   w: 150,
   h: 250,
   pads: [
-    lead('pos', '+', 100, 8, '#d6455d', 5.5, { rail: 'vbat', source: true, role: 'bat+' }),
-    lead('neg', '-', 50, 8, '#2a2e35', 5.5, { rail: 'gnd', source: true, role: 'bat-' }),
+    lead('pos', '+', 133, 8, '#d6455d', 5.5, { rail: 'vbat', source: true, role: 'bat+' }),
+    lead('neg', '-', 17, 8, '#2a2e35', 5.5, { rail: 'gnd', source: true, role: 'bat-' }),
   ],
   internal: [],
 }
@@ -61,8 +62,8 @@ export const CAPACITOR = {
   w: 90,
   h: 150,
   pads: [
-    lead('cp', '+', 28, 8, '#8f99a6', 3.2, { role: 'cap+' }),
-    lead('cn', '-', 62, 8, '#8f99a6', 3.2, { role: 'cap-' }),
+    lead('cp', '+', 85, 8, '#8f99a6', 3.2, { role: 'cap+' }),
+    lead('cn', '-', 5, 8, '#8f99a6', 3.2, { role: 'cap-' }),
   ],
   internal: [],
 }
@@ -77,7 +78,7 @@ export const RECEIVER = {
   pads: [
     lead('r5', '5V', 20, 144, '#d6455d', 2.2, { accepts: ['5v'] }),
     lead('rg', 'G', 47, 144, '#2a2e35', 2.2, { rail: 'gnd' }),
-    lead('rt', 'TX', 73, 144, '#e5b82a', 2.2, { uartDevice: 'tx' }),
+    lead('rt', 'TX', 73, 144, '#38a869', 2.2, { uartDevice: 'tx' }),
     lead('rr', 'RX', 100, 144, '#4b7bec', 2.2, { uartDevice: 'rx' }),
   ],
   internal: [],

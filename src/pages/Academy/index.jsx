@@ -12,7 +12,7 @@ const GATE_ON = import.meta.env.VITE_MEMBER_GATE === 'on'
 
 // The home of the Academy: the whole path on one page, with the student's place on it.
 export default function Academy() {
-  useDocumentMeta('Drone Academy: Learn to Build and Fly a Drone in Ten Steps | EGIRE Robotics', 'A step-by-step path from your first look at a drone to building, wiring, flying and tuning one. 3D lessons, labs and simulators. Free with sign-in.')
+  useDocumentMeta('Drone Academy: Learn to Build and Fly a Drone Step by Step | EGIRE Robotics', 'Understand it, simulate it, build it, fly it: a step-by-step path from your first look at a robot to flying and tuning your own drone. Free with sign-in.')
   const record = useAcademyStore((s) => s.record)
   const reset = useAcademyStore((s) => s.reset)
   const signedIn = useAuthStore((s) => s.status === 'ready')
@@ -28,14 +28,14 @@ export default function Academy() {
             <div className={styles.heroText}>
               <h1 className={styles.title}>Learn to build and fly a drone, one step at a time</h1>
               <p className={styles.lead}>
-                Ten steps, in order. Each one uses what you learned in the step before, so start at the first and keep going.
+                Understand it, simulate it, build it, then fly it for real. {STEPS.length} steps in order, and each one uses what you learned before.
               </p>
               {current ? (
                 <div className={styles.go}>
                   <Link to={resumePath(record, current)} className={styles.primary}>
                     {begun ? `Continue step ${current.number}: ${current.label}` : `Start step 1: ${current.label}`}
                   </Link>
-                  {!begun && <a href="#understand" className={styles.secondary}>See all ten steps</a>}
+                  {!begun && <a href="#understand" className={styles.secondary}>See all {STEPS.length} steps</a>}
                 </div>
               ) : (
                 <div className={styles.go}>
@@ -46,7 +46,7 @@ export default function Academy() {
             </div>
             <img className={styles.heroArt} src={ART('hero_quad')} width="1400" height="729" alt="A 5-inch FPV drone with orange propellers and a battery on top" fetchPriority="high" />
           </div>
-          <nav className="container" aria-label="The ten steps">
+          <nav className="container" aria-label="All the steps">
             <ol className={styles.strip}>
               {STAGES.map((stage) => (
                 <li key={stage.id} style={{ '--n': stage.steps.length }}>

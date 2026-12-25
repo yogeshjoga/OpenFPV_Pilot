@@ -24,7 +24,7 @@ export function StepBar({ id, sticky = true }) {
           <b>{step.label}</b>
         </p>
         <Link to={next ? next.path : ACADEMY_PATH} onClick={() => finishStep(id)} className={styles.next} aria-label={next ? `Next step: ${next.label}` : 'Finish'}>
-          <span className={styles.nextLabel}>{next ? <>Next<span className={styles.nextName}>: {next.label}</span></> : 'Finish'}</span>
+          <span className={styles.nextLabel}>{next ? <>Step {next.number}<span className={styles.nextName}>: {next.label}</span></> : 'Finish'}</span>
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
@@ -33,7 +33,8 @@ export function StepBar({ id, sticky = true }) {
 }
 
 // The end of a page that scrolls: where to go now, with its picture.
-export function NextStep({ id }) {
+// `finish` is false on a lesson, which is done when its chapters have been read.
+export function NextStep({ id, finish = true }) {
   const step = stepById(id)
   const next = stepAfter(step)
   const finishStep = useAcademyStore((s) => s.finishStep)
@@ -46,7 +47,7 @@ export function NextStep({ id }) {
           <p className={styles.panelStep}>Step {next.number} of {STEPS.length}</p>
           <h2>{next.label}</h2>
           <p>{next.text}</p>
-          <Link to={next.path} onClick={() => finishStep(id)} className={styles.next}>Start step {next.number} <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link to={next.path} onClick={finish ? () => finishStep(id) : undefined} className={styles.next}>Start step {next.number} <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </div>
     </section>

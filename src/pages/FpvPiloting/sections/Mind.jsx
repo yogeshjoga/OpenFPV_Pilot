@@ -13,7 +13,7 @@ export default function Mind() {
       intro="Good pilots are not born with quick thumbs. They practise in the right way, and they fly with a calm, clear head. Both can be trained."
     >
       <Pages label="Hands and head" items={[
-      { id: 'muscle', label: 'Muscle memory, with a four-week plan', scroll: true, node: (
+      { id: 'muscle', label: 'Muscle memory, with a four-week plan', node: (
         <Block title="How to build muscle memory fast" intro={MUSCLE.intro}>
         <div className={styles.principles}>
           {MUSCLE.principles.map((p) => (

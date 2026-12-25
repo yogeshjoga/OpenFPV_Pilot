@@ -94,16 +94,17 @@ const Wire = ({ d, color, width: full, tip }) => {
 
 export function MotorArt({ running = false, dir = 'cw', spinCw, spinCcw }) {
   const wires = [
-    ['M75 128 C75 150 40 160 40 184', '#4b7bec', [40, 184]],
-    ['M75 128 C75 150 75 160 75 184', '#e5b82a', [75, 184]],
-    ['M75 128 C75 150 110 160 110 184', '#38a869', [110, 184]],
+    ['M58 100 C58 130 28 122 28 164', '#4b7bec', [28, 164]],
+    ['M58 100 L58 164', '#e5b82a', [58, 164]],
+    ['M58 100 C58 130 88 122 88 164', '#38a869', [88, 164]],
   ]
   const spin = dir === 'cw' ? spinCw : spinCcw
   return (
-    <svg viewBox="0 0 150 190" width="150" height="190" aria-hidden="true">
+    <svg viewBox="0 0 116 170" width="116" height="170" aria-hidden="true">
       {wires.map(([d, color, tip]) => (
         <Wire key={color} d={d} color={color} width={3.6} tip={tip} />
       ))}
+      <g transform="translate(-4.5 -5.5) scale(0.8333)">
       <g className={running ? spin : undefined} style={{ transformOrigin: '75px 72px' }}>
         <circle cx="75" cy="72" r="60" fill="#d9dce1" stroke="#7b8089" strokeWidth="1.6" />
         {Array.from({ length: 14 }).map((_, i) => (
@@ -122,6 +123,7 @@ export function MotorArt({ running = false, dir = 'cw', spinCw, spinCcw }) {
           <ellipse cx="75" cy="72" rx="7" ry="70" fill="#b9bec6" />
         </g>
       )}
+      </g>
     </svg>
   )
 }
@@ -129,8 +131,8 @@ export function MotorArt({ running = false, dir = 'cw', spinCw, spinCcw }) {
 export function BatteryArt() {
   return (
     <svg viewBox="0 0 150 250" width="150" height="250" aria-hidden="true">
-      <Wire d="M100 8 C100 40 88 50 88 76" color="#d6455d" width={5.5} tip={[100, 8]} />
-      <Wire d="M50 8 C50 40 62 50 62 76" color="#2a2e35" width={5.5} tip={[50, 8]} />
+      <Wire d="M133 8 C133 48 88 36 88 76" color="#d6455d" width={5.5} tip={[133, 8]} />
+      <Wire d="M17 8 C17 48 62 36 62 76" color="#2a2e35" width={5.5} tip={[17, 8]} />
       <rect x="46" y="66" width="58" height="44" rx="6" fill="url(#bn-xt)" stroke="#a98511" strokeWidth="1" />
       <rect x="56" y="76" width="16" height="24" rx="3" fill="#8c6c0c" opacity="0.5" />
       <rect x="78" y="76" width="16" height="24" rx="3" fill="#8c6c0c" opacity="0.5" />
@@ -155,17 +157,18 @@ export function BatteryArt() {
 export function CapacitorArt() {
   return (
     <svg viewBox="0 0 90 150" width="90" height="150" aria-hidden="true">
-      <Wire d="M28 8 L28 70" color="#8f99a6" width={3.2} tip={[28, 8]} />
-      <Wire d="M62 8 L62 70" color="#8f99a6" width={3.2} tip={[62, 8]} />
+      {/* the legs are bent out to the distance between the two battery pads; the striped, negative leg is on the left */}
+      <Wire d="M5 8 L5 30 C5 46 28 42 28 62" color="#8f99a6" width={3.2} tip={[5, 8]} />
+      <Wire d="M85 8 L85 30 C85 46 62 42 62 62" color="#8f99a6" width={3.2} tip={[85, 8]} />
       <rect x="12" y="62" width="66" height="78" rx="6" fill="#4a4f57" stroke="#2a2e35" strokeWidth="1.2" />
       <ellipse cx="45" cy="62" rx="33" ry="7" fill="#7b8089" stroke="#2a2e35" />
-      <rect x="58" y="64" width="16" height="74" rx="3" fill="#e6e9ee" />
+      <rect x="16" y="68" width="16" height="70" rx="3" fill="#e6e9ee" />
       {[78, 94, 110, 126].map((y) => (
-        <Text key={y} x={66} y={y} size={14} fill={INK} weight={700}>
+        <Text key={y} x={24} y={y} size={14} fill={INK} weight={700}>
           -
         </Text>
       ))}
-      <Text x={31} y={102} size={9} fill="#e6e9ee" weight={500} rotate={-90}>
+      <Text x={56} y={102} size={9} fill="#e6e9ee" weight={500} rotate={-90}>
         1000uF 35V
       </Text>
     </svg>

@@ -1,4 +1,4 @@
-import { PART_BY_ID, isKind } from './catalog.js'
+import { PART_BY_ID, exitOf, isKind, padAt } from './catalog.js'
 
 /** The first spot, spiralling out from `centre`, where a part of this size does not sit on top of another. */
 export function freeSpot(centre, part, placed) {
@@ -22,10 +22,9 @@ export function freeSpot(centre, part, placed) {
 }
 
 /**
- * A tidy arrangement of a whole build, like a wiring diagram: the ESC in the middle with a motor at each corner
- * (each on the side of the output it is wired to), the flight controller above it, the camera, VTX, receiver and
- * GPS around the flight controller, and the battery and capacitor underneath. Spacing follows the size of each part,
- * so big brand boards get the room they need.
+ * A tidy arrangement of a whole build, like a wiring diagram, chosen so that the wires run straight: the ESC in the middle, each motor
+ * directly in line with the output it is wired to, the flight controller above with its plug over the plug of the ESC, the camera, VTX,
+ * receiver and GPS above and beside the flight controller, and underneath the capacitor with the battery below it.
  * `nodes`: [{ id, type }]   `wires`: [{ a: 'node:pad', b: 'node:pad' }]   Returns { [id]: { x, y } }
  */
 export function tidyLayout(nodes, wires) {
@@ -33,72 +32,106 @@ export function tidyLayout(nodes, wires) {
   // an AIO sits where the ESC sits
   const kindOf = (n) => (isKind(n.type, 'esc') ? 'esc' : isKind(n.type, 'fc') ? 'fc' : (PART_BY_ID[n.type]?.kind ?? n.type))
   const sizeOf = (n) => PART_BY_ID[n.type] ?? { w: 150, h: 150 }
-  const firstOf = (kind) => nodes.find((n) => kindOf(n) === kind)
-  const esc = firstOf('esc') ? sizeOf(firstOf('esc')) : { w: 280, h: 280 }
-  const fc = firstOf('fc') ? sizeOf(firstOf('fc')) : { w: 280, h: 280 }
-  const motorSize = PART_BY_ID.motor
-  const gap = 80
-  const used = {}
-  const next = (kind) => (used[kind] = (used[kind] ?? -1) + 1)
+  const of = (kind) => nodes.filter((n) => kindOf(n) === kind)
+  const byId = new Map(nodes.map((n) => [n.id, n]))
+  const spot = (n, padId) => padAt(PART_BY_ID[n.type], PART_BY_ID[n.type].pads.find((p) => p.id === padId), !!n.flip)
+  const exit = (n, padId) => exitOf(n.type, padId, !!n.flip)
+  // the wires from one part to another: [{ mine: padId, theirs: padId }]
+  const between = (n, other) =>
+    wires.flatMap((w) => {
+      const [a, pa] = w.a.split(':')
+      const [b, pb] = w.b.split(':')
+      if (a === n.id && b === other.id) return [{ mine: pa, theirs: pb }]
+      if (b === n.id && a === other.id) return [{ mine: pb, theirs: pa }]
+      return []
+    })
+  const mean = (list) => list.reduce((s, v) => s + v, 0) / list.length
+  const DIR = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] }
 
-  // a motor beside the ESC is turned to face it, so it is as wide as it is tall: leave room for its wires to run to the pads
-  const reach = 170
-  const left = -(motorSize.w / 2 + motorSize.h / 2 + reach)
-  const right = esc.w + reach + motorSize.h / 2 - motorSize.w / 2
-  const slot = {
-    M4: { x: left, y: 20 },
-    M3: { x: left, y: 20 + motorSize.h + 30 },
-    M2: { x: right, y: 20 },
-    M1: { x: right, y: 20 + motorSize.h + 30 },
+  const board = of('esc')[0] ?? { id: '', type: 'esc' }
+  const size = PART_BY_ID[board.type]
+  of('esc').forEach((n, i) => (at[n.id] = { x: 0, y: (size.h + 460) * i }))
+
+  // ---- motors: the middle wire of the motor in line with the middle pad of its output ----
+  const motor = PART_BY_ID.motor
+  const tip = motor.pads[1].y - motor.h / 2
+  const REACH = 130
+  const slotFor = (g) => {
+    const pad = `${g.toLowerCase()}b`
+    const p = spot(board, pad)
+    const [dx, dy] = DIR[exit(board, pad)]
+    return { x: Math.round(p.x + dx * (REACH + tip) - motor.w / 2), y: Math.round(p.y + dy * (REACH + tip) - motor.h / 2) }
   }
   const free = ['M4', 'M2', 'M3', 'M1']
-  const groupOf = (motorId) => {
-    for (const w of wires) {
-      for (const [mine, other] of [[w.a, w.b], [w.b, w.a]]) {
-        const [id] = mine.split(':')
-        const [otherId, padId] = other.split(':')
-        const target = nodes.find((n) => n.id === otherId)
-        if (id === motorId && target && kindOf(target) === 'esc') {
-          const m = /^(m[1-4])[abc]$/.exec(padId)
-          if (m) return m[1].toUpperCase()
-        }
-      }
-    }
-    return null
-  }
-  const motors = nodes.filter((n) => kindOf(n) === 'motor')
-  const taken = new Set()
+  const groupOf = (m) => between(m, board).map((w) => /^(m[1-4])[abc]$/.exec(w.theirs)?.[1].toUpperCase()).find(Boolean) ?? null
+  const motors = of('motor')
   for (const m of motors) {
-    const g = groupOf(m.id)
-    if (g && !taken.has(g)) {
-      at[m.id] = slot[g]
-      taken.add(g)
-      free.splice(free.indexOf(g), 1)
-    }
+    const g = groupOf(m)
+    if (!g || !free.includes(g)) continue
+    at[m.id] = slotFor(g)
+    free.splice(free.indexOf(g), 1)
   }
   let extra = 0
   for (const m of motors) {
     if (at[m.id]) continue
     const g = free.shift()
-    at[m.id] = g ? slot[g] : { x: -(motorSize.w + gap) * 2, y: 20 + (motorSize.h + 30) * extra++ }
+    at[m.id] = g ? slotFor(g) : { x: -640, y: (motor.h + 30) * extra++ }
   }
 
-  const top = -(fc.h + gap + 60)
-  for (const n of nodes) {
-    const kind = kindOf(n)
-    const i = next(kind)
-    const size = sizeOf(n)
-    if (kind === 'motor') continue
-    else if (kind === 'esc') at[n.id] = { x: 0, y: (esc.h + gap) * i }
-    else if (kind === 'fc') at[n.id] = { x: 0, y: top - (fc.h + gap) * i }
-    else if (kind === 'battery') at[n.id] = { x: 40 + (size.w + 50) * i, y: esc.h + gap + 80 }
-    else if (kind === 'capacitor') at[n.id] = { x: esc.w + gap + (size.w + 40) * i, y: esc.h + gap + 110 }
-    else if (kind === 'receiver') at[n.id] = { x: fc.w + gap, y: top + (size.h + 50) * i }
-    else if (kind === 'gps') at[n.id] = { x: fc.w + gap + 170, y: top + (size.h + 50) * i }
-    else if (kind === 'vtx') at[n.id] = { x: -(size.w + gap), y: top - (size.h + 50) * i }
-    else if (kind === 'camera') at[n.id] = { x: -(size.w + gap) - 190, y: top - (size.h + 50) * i }
+  // ---- flight controller: above the ESC, plug over plug ----
+  of('fc').forEach((n, i) => {
+    const fc = sizeOf(n)
+    const links = between(n, board)
+    const x = links.length ? mean(links.map((l) => spot(board, l.theirs).x - spot(n, l.mine).x)) : (size.w - fc.w) / 2
+    // plugs that do not face each other cannot be put in line: centre the board instead
+    const facing = links.length && links.every((l) => exit(n, l.mine) === 'bottom')
+    at[n.id] = { x: Math.round(facing ? x : (size.w - fc.w) / 2), y: -(fc.h + 120) * (i + 1) }
+  })
+
+  // ---- battery and capacitor: straight below the battery pads ----
+  const below = exit(board, 'batp') === 'bottom' && exit(board, 'batn') === 'bottom'
+  const middle = below ? (spot(board, 'batp').x + spot(board, 'batn').x) / 2 : -190
+  const capH = PART_BY_ID.capacitor.h
+  of('capacitor').forEach((n, i) => (at[n.id] = { x: Math.round(middle - sizeOf(n).w / 2) + (below ? 260 * i : 150 + 130 * i), y: size.h + 40 }))
+  of('battery').forEach((n, i) => (at[n.id] = { x: Math.round(middle - sizeOf(n).w / 2) + 240 * i, y: size.h + 40 + (below ? capH + 64 : 0) }))
+
+  // ---- the small parts: beside the flight controller, just above the pads they are wired to, so each wire turns only once ----
+  const host = of('fc')[0] ?? board
+  const hostAt = at[host.id] ?? { x: 0, y: 0 }
+  const hostSize = PART_BY_ID[host.type]
+  const small = nodes
+    .filter((n) => !at[n.id])
+    .map((n) => {
+      const links = between(n, host).filter((l) => ['left', 'right'].includes(exit(host, l.theirs)))
+      const usual = ['camera', 'vtx'].includes(kindOf(n)) ? 'left' : 'right'
+      const side = links.length ? exit(host, links[0].theirs) : usual
+      const pads = links.map((l) => spot(host, l.theirs).y)
+      const order = { vtx: 0, receiver: 0, camera: 1, gps: 1 }[kindOf(n)] ?? 2
+      return { n, side, top: pads.length ? Math.min(...pads) : 90 + order * 60 }
+    })
+    .sort((p, q) => p.top - q.top)
+  const taken = { left: 0, right: 0 }
+  for (const { n, side, top } of small) {
+    const s = sizeOf(n)
+    const away = 70 + taken[side]
+    at[n.id] = { x: Math.round(side === 'left' ? hostAt.x - away - s.w : hostAt.x + hostSize.w + away), y: Math.round(hostAt.y + Math.min(top, 100) - 44 - s.h) }
+    taken[side] += s.w + 50
   }
-  return at
+
+  // ---- nothing may sit on top of anything else: what does is moved outwards until it is clear ----
+  const box = (n) => ({ ...at[n.id], w: sizeOf(n).w, h: sizeOf(n).h })
+  const GAP = 24
+  const hits = (p, q) => p.x < q.x + q.w + GAP && q.x < p.x + p.w + GAP && p.y < q.y + q.h + GAP && q.y < p.y + p.h + GAP
+  const fixed = [...of('esc'), ...of('fc'), ...motors]
+  const loose = [...of('capacitor'), ...of('battery'), ...small.map((s) => s.n)]
+  const settled = fixed.map(box)
+  for (const n of loose) {
+    const down = ['battery', 'capacitor'].includes(kindOf(n))
+    const way = down ? [0, 1] : [small.find((s) => s.n === n).side === 'left' ? -1 : 1, 0]
+    for (let i = 0; i < 200 && settled.some((o) => hits(box(n), o)); i++) at[n.id] = { x: at[n.id].x + way[0] * 20, y: at[n.id].y + way[1] * 20 }
+    settled.push(box(n))
+  }
+  return Object.fromEntries(nodes.map((n) => [byId.get(n.id).id, at[n.id]]))
 }
 
 /**

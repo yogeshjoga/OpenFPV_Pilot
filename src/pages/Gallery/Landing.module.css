@@ -1,0 +1,560 @@
+/* ---- the gallery's first page: one workshop told in photos, then posts and student words, then what a college gets ---- */
+
+.page h1,
+.page h2,
+.page h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.hero {
+  position: relative;
+}
+
+.hero > img {
+  display: block;
+  width: 100%;
+  height: min(calc(100vh - var(--nav-height) - var(--space-16)), 59vw); /* never taller than the photo itself, so nobody at the sides is cut */
+  object-fit: cover;
+  object-position: center 8%; /* what has to go is the ground at the bottom, never a head */
+}
+
+.heroText {
+  position: relative;
+  z-index: 1;
+  width: min(46rem, calc(100% - var(--space-8)));
+  margin: calc(var(--space-24) * -1) 0 0 max(var(--space-4), calc((100vw - 80rem) / 2));
+  padding: var(--space-8) var(--space-10);
+  background: var(--color-bg-primary);
+}
+
+.heroText h1 {
+  font-size: var(--text-h1);
+  line-height: 1.1;
+}
+
+.heroText p {
+  margin-top: var(--space-4);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.go a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--space-6);
+  font-weight: var(--font-semibold);
+  border: 1px solid var(--color-accent-primary);
+  border-radius: var(--radius-full);
+}
+
+.primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+}
+
+.secondary {
+  color: var(--color-text-primary);
+}
+
+.go .light {
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border-color: var(--color-bg-card);
+}
+
+.go .outline {
+  color: inherit;
+  border-color: currentColor;
+}
+
+/* ---- the days, as a walk across the page ---- */
+
+.days,
+.block {
+  padding-top: var(--space-20);
+  padding-bottom: var(--space-12);
+  scroll-margin-top: var(--nav-height);
+}
+
+.days h2,
+.block h2,
+.offer h2 {
+  font-size: var(--text-h2);
+  line-height: 1.15;
+}
+
+.days ol {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-10) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.days li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: var(--space-10);
+  align-items: end;
+}
+
+.days li:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+}
+
+.days li:nth-child(even) img {
+  order: 2;
+}
+
+.days li img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.days li div {
+  padding-bottom: var(--space-4);
+}
+
+.days h3 {
+  font-size: var(--text-3xl);
+  line-height: 1.2;
+}
+
+.days li p {
+  max-width: 26rem;
+  margin-top: var(--space-3);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.finish {
+  margin: var(--space-16) 0 0;
+}
+
+.finish img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.finish figcaption {
+  margin-top: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  color: var(--color-text-primary);
+}
+
+/* ---- posts and students' words ---- */
+
+.wallHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: end;
+  justify-content: space-between;
+}
+
+.rating {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.rating b {
+  font-family: var(--font-display);
+  font-size: var(--text-h1);
+  line-height: 1;
+  color: var(--color-text-primary);
+}
+
+.rating > span {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.wall {
+  margin-top: var(--space-10);
+  columns: 3 19rem;
+  column-gap: var(--space-6);
+}
+
+.post,
+.review {
+  margin: 0 0 var(--space-6);
+  break-inside: avoid;
+}
+
+.post {
+  overflow: hidden;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.post header {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4);
+}
+
+.post header img {
+  border-radius: var(--radius-full);
+}
+
+.post[data-on='linkedin'] header img {
+  border-radius: var(--radius-sm);
+}
+
+.post header div {
+  display: grid;
+  font-size: var(--text-sm);
+}
+
+.post header b {
+  color: var(--color-text-primary);
+}
+
+.post header span {
+  color: var(--color-text-secondary);
+}
+
+.post > p {
+  padding: 0 var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--color-text-primary);
+}
+
+.post[data-on='linkedin'] > p {
+  margin-bottom: var(--space-4);
+}
+
+.post[data-on='instagram'] > p {
+  margin-top: var(--space-4);
+}
+
+.post > a:last-child {
+  display: block;
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-accent-primary);
+}
+
+[data-theme='dark'] .post > a:last-child {
+  color: var(--color-text-primary);
+}
+
+.post > a:last-child:hover {
+  text-decoration: underline;
+}
+
+.tall {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.swipe {
+  position: relative;
+}
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track img {
+  flex: 0 0 100%;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  scroll-snap-align: start;
+}
+
+.swipe button {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border: 0;
+  border-radius: var(--radius-full);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.swipe button[data-side='left'] { left: var(--space-3); }
+.swipe button[data-side='right'] { right: var(--space-3); }
+
+.dots {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  padding-top: var(--space-3);
+}
+
+.dots i {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-border-hover);
+  border-radius: var(--radius-full);
+}
+
+.dots i[data-on] {
+  background: var(--color-accent-primary);
+}
+
+[data-theme='dark'] .dots i[data-on] {
+  background: var(--color-text-primary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.grid span {
+  position: relative;
+}
+
+.grid span:first-child {
+  grid-column: 1 / -1;
+}
+
+.grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.grid span:first-child img {
+  aspect-ratio: 3 / 2;
+}
+
+.grid b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-2xl);
+  color: var(--color-on-accent);
+  background: color-mix(in srgb, var(--color-accent-primary) 65%, transparent);
+}
+
+.review {
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-sky);
+  border-radius: var(--radius-md);
+}
+
+.review blockquote {
+  margin: var(--space-3) 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color: var(--color-text-primary);
+}
+
+.review button {
+  min-height: 2.75rem;
+  margin: calc(var(--space-3) * -1) 0 var(--space-2);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.review figcaption {
+  display: grid;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.review figcaption b {
+  color: var(--color-text-primary);
+}
+
+/* ---- what a college gets ---- */
+
+.offer {
+  margin-top: var(--space-12);
+  padding: var(--space-20) 0;
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+}
+
+.offer h2,
+.offer h3 {
+  color: inherit;
+}
+
+.offer p {
+  max-width: 40rem;
+  margin-top: var(--space-4);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: inherit;
+}
+
+.grades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: var(--space-10);
+  margin: var(--space-10) 0;
+}
+
+.grades article {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  border-top: 2px solid currentColor;
+}
+
+.gradeHead {
+  display: grid;
+  grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.gradeHead img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.grades .gradeHead p,
+.grades .suits {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.book {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  align-items: center;
+}
+
+.book a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  font-weight: var(--font-semibold);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.book a:first-child {
+  padding: 0 var(--space-5);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-sm);
+}
+
+.grades h3 {
+  font-size: var(--text-2xl);
+}
+
+.grades b {
+  display: block;
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.grades ul {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  line-height: 1.5;
+}
+
+/* ---- the albums ---- */
+
+.albums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+}
+
+.folder h3 {
+  margin-top: var(--space-8);
+  font-size: var(--text-2xl);
+}
+
+.folder h3 span {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-normal);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 760px) {
+  .hero > img {
+    height: 60vw;
+    min-height: 15rem;
+  }
+
+  .heroText {
+    width: auto;
+    margin: 0;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .days li,
+  .days li:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .days li:nth-child(even) img {
+    order: 0;
+  }
+
+  .days,
+  .block {
+    padding-top: var(--space-12);
+  }
+}

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { BaseEdge, getSmoothStepPath, useEdges } from '@xyflow/react'
-import { exitOf, padOf } from './catalog.js'
-import { corridorShift, shifted, slotOf, slotShift } from './lanes.js'
+import { BaseEdge, getSmoothStepPath, useEdges, useNodes } from '@xyflow/react'
+import { PART_BY_ID, exitOf, padAt, padOf } from './catalog.js'
+import { flowRoutes, roundedPath } from './route.js'
 import { hopPath, hopsOver, sample } from './hops.js'
 import { otherLines, removeLine, setLine, snapshot, subscribe } from './wireLines.js'
 import BenchTip from './BenchTip.jsx'
@@ -11,40 +11,16 @@ const END_GAP = 18
 
 /**
  * A soldered wire, routed like a wiring diagram: it leaves the part straight out of its edge, turns in neat
- * rounded corners, and ends in a small blob of solder on each pad. Wires from neighbouring pads take their own lane
- * (a turning point of their own) so they run side by side and do not lie on top of each other.
+ * rounded corners, and ends in a joint exactly on each pad. All the wires are planned together (route.js), so they run side by
+ * side, keep off the boards and cross as little as possible.
  * The wire is drawn above every part. Pointing at it says what it carries and which wire to use.
  */
-export default function WireEdge({ id, source, sourceHandleId, target, targetHandleId, sourceX, sourceY, targetX, targetY, data, selected }) {
+export default function WireEdge({ id, sourceX, sourceY, targetX, targetY, data, selected }) {
   const edges = useEdges()
-  const from = data?.from ?? 'bottom'
-  const to = data?.to ?? 'bottom'
-  const rank = edges.findIndex((e) => e.id === id)
-
-  // wires on the same pad fan out side by side, and each wire has a corridor of its own, so no two wires lie on top of each other
-  const a = slotOf(edges, id, source, sourceHandleId)
-  const z = slotOf(edges, id, target, targetHandleId)
-  const [sx, sy] = shifted(sourceX, sourceY, from, slotShift(a.index, a.count))
-  const [tx, ty] = shifted(targetX, targetY, to, slotShift(z.index, z.count))
-  const aside = corridorShift(rank)
-  const vertical = (side) => side === 'top' || side === 'bottom'
-  const [mid] = getSmoothStepPath({
-    sourceX: sx,
-    sourceY: sy,
-    sourcePosition: from,
-    targetX: tx,
-    targetY: ty,
-    targetPosition: to,
-    borderRadius: 12,
-    offset: 40 + (Math.max(0, rank) % 9) * 7,
-    // the middle stretch runs between the two parts: moved aside by a different amount for each wire
-    ...(vertical(from) && vertical(to) ? { centerY: (sy + ty) / 2 + aside } : {}),
-    ...(!vertical(from) && !vertical(to) ? { centerX: (sx + tx) / 2 + aside } : {}),
-  })
-  // the short step sideways at each pad, from the pad itself to the wire's own slot
-  const startMoved = sx !== sourceX || sy !== sourceY
-  const endMoved = tx !== targetX || ty !== targetY
-  const path = `${startMoved ? `M ${sourceX} ${sourceY} ${mid.replace(/^M/, 'L')}` : mid}${endMoved ? ` L ${targetX} ${targetY}` : ''}`
+  const nodes = useNodes()
+  const points = flowRoutes(nodes, edges)[id] ?? [[sourceX, sourceY], [targetX, targetY]]
+  const path = roundedPath(points)
+  const joints = [points[0], points[points.length - 1]]
   const width = data?.gauge ?? 3.6
   const color = data?.color ?? '#e5c02a'
   // an end on the side of a part that faces away: the wire goes through the board, so it is faded and dashed
@@ -59,9 +35,9 @@ export default function WireEdge({ id, source, sourceHandleId, target, targetHan
     setLength(el?.getTotalLength?.() ?? 0)
     // tell the other wires where this one runs, and take the route back off when the wire is removed
     if (el) {
-      const points = sample(el)
-      setRoute(points)
-      setLine(id, points)
+      const line = sample(el)
+      setRoute(line)
+      setLine(id, line)
     }
     return () => removeLine(id)
   }, [path, id])
@@ -83,11 +59,13 @@ export default function WireEdge({ id, source, sourceHandleId, target, targetHan
       {(selected || hover) && <path d={shown} fill="none" stroke="var(--color-accent-primary)" strokeOpacity={selected ? 0.35 : 0.25} strokeWidth={width + 7} strokeLinecap="round" style={{ pointerEvents: 'none' }} />}
       <path d={shown} fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth={width + 2} strokeLinecap="round" strokeLinejoin="round" style={{ pointerEvents: 'none' }} />
       <BaseEdge id={id} path={shown} interactionWidth={0} style={{ stroke: color, strokeWidth: width, strokeLinecap: 'round', strokeLinejoin: 'round', pointerEvents: 'none' }} />
-      {[
-        [sourceX, sourceY],
-        [targetX, targetY],
-      ].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={width * 0.9 + 1.4} fill="#d9dde2" stroke="#8a929c" strokeWidth="0.7" style={{ pointerEvents: 'none' }} />
+      {/* the solder joints: a shiny dome of solder over the end of the wire, right on the pad */}
+      {joints.map(([x, y], i) => (
+        <g key={i} style={{ pointerEvents: 'none' }}>
+          <circle cx={x} cy={y} r={width * 0.8 + 3} fill="#c3c9d1" stroke="#7e8792" strokeWidth="0.9" />
+          <circle cx={x} cy={y} r={width * 0.5 + 1.6} fill="#e4e8ec" />
+          <circle cx={x - width * 0.3} cy={y - width * 0.3} r={width * 0.2 + 0.6} fill="#fff" />
+        </g>
       ))}
       <path
         ref={hit}
@@ -113,8 +91,19 @@ export default function WireEdge({ id, source, sourceHandleId, target, targetHan
  * the lead, leaving the part the way the wire will, with square turns, ending in a solder blob. Near a pad it snaps onto it and
  * the ring turns green, so it is clear which pad will take the wire when the mouse button is let go.
  */
-export function PendingWire({ fromX, fromY, toX, toY, fromNode, fromHandle, toNode, toHandle, connectionStatus }) {
+export function PendingWire({ fromX: handleX, fromY: handleY, toX: pointerX, toY: pointerY, fromNode, fromHandle, toNode, toHandle, connectionStatus }) {
   const type = fromNode?.data?.type
+  // the middle of the pad itself (React Flow gives the edge of the connection point, which is a little above it)
+  const middleOf = (node, handle, x, y) => {
+    const part = PART_BY_ID[node?.data?.type]
+    const pad = part?.pads.find((p) => p.id === handle?.id)
+    if (!pad) return [x, y]
+    const at = padAt(part, pad, !!node.data.flip, node.data.turn ?? 0)
+    const origin = node.internals?.positionAbsolute ?? node.position
+    return [origin.x + at.x, origin.y + at.y]
+  }
+  const [fromX, fromY] = middleOf(fromNode, fromHandle, handleX, handleY)
+  const [toX, toY] = middleOf(toNode, toHandle, pointerX, pointerY)
   const leaves = type ? exitOf(type, fromHandle?.id, !!fromNode.data.flip, fromNode.data.turn ?? 0) : 'bottom'
   const dx = toX - fromX
   const dy = toY - fromY

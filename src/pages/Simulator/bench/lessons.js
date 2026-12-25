@@ -5,11 +5,15 @@
 // tasks      what the student has to do; each is ticked when its check (goal) passes
 // solution   the wires that finish the lesson, added to the prewired ones (used by the tests)
 // hints      shown one at a time
+// focus      the parts brought into view when the lesson opens
+// why        what this wiring does in a real drone; real: how it is done at a real bench; [heading, text]
+// guided     false when the lesson is a test: the guide starts switched off
 
 import { tidyLayout } from './placement.js'
 
 const w = (a, b) => ({ a, b })
-const motorSolution = (m, group) => ['a', 'b', 'c'].map((c, i) => w(`${m}:w${i + 1}`, `esc:${group}${c}`))
+// the wires of the two motors on the left come out in the other order, so they are joined in the other order and none of them cross
+const motorSolution = (m, group) => (['m3', 'm4'].includes(group) ? ['c', 'b', 'a'] : ['a', 'b', 'c']).map((c, i) => w(`${m}:w${i + 1}`, `esc:${group}${c}`))
 
 const POWER = [w('bat:pos', 'esc:batp'), w('bat:neg', 'esc:batn'), w('cap:cp', 'esc:batp'), w('cap:cn', 'esc:batn')]
 const MOTORS = [...motorSolution('m1', 'm1'), ...motorSolution('m2', 'm2'), ...motorSolution('m3', 'm3'), ...motorSolution('m4', 'm4')]
@@ -23,6 +27,9 @@ const RAW_LESSONS = [
   {
     id: 'power',
     title: 'Power loop',
+    focus: ['esc', 'bat', 'cap'],
+    why: 'The battery feeds the ESC, and the ESC feeds everything else. At full throttle this pair of wires carries more current than an electric kettle, so it has the thickest wires on the drone. The capacitor is a small, very fast store of energy: each time the ESC switches a motor, the battery voltage jumps, and the capacitor soaks up the jump before it can harm the electronics.',
+    real: 'Tin both pads and both wires first. Use a wide tip at about 400 °C for these big pads, and never solder with the battery plugged in. On a real build the XT60 lead is soldered here, and the battery plugs into it.',
     level: 'Beginner',
     summary: 'Connect the battery and the capacitor to the ESC. This is the first thing every build needs, and the easiest to get wrong.',
     nodes: [part('esc', 'esc', 330, 40), part('bat', 'battery', 230, 600), part('cap', 'capacitor', 540, 620)],
@@ -42,6 +49,9 @@ const RAW_LESSONS = [
   {
     id: 'motors',
     title: 'Motors',
+    focus: ['esc', 'm1', 'm2', 'm3', 'm4'],
+    why: 'A drone motor has three sets of coils and no brushes. The ESC powers the three wires in turn, thousands of times a second, and the magnets chase the moving field. That is why all three wires are equal, and why swapping any two makes the motor turn the other way.',
+    real: 'Motors that sit diagonally opposite turn the same way: M1 and M4 one way, M2 and M3 the other. Otherwise the drone spins on itself. So after soldering, two motors usually need reversing. You can swap two of their wires, or reverse them in the ESC software without touching the iron.',
     level: 'Beginner',
     summary: 'Solder the three wires of each motor to the three pads of its motor output. Any order works, and the order sets which way it spins.',
     nodes: [
@@ -68,6 +78,9 @@ const RAW_LESSONS = [
   {
     id: 'stack',
     title: 'Flight controller to ESC',
+    focus: ['esc', 'fc'],
+    why: 'The flight controller is the brain and the ESC is the muscle. BAT and GND bring power up to the brain. M1 to M4 carry its orders down: how hard each motor should push, sent thousands of times a second.',
+    real: 'On a real stack this is one plug with eight wires. Makers do not all use the same order of pins, so compare the names printed on both boards before you plug it in. A wrong order can put battery voltage on a signal pin.',
     level: 'Beginner',
     summary: 'Connect the flight controller to the ESC: power (BAT and GND) and the four motor signals M1 to M4.',
     nodes: [part('esc', 'esc', 80, 80), part('fc', 'fc', 600, 80), part('bat', 'battery', 120, 600), part('cap', 'capacitor', 360, 620)],
@@ -85,6 +98,9 @@ const RAW_LESSONS = [
   {
     id: 'receiver',
     title: 'Receiver',
+    focus: ['fc', 'rx'],
+    why: 'The receiver hears your radio and passes your stick positions to the flight controller. They talk like two people: the mouth of one (TX, transmit) must point at the ear of the other (RX, receive). That is why these two wires cross.',
+    real: 'Thin 30 AWG wire and a fine tip at about 350 °C. After soldering, set this UART to Serial RX in the Ports tab of Betaflight.',
     level: 'Intermediate',
     summary: 'Wire the ELRS receiver to a UART on the flight controller. This is where TX and RX must be crossed over.',
     nodes: [part('esc', 'esc', 40, 60), part('fc', 'fc', 540, 60), part('rx', 'receiver', 960, 120), part('bat', 'battery', 70, 600), part('cap', 'capacitor', 300, 620)],
@@ -103,6 +119,9 @@ const RAW_LESSONS = [
   {
     id: 'video',
     title: 'Camera and VTX',
+    focus: ['fc', 'cam', 'vtx'],
+    why: 'The camera sees, the video transmitter (VTX) sends the picture to your goggles. The picture passes through the flight controller on the way, so it can write battery voltage and flight time on top of it.',
+    real: 'Never power a VTX without its antenna: it can overheat and fail in seconds. Check the voltage printed on the VTX with a multimeter on the pad before you join it.',
     level: 'Intermediate',
     summary: 'Bring the picture from the camera, through the flight controller, to the video transmitter.',
     nodes: [part('esc', 'esc', 40, 60), part('fc', 'fc', 520, 60), part('cam', 'camera', 940, 40), part('vtx', 'vtx', 920, 300), part('bat', 'battery', 70, 600), part('cap', 'capacitor', 300, 620)],
@@ -123,6 +142,9 @@ const RAW_LESSONS = [
   {
     id: 'full',
     title: 'Full build',
+    guided: false,
+    why: 'Now everything together, in the order a builder works: power first, then the motors, the stack, and the small parts last.',
+    real: 'Before the first battery, measure between BAT+ and BAT- with the multimeter on continuity. A steady beep means a short circuit: do not plug in. Use a smoke stopper the first time.',
     level: 'Advanced',
     summary: 'Wire a whole quad from scratch: power, four motors, the stack, the receiver, the camera and the VTX.',
     nodes: [
@@ -159,6 +181,9 @@ const RAW_LESSONS = [
   {
     id: 'fix',
     title: 'Find the faults',
+    guided: false,
+    why: 'Most first builds have a mistake somewhere. Finding it calmly, one circuit at a time, is a skill of its own.',
+    real: 'Look first, then measure, then change one thing at a time.',
     level: 'Advanced',
     summary: 'This build is finished, but three things are wrong. Power it up, read the report and fix them.',
     nodes: [

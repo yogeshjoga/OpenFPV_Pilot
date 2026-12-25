@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import CurveChart from '@components/charts/CurveChart'
-import { DEFAULT_BUILD, resolveBuild } from '../../DroneConfigurator/catalog.js'
+// import { DEFAULT_BUILD, resolveBuild } from '../../DroneConfigurator/catalog.js' // the drawn drone before our own CAD drone
+import { Guide, useLive } from '../../DroneHardware/parts.jsx'
+import Scene3D from '../../DroneHardware/widgets/Scene3D.jsx'
+import { createRealQuad } from '../../DroneHardware/widgets/realQuad.js'
 import { DEFAULT_SLIDERS, DRONES, TESTS, simulate } from '../sim.js'
 import { LINE, Section, responseChart } from '../shared.jsx'
 import styles from './TuningLab.module.css'
@@ -27,6 +30,20 @@ const SPEEDS = [
   { v: 0.5, label: '0.5x' },
   { v: 1, label: '1x (real)' },
 ]
+
+// our own drone, turned by the test. state: { angle (degrees, nose down), torque, scale }
+function createBench({ THREE, scene }) {
+  const quad = createRealQuad(THREE)
+  scene.add(quad.group)
+  return {
+    update({ angle, torque, scale }, _, dt) {
+      quad.group.rotation.z = -(angle * Math.PI) / 180
+      quad.group.scale.setScalar(scale)
+      const more = Math.max(-0.5, Math.min(0.5, torque * 3)) // rear motors faster, front motors slower
+      quad.spinEach(dt, [40 * (1 - more), 40 * (1 - more), 40 * (1 + more), 40 * (1 + more)])
+    },
+  }
+}
 
 const SCALE = { '3in': 0.7, '5in': 1, '7in': 1.3 }
 
@@ -73,10 +90,6 @@ export default function TuningLab() {
   const [playing, setPlaying] = useState(true)
   const [time, setTime] = useState(0)
   const [note, setNote] = useState(PRESETS[0].note)
-  const [error, setError] = useState('')
-  const canvasRef = useRef(null)
-  const stageRef = useRef(null)
-  const viewRef = useRef(null)
 
   const result = useMemo(() => simulate({ sliders, drone, test, base, lagS: lag / 1000 }), [sliders, drone, test, base, lag])
   const duration = result.t[result.t.length - 1]
@@ -104,43 +117,43 @@ export default function TuningLab() {
     return () => cancelAnimationFrame(frame)
   }, [playing, speed, duration, result])
 
-  // the 3D drone
-  useEffect(() => {
-    let cancelled = false
-    let observer
-    let resize
-    import('@components/three/DroneBuilder')
-      .then(({ createDroneBuilder }) => {
-        if (cancelled || !canvasRef.current) return
-        const view = createDroneBuilder(canvasRef.current, {})
-        viewRef.current = view
-        view.size()
-        view.setBuild(resolveBuild(DEFAULT_BUILD))
-        view.setSpin(true)
-        view.setAutoRotate(false)
-        view.setView([430, 140, -30], [0, 48, 0])
-        resize = new ResizeObserver(() => view.size())
-        resize.observe(canvasRef.current)
-        observer = new IntersectionObserver((entries) => view.setActive(entries[entries.length - 1].isIntersecting), { rootMargin: '80px' })
-        observer.observe(stageRef.current)
-      })
-      .catch(() => { if (!cancelled) setError('Your browser could not start the 3D view. The charts and numbers still work.') })
-    return () => {
-      cancelled = true
-      observer?.disconnect()
-      resize?.disconnect()
-      viewRef.current?.dispose()
-      viewRef.current = null
-    }
-  }, [])
-  useEffect(() => { viewRef.current?.setScale(SCALE[drone]) }, [drone])
+  /* the drawn drone before our own CAD drone
+    // the 3D drone
+    useEffect(() => {
+      let cancelled = false
+      let observer
+      let resize
+      import('@components/three/DroneBuilder')
+        .then(({ createDroneBuilder }) => {
+          if (cancelled || !canvasRef.current) return
+          const view = createDroneBuilder(canvasRef.current, {})
+          viewRef.current = view
+          view.size()
+          view.setBuild(resolveBuild(DEFAULT_BUILD))
+          view.setSpin(true)
+          view.setAutoRotate(false)
+          view.setView([430, 140, -30], [0, 48, 0])
+          resize = new ResizeObserver(() => view.size())
+          resize.observe(canvasRef.current)
+          observer = new IntersectionObserver((entries) => view.setActive(entries[entries.length - 1].isIntersecting), { rootMargin: '80px' })
+          observer.observe(stageRef.current)
+        })
+        .catch(() => { if (!cancelled) setError('Your browser could not start the 3D view. The charts and numbers still work.') })
+      return () => {
+        cancelled = true
+        observer?.disconnect()
+        resize?.disconnect()
+        viewRef.current?.dispose()
+        viewRef.current = null
+      }
+    }, [])
+    useEffect(() => { viewRef.current?.setScale(SCALE[drone]) }, [drone])
+  */
 
   const index = Math.min(result.t.length - 1, Math.max(0, Math.round(time / (duration / (result.t.length - 1)))))
   const angle = result.angle[index]
   const target = result.setpoint[index]
-  useEffect(() => {
-    viewRef.current?.setPose({ pitch: (angle * Math.PI) / 180 })
-  }, [angle])
+  const live = useLive({ angle, torque: playing ? result.torque[index] : 0, scale: SCALE[drone] })
 
   const choose = (key, value) => { setSliders((s) => ({ ...s, [key]: value })); setNote('Custom tune.') }
   const applyPreset = (p) => { setSliders(p.sliders); setNote(p.note) }
@@ -159,6 +172,16 @@ export default function TuningLab() {
       ? [['Biggest tilt', `${m.peakDeg.toFixed(1)}°`, tone('peak', m.peakDeg), 'The worst the wind did'], ['Offset at the end', `${m.offsetDeg.toFixed(1)}°`, tone('offset', m.offsetDeg), 'Still tilted by this much'], ['Back on target in', m.recovered ? `${m.recoverMs.toFixed(0)} ms` : 'not yet', m.recovered ? tone('recover', m.recoverMs) : 'bad', 'Time to get within 1 degree'], ['Average wobble', `${m.rmsDeg.toFixed(1)}°`, tone('wobble', m.rmsDeg), 'Typical distance from level']]
       : [['Biggest tilt', `${m.peakDeg.toFixed(1)}°`, tone('peak', m.peakDeg), 'How far it was knocked'], ['Back on target in', m.recovered ? `${m.recoverMs.toFixed(0)} ms` : 'not yet', m.recovered ? tone('recover', m.recoverMs) : 'bad', 'Time to get within 1 degree'], ['Average wobble', `${m.rmsDeg.toFixed(1)}°`, tone('wobble', m.rmsDeg), 'Typical distance from level'], ['Final offset', `${m.offsetDeg.toFixed(1)}°`, tone('offset', m.offsetDeg), 'Where it ended up']]
 
+  const setUp = (nextTest, nextSliders, text) => { setDrone('5in'); setTest(nextTest); setSliders(nextSliders); setNote(text); replay() }
+  const guide = [
+    { do: 'Start with a good tune', see: 'You snap the stick. The drone leans over quickly, goes a touch too far and holds still. This is how it should look.', run: () => setUp('step', DEFAULT_SLIDERS, 'Balanced.') },
+    { do: 'Take D away', see: 'No brakes! The drone swings past the angle, back, and past it again.', run: () => setUp('step', { ...DEFAULT_SLIDERS, d: 0 }, 'No D.') },
+    { do: 'Give it very little P', see: 'It gets there, but slowly. A pilot would call it soft.', run: () => setUp('step', { ...DEFAULT_SLIDERS, p: 18 }, 'Low P.') },
+    { do: 'Steady wind, and no I', see: 'The drone stays tilted, because nobody notices the small error that never goes away.', run: () => setUp('push', { ...DEFAULT_SLIDERS, i: 0 }, 'No I.') },
+    { do: 'The same wind, with I', see: 'Watch the line creep back to zero. That is I at work.', run: () => setUp('push', DEFAULT_SLIDERS, 'Balanced.') },
+    { do: 'Your turn: this drone shakes. Fix it', see: 'P is too high here and D too low. Move one slider at a time until the box under the drone says "A good response".', run: () => setUp('step', { p: 100, i: 80, d: 15 }, 'A bad tune, for you to fix.') },
+  ]
+
   const testInfo = TESTS.find((t) => t.id === test)
   const droneInfo = DRONES.find((d) => d.id === drone)
 
@@ -167,15 +190,14 @@ export default function TuningLab() {
       id="tune"
       kicker="Part 2 · Tune"
       title="Tune it yourself"
-      intro="Move the sliders and watch the same drone from the lesson respond. The replay is in slow motion so you can see it. Everything on the right is computed from the same physics as the graphs above."
+      intro="Work through the six small experiments first. Then play with the sliders. The replay is in slow motion, so you can see what happens."
     >
-      {/* the drone, the sliders and what they do, all on one slide */}
+      {/* the drone, the sliders and what they do, all in one place */}
       <div data-lesson="The tuning bench">
         <div className={styles.top}>
           <div className={styles.left}>
-            <div className={styles.stage} ref={stageRef}>
-              <canvas ref={canvasRef} className={styles.canvas} aria-label="3D drone tilting in response to the test" />
-              {error && <p className={styles.error} role="status">{error}</p>}
+            <div className={styles.stage}>
+              <Scene3D create={createBench} stateRef={live} view={[50, 130, 440]} target={[0, 5, 0]} minDistance={180} maxDistance={700} hint="" label="Our drone from the side, tilting in response to the test" />
               <div className={styles.hud} aria-live="off">
                 <div><span>Drone angle</span><b>{angle.toFixed(1)}°</b></div>
                 <div><span>Stick asks</span><b>{target.toFixed(1)}°</b></div>
@@ -199,9 +221,16 @@ export default function TuningLab() {
               <figcaption><b>The angle follows the stick</b><span>The dashed line is what the stick asks for. The solid line is the drone.</span></figcaption>
               <CurveChart className={styles.liveChart} label="The drone's angle against the stick" curves={angleChart.curves} xMax={angleChart.xMax} yMax={angleChart.yMax} yMin={angleChart.yMin} cursor={time} xLabel="time (seconds)" />
             </figure>
+            {diagnosis && (
+              <div className={styles.diagnosis} data-tone={diagnosis.tone} role="status">
+                <b>{diagnosis.title}</b>
+                <p>{diagnosis.text}</p>
+              </div>
+            )}
           </div>
 
           <div className={styles.panel}>
+            <Guide steps={guide} />
             <fieldset className={styles.group}>
               <legend>1. Choose a drone</legend>
               <div className={styles.pills} role="radiogroup">
@@ -258,12 +287,8 @@ export default function TuningLab() {
                 </div>
               ))}
             </div>
-            {diagnosis && (
-              <div className={styles.diagnosis} data-tone={diagnosis.tone} role="status">
-                <b>{diagnosis.title}</b>
-                <p>{diagnosis.text}</p>
-              </div>
-            )}
+            <details className={styles.advanced}>
+            <summary>Look inside: P, I and D, the gyro and the motors</summary>
             <div className={styles.charts}>
               <figure className={styles.chartCard}>
                 <figcaption><b>What each term is doing</b><span>P reacts now, I builds slowly and D brakes. The motor command is their sum, limited to the range the motors can give.</span></figcaption>
@@ -278,6 +303,7 @@ export default function TuningLab() {
                 <CurveChart className={styles.chart} label="The torque from the motors" curves={torqueChart.curves} xMax={torqueChart.xMax} yMax={torqueChart.yMax} yMin={torqueChart.yMin} cursor={time} xLabel="time (seconds)" />
               </figure>
             </div>
+            </details>
             <p className={styles.fine}>This is a simplified model of one axis (pitch or roll), with typical, rounded numbers. A real drone adds noise, filters, a battery that sags and air that moves. Use it to build intuition, then confirm with a Blackbox log.</p>
           </div>
         </div>

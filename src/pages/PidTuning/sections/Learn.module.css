@@ -191,16 +191,16 @@
 
 .termGrid {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-6);
   align-items: start;
 }
 
 .termInfo {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  font-size: var(--text-sm);
+  gap: var(--space-4);
+  padding: var(--space-5);
+  font-size: var(--text-base);
   line-height: 1.6;
   color: var(--color-text-secondary);
   background: var(--color-bg-card);
@@ -213,6 +213,31 @@
   color: var(--color-text-primary);
 }
 
+.termCharts {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.deeper summary {
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.deeper p {
+  margin: var(--space-3) 0;
+}
+
+.onDrone {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+}
+
 .sense {
   font-size: var(--text-lg);
   font-weight: var(--font-semibold);
@@ -222,7 +247,7 @@
 
 @container (max-width: 60rem) {
   .termGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .termInfo {

@@ -4,7 +4,8 @@ import PageWrapper from '@components/layout/PageWrapper'
 // import LabTabs from '@components/common/LabTabs' // the two tools are now two steps of the Academy path, joined by the step bar
 import { NextStep, StepBar } from '@components/academy/StepBar'
 import useDocumentMeta from '@lib/useDocumentMeta'
-import DroneLesson from '@pages/DroneLesson'
+import HowItWorks from '@pages/HowItWorks'
+// import DroneLesson from '@pages/DroneLesson' // the lesson before HowItWorks, kept in its folder
 import DroneConfigurator from '@pages/DroneConfigurator'
 
 // Two tools on one page: learn how a drone works, then build and test your own.
@@ -16,7 +17,8 @@ const TABS = {
     icon: Box,
     title: 'How a Drone Works | EGIRE Robotics',
     description: 'Build an FPV drone part by part, learn the radio sticks, fly it, and explore the physics lab with live charts.',
-    View: DroneLesson,
+    // View: DroneLesson,
+    Page: HowItWorks, // a whole lesson page, with its own menu and title
   },
   configurator: {
     step: 'configurator',
@@ -34,6 +36,7 @@ export default function DroneLab() {
   const current = TABS[tab]
   useDocumentMeta(current?.title ?? TABS['how-it-works'].title, current?.description)
   if (!current) return <Navigate to="/drone-lab" replace />
+  if (current.Page) return <current.Page />
   const { View } = current
   return (
     <PageWrapper quiet>

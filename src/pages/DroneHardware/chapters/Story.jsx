@@ -97,8 +97,8 @@ export default function Story() {
       title="The road from a game controller to your drone"
       lead="Seven stops on the road that brought FPV here. Follow it from the top: each stop was a new idea that made the next one possible."
     >
-      {/* a roadmap: the whole road on one slide, which scrolls */}
-      <ol className={styles.road} data-lesson="The road, stop by stop" data-scroll>
+      {/* a roadmap: the whole road, stop by stop */}
+      <ol className={styles.road} data-lesson="The road, stop by stop">
         <End label="Start" text="Sensors are big, costly and only for aircraft" />
         {STOPS.map(({ Icon, Pic, tag, colour, title, text }, i) => (
           <li key={title} className={styles.stop} data-side={i % 2 === 0 ? 'left' : 'right'} style={{ '--c': colour }}>

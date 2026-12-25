@@ -1,0 +1,38 @@
+// Real photos used in the Academy lessons, all free to reuse. Who took each one, its licence and the page it came from.
+// Most are from Wikimedia Commons, checked on 25 December 2026. They were made smaller and saved as WebP; nothing else was changed.
+// Add a photo only when its licence allows it, and always with its credit: makers' own product photos are not free to use.
+export const PHOTOS = {
+  agri: { src: '/academy/photos/agri.webp', w: 1200, h: 800, by: 'Governo do Estado de São Paulo', licence: 'CC BY 2.0', page: 'https://commons.wikimedia.org/wiki/File:Agrishow_(52865510874).jpg' },
+  arm: { src: '/academy/photos/arm.webp', w: 1200, h: 900, by: 'Stefan Kühn', licence: 'CC0', page: 'https://commons.wikimedia.org/wiki/File:20151111_Industriemuseum_Chemnitz_037.jpg' },
+  brahmos: { src: '/academy/photos/brahmos.webp', w: 1200, h: 536, by: 'Anurag Singla', licence: 'CC BY-SA 3.0', page: 'https://commons.wikimedia.org/wiki/File:BrahMos_cruise_missile.jpg' },
+  camera: { src: '/academy/photos/camera.webp', w: 1200, h: 800, by: 'Kaleb Kendall', licence: 'CC0', page: 'https://commons.wikimedia.org/wiki/File:Blades_(Unsplash).jpg' },
+  cinema: { src: '/academy/photos/cinema.webp', w: 1200, h: 800, by: 'Sven Teschke', licence: 'CC BY-SA 3.0 de', page: 'https://commons.wikimedia.org/wiki/File:2019-03-23_-_DJI_Inspire_2_-3986.jpg' },
+  cinewhoop: { src: '/academy/photos/cinewhoop.webp', w: 1200, h: 675, by: 'Shrey.aerolens', licence: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Cinewhoop_with_santa.png' },
+  delivery: { src: '/academy/photos/delivery.webp', w: 1080, h: 759, by: 'HadasBandel', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Flytrex_drone_delivery.jpg' },
+  dog: { src: '/academy/photos/dog.webp', w: 1072, h: 900, by: 'Master Sgt. Amanda C. Geiger, U.S. Air National Guard', licence: 'public domain', page: 'https://commons.wikimedia.org/wiki/File:140th_Security_Forces_Use_Robots_(8).jpg' },
+  evtol: { src: '/academy/photos/evtol.webp', w: 1199, h: 900, by: 'Artvill', licence: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:EHang_216-S_au_Salon_du_Bourget_2025.jpg' },
+  fixed: { src: '/academy/photos/fixed.webp', w: 1200, h: 801, by: 'CSIRO', licence: 'CC BY 3.0', page: 'https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_10877_The_MUROC_1_UAV_built_by_students_from_Mueller_College_winners_of_the_2007_UAV_Outback_Rescue_Challenge_high_school_category.jpg' },
+  globalhawk: { src: '/academy/photos/globalhawk.webp', w: 1200, h: 675, by: 'NASA', licence: 'public domain', page: 'https://commons.wikimedia.org/wiki/File:RQ-4_Global_Hawk_6_cropped.jpg' },
+  heli: { src: '/academy/photos/heli.webp', w: 1200, h: 800, by: 'Cp9asngf', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:JAEA_YAMAHA_RMAX_G1_at_Fukushima_Sky_Park.jpg' },
+  heron: { src: '/academy/photos/heron.webp', w: 1200, h: 753, by: 'Jose Ruiz, U.S. Southern Command', licence: 'public domain', page: 'https://commons.wikimedia.org/wiki/File:Heron_UAV_2009.jpg' },
+  lakshya: { src: '/academy/photos/lakshya.webp', w: 1200, h: 867, by: 'Ministry of Defence, Government of India', licence: 'GODL-India', page: 'https://commons.wikimedia.org/wiki/File:Lakshya_target_drone.jpg' },
+  manheli: { src: '/academy/photos/manheli.webp', w: 1200, h: 800, by: 'Colin Cooke Photo', licence: 'CC BY-SA 2.0', page: 'https://commons.wikimedia.org/wiki/File:CG869_Dhruv_Mk.III_Indian_Coast_Guard_El_Alamein_5.9.24_(54148886568).jpg' },
+  mars: { src: '/academy/photos/mars.webp', w: 990, h: 729, by: 'NASA/JPL-Caltech/MSSS', licence: 'public domain', page: 'https://commons.wikimedia.org/wiki/File:Ingenuity_helicopter,_cropped_from_Perseverance_selfie_(PIA24542).jpg' },
+  moon: { src: '/academy/photos/moon.webp', w: 850, h: 900, by: 'ISRO', licence: 'GODL-India', page: 'https://commons.wikimedia.org/wiki/File:Chandrayaan-3_%E2%80%93_Pragyan_rover_rolling_out_of_Vikram_lander_via_ramp_with_Indian_emblem_and_flag.webp' },
+  mq9: { src: '/academy/photos/mq9.webp', w: 1200, h: 857, by: 'United States Air Force', licence: 'public domain', page: 'https://commons.wikimedia.org/wiki/File:138th_Attack_Squadron_-_General_Atomics_MQ-9B_Reaper_09-4066.jpg' },
+  nishant: { src: '/academy/photos/nishant.webp', w: 1200, h: 900, by: 'Kaushal Mehta', licence: 'CC BY-SA 3.0', page: 'https://commons.wikimedia.org/wiki/File:Nishant_UAV.JPG' },
+  race: { src: '/academy/photos/race.webp', w: 1200, h: 678, by: 'Qwentii', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Course_de_drones_FPV_.jpg' },
+  racer: { src: '/academy/photos/racer.webp', w: 1200, h: 795, by: 'Commanderbryce', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Racing_Drone.jpg' },
+  rov: { src: '/academy/photos/rov.webp', w: 1200, h: 799, by: 'Office of Naval Research', licence: 'CC BY 2.0', page: 'https://commons.wikimedia.org/wiki/File:150921-N-PO203-041_(21603516438).jpg' },
+  space: { src: '/academy/photos/space.webp', w: 1200, h: 791, by: 'NASA', licence: 'public domain', page: 'https://commons.wikimedia.org/wiki/File:STS-114_Steve_Robinson_on_Canadarm2.jpg' },
+  tapas: { src: '/academy/photos/tapas.webp', w: 1200, h: 799, by: 'Government of India', licence: 'GODL-India', page: 'https://commons.wikimedia.org/wiki/File:Rustom_flight_2_(cropped).jpg' },
+  tb2: { src: '/academy/photos/tb2.webp', w: 1200, h: 608, by: 'Defence research forum', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:TB_2_attack_drone_of_Bangladesh_army.jpg' },
+  tejas: { src: '/academy/photos/tejas.webp', w: 1200, h: 900, by: 'Subharnab', licence: 'CC BY 2.0', page: 'https://commons.wikimedia.org/wiki/File:AeroIndia-09_HAL_Tejas.jpg' },
+  usv: { src: '/academy/photos/usv.webp', w: 1200, h: 900, by: 'NOAA', licence: 'public domain', page: 'https://commons.wikimedia.org/wiki/File:Saildrone_in_2019_NOAA_Arctic_mission.jpg' },
+  volodrone: { src: '/academy/photos/volodrone.webp', w: 1200, h: 800, by: 'SERU Film Produktion GmbH', licence: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:VoloDrone.jpg' },
+  vtol: { src: '/academy/photos/vtol.webp', w: 1200, h: 676, by: 'M. Hohenthal', licence: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Lentola_LS175_in_Lapland.jpg' },
+  // our own
+  tinywhoop: { src: '/academy/photos/tinywhoop.webp', w: 1000, h: 750, by: 'EGIRE Robotics' },
+  quad: { src: '/academy/hero_quad.webp', w: 1400, h: 729, by: 'EGIRE Robotics', model: true },
+  longRange: { src: '/academy/long_range.webp', w: 900, h: 600, by: 'EGIRE Robotics', model: true },
+}

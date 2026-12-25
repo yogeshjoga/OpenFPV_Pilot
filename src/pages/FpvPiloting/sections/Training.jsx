@@ -80,9 +80,9 @@ export default function Training() {
       title="A ladder of tasks for every mode"
       intro="Work down the list one step at a time. Each task says what to do and how you know it is done. Tick it off when it feels easy, then move on."
     >
-      {/* each ladder is a roadmap, kept whole on one slide that scrolls */}
+      {/* each ladder is a roadmap, one below the other */}
       {MODES.map((m) => (
-        <div key={m.id} data-lesson={`${m.name}: the training ladder`} data-scroll>
+        <div key={m.id} data-lesson={`${m.name}: the training ladder`}>
           <Ladder mode={m.id} done={done} toggle={toggle} />
         </div>
       ))}

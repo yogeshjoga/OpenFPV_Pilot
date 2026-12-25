@@ -40,6 +40,8 @@ import styles from './WiringBuilder.module.css'
 
 const nodeTypes = { part: PartNode }
 const edgeTypes = { wire: WireEdge }
+// room for the toolbar that floats over the bottom of the canvas
+const FIT = { top: 0.1, left: 0.12, right: 0.12, bottom: '120px' }
 
 const RAIL = [
   ['wiring', 'Wiring', Cable],
@@ -231,7 +233,7 @@ function Builder({ embedded }) {
             minZoom={0.15}
             maxZoom={2}
             fitView
-            fitViewOptions={{ padding: 0.15 }}
+            fitViewOptions={{ padding: FIT }}
             proOptions={{ hideAttribution: true }}
           >
             <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="#d5d9df" />
@@ -325,7 +327,7 @@ function Builder({ embedded }) {
               className={styles.toolText}
               onClick={() => {
                 builder.tidy()
-                setTimeout(() => fitView({ padding: 0.15, duration: 350 }), 60)
+                setTimeout(() => fitView({ padding: FIT, duration: 350 }), 60)
               }}
               disabled={!builder.nodes.length}
               title="Align: arrange the parts like a wiring diagram, with the wires running clear of each other"
@@ -347,7 +349,7 @@ function Builder({ embedded }) {
             <button type="button" className={`${styles.tool} ${styles.wide}`} onClick={() => zoomIn({ duration: 200 })} title="Zoom in" aria-label="Zoom in">
               <ZoomIn size={18} aria-hidden="true" />
             </button>
-            <button type="button" className={styles.tool} onClick={() => fitView({ padding: 0.15, duration: 300 })} title="Fit everything in view" aria-label="Fit everything in view">
+            <button type="button" className={styles.tool} onClick={() => fitView({ padding: FIT, duration: 300 })} title="Fit everything in view" aria-label="Fit everything in view">
               <Maximize size={18} aria-hidden="true" />
             </button>
             <span className={styles.sep} />

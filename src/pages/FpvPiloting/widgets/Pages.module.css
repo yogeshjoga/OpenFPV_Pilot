@@ -80,3 +80,10 @@
 .next:hover {
   background: var(--color-accent-secondary);
 }
+
+/* the topics one below the other */
+.all {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}

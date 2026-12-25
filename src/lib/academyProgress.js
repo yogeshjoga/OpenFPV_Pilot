@@ -30,7 +30,7 @@ export const visitStep = (record, id) => (!stepById(id) || record.last === id ? 
 
 export const finishStep = (record, id) => (stepById(id) ? withDone(record, id) : record)
 
-// a chapter counts once its last slide has been reached; a lesson is done when all of its chapters are
+// a chapter counts once its end has been read; a lesson is done when all of its chapters are
 export function finishChapter(record, stepId, chapterId) {
   const step = stepById(stepId)
   if (!step?.chapters?.some((c) => c.id === chapterId)) return record

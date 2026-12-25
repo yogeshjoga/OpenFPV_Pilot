@@ -49,6 +49,10 @@ export function lookOf(nodesById, a, b, seed = 0) {
   for (const { pad } of ends) {
     if (pad?.lead) return { ...look, color: pad.lead.color, gauge: pad.lead.gauge }
   }
+  // between two boards: red for battery voltage and black for ground, as on a real cable; the signals stay yellow
+  const rail = ends.map(({ pad }) => pad?.rail)
+  if (rail.includes('vbat')) return { ...look, color: '#d6455d' }
+  if (rail.includes('gnd')) return { ...look, color: '#2a2e35' }
   return look
 }
 

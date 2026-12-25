@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react'
+import { Story } from '@components/lesson/Scene.jsx'
+import { Pictures } from '@components/lesson/Pictures.jsx'
+import { ART } from '@config/academy'
 import { Check, TriangleAlert } from 'lucide-react'
 import CurveChart from '@components/charts/CurveChart'
 import { DEFAULT_SLIDERS, HOVER, hoverInducedVelocity, inducedVelocity, powerW } from '../../DroneLesson/physics.js'
@@ -110,6 +113,39 @@ const TERMS = [
   },
 ]
 
+// P, I and D as three things every driver does
+const DRIVE = [
+  {
+    id: 'p', title: 'P: turn back to the middle', alt: 'Three cars on a road. The further a car is from the middle, the bigger the arrow back',
+    say: 'You drive and the car is off the middle of your lane. Far off, you steer a lot. Nearly there, you steer a little.',
+    drone: 'P compares the angle you asked for with the angle the drone has. A big difference makes a big push from the motors.',
+    feel: 'P too low feels soft and lazy. P too high makes the drone shake quickly.',
+  },
+  {
+    id: 'i', title: 'I: lean against the wind', alt: 'A car pushed off the line by steady wind, and then held on the line',
+    say: 'A steady wind pushes the car to one side. After a while you notice, and you hold the wheel a little against it all the time.',
+    drone: 'I remembers an error that does not go away: wind, or a battery that is not in the middle. It adds a bit more push until the error is gone.',
+    feel: 'I too low lets the drone drift. I too high makes it swing slowly.',
+  },
+  {
+    id: 'd', title: 'D: brake in time', alt: 'A car slows down in three steps and stops exactly at the line',
+    say: 'You come to a stop line. You do not brake at the line. You brake before it, and harder the faster you are.',
+    drone: 'D sees how fast the drone is turning. It holds back early, so the drone stops at the right angle and does not swing past it.',
+    feel: 'D too low lets the drone bounce after a flip. D too high makes the motors hot.',
+  },
+]
+
+function DriveStory() {
+  const [at, setAt] = useState(0)
+  return (
+    <Story
+      onStep={setAt}
+      picture={<Pictures at={at} shots={DRIVE.map((d) => ({ src: ART(`pid_${d.id}`), alt: d.alt }))} />}
+      steps={DRIVE.map((d) => ({ id: `drive-${d.id}`, name: d.title, title: d.title, say: d.say, body: <><p className={styles.onDrone}><b>On your drone:</b> {d.drone}</p><p className={styles.onDrone}><b>How it feels:</b> {d.feel}</p></> }))}
+    />
+  )
+}
+
 const EFFECTS = [
   { id: 'throttle', label: 'Throttle' },
   { id: 'delay', label: 'Delay' },
@@ -168,8 +204,18 @@ export default function Learn() {
       id="learn"
       kicker="Part 1 · Learn"
       title="Learn how PID tuning works, and why"
-      intro="Before you touch a slider, understand what the controller is doing. Every graph on this page is made by the same physics: thrust, torque, inertia and delay. Nothing here is drawn by hand."
+      intro="A drone cannot balance on its own. A small computer corrects the motors thousands of times each second. PID is the rule it uses, and you already know it: it is how you drive a car."
     >
+      <DriveStory />
+
+      <Block title="Two flight modes, one rule" intro="It helps to know what the controller is trying to hold.">
+        <ul className={styles.facts}>
+          <li><b>Angle mode.</b> The stick sets how far the drone leans. Let go and it comes back to level. The graphs in this lesson show this, because an angle is easy to see.</li>
+          <li><b>Acro mode.</b> The stick sets how fast the drone turns. Let go and it stops turning, but it stays at the angle it has. Most FPV pilots fly this way.</li>
+          <li><b>In Betaflight</b>, the PID numbers always hold the turning speed. Angle mode only adds one more step on top. Too much P or too little D feels the same in both modes.</li>
+        </ul>
+      </Block>
+
       <Block title="Why a quad needs a controller" intro="A quad has no wings or tail to make it settle. Push it, and it keeps turning.">
         <div className={styles.two}>
           <ul className={styles.facts}>
@@ -191,7 +237,7 @@ export default function Learn() {
         <LoopDiagram />
       </Block>
 
-      {/* each term on one slide: the explanation and its graphs together, with tabs to compare the terms */}
+      {/* each term as one topic: the explanation and its graphs together, with tabs to compare the terms */}
       <Block title="P, I and D, one at a time" intro="Pick a term. The explanation and the graphs change together, and every graph comes from the real simulation with only that term changed.">
         <div role="tablist" aria-label="PID terms" className={styles.tabs}>
           {terms.map((t) => (
@@ -203,7 +249,9 @@ export default function Learn() {
             <p className={styles.sense}>{current.senses}</p>
             <code className={styles.formula}>{current.formula}</code>
             <p><b>Think of it like this.</b> {current.analogy}</p>
-            <p><b>The physics.</b> {current.physics}</p>
+            <details className={styles.deeper}>
+            <summary>The physics, and what is good and bad about it</summary>
+            <p>{current.physics}</p>
             <div className={styles.proscons}>
               <div>
                 <h5>Pros</h5>
@@ -214,16 +262,19 @@ export default function Learn() {
                 <ul>{current.cons.map((p) => <li key={p}><TriangleAlert size={14} aria-hidden="true" />{p}</li>)}</ul>
               </div>
             </div>
+            </details>
             <dl className={styles.symptoms}>
               <div><dt>Too low</dt><dd>{current.tooLow}</dd></div>
               <div><dt>Too high</dt><dd>{current.tooHigh}</dd></div>
             </dl>
           </aside>
-          {current.runCharts.map((c) => <ResponseCard key={c.title} title={c.title} text={c.text} runs={c.runs} channel={c.channel} takeaway={c.takeaway} />)}
+          <div className={styles.termCharts}>
+            {current.runCharts.map((c) => <ResponseCard key={c.title} title={c.title} text={c.text} runs={c.runs} channel={c.channel} takeaway={c.takeaway} />)}
+          </div>
         </div>
       </Block>
 
-      {/* the six real effects on one slide, one tab each */}
+      {/* the six real effects as one topic, one tab each */}
       <Block title="Where physics meets aerodynamics" intro="A tune works on a body that is pushed by air, powered by motors that take time to react, and sized to its props. Each tab links one real effect to a graph and to the Betaflight setting that deals with it.">
         <div role="tablist" aria-label="Effects" className={styles.tabs}>
           {EFFECTS.map((e, i) => (

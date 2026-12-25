@@ -157,7 +157,7 @@ export function framer(THREE, camera, controls, { fill = 2.1, min = 70 } = {}) {
 // ------------------------------------------------------------------ the 2207 motor
 // The assembly order is the one in the motor's README and animation in the hardware folder.
 export const MOTOR_STEPS = [
-  { title: 'All eleven kinds of part, laid out', parts: [], text: 'Every part you see here is one part in the Fusion model: 32 pieces of 11 kinds, 41 g in all. Press Next to build it the way it is built on the bench.' },
+  { title: 'All eleven kinds of part, laid out', parts: [], text: 'Every part you see here is one part in the Fusion model: 32 pieces of 11 kinds, 41 g in all. The steps build it the way it is built on the bench.' },
   { title: 'Press the bottom bearing into the base', parts: ['Bearing Bottom'], text: 'The base is 7075 aluminium. Its tube holds two 684ZZ ball bearings (4 mm hole, 9 mm across). The bottom one goes in from underneath.' },
   { title: 'Fit the stator on the base tube', parts: ['Stator'], text: 'The stator is the part that never moves: a stack of thin steel sheets with 12 teeth, each wound with copper wire. It is 22 mm across and 7 mm tall, and that is where the name 2207 comes from.' },
   { title: 'Press in the top bearing', parts: ['Bearing Top'], text: 'Two bearings far apart keep the shaft straight, so the bell cannot wobble into the stator at 40,000 rpm.' },
@@ -338,7 +338,7 @@ export function createMotorCad({ THREE, scene, camera, controls }) {
 // and stack boards are swapped for the real EgireRobotics 2207 motor, the 5143 CW and CCW props, the ER60 4-in-1 ESC and the
 // ER-H7 flight controller, each placed where the frame model puts its stand-in. The stand-ins stay in the file, hidden.
 export const QUAD_STEPS = [
-  { title: 'The kit, laid out', parts: [], text: 'Our 5-inch quad: a 240 mm true-X carbon frame with our own 2207 motors, 5143 props, ER60 4-in-1 ESC and ER-H7 flight controller, all from our CAD files. Press Next to build it.' },
+  { title: 'The kit, laid out', parts: [], text: 'Our 5-inch quad: a 240 mm true-X carbon frame with our own 2207 motors, 5143 props, ER60 4-in-1 ESC and ER-H7 flight controller, all from our CAD files.' },
   { title: 'Start with the bottom plate and fit four motors', parts: ['Motor'], text: 'The 5 mm carbon unibody is the whole skeleton: 240 mm from motor to opposite motor. Each EgireRobotics 2207 bolts to an arm tip with four M3 screws, its wires running in along the arm.' },
   { title: 'Build the stack: ESC, flight controller, video transmitter', parts: ['Stack'], text: 'Our ER60 ESC at the bottom, nearest the motor wires, then our ER-H7 flight controller, then the video transmitter. All three sit on four M3 bolts, 30.5 mm apart, on soft rubber grommets so motor vibration does not reach the gyro.' },
   { title: 'Add the receiver', parts: ['Receiver'], text: 'The ELRS 2.4 GHz receiver hears your radio and tells the flight controller what your sticks are doing.' },

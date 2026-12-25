@@ -1,12 +1,15 @@
 import { Target, Video, Bird, Flag, Mountain } from 'lucide-react'
 import PageWrapper from '@components/layout/PageWrapper'
-import LessonDeck from '@components/lesson/LessonDeck.jsx'
+import LessonPage from '@components/lesson/LessonPage.jsx'
+import { Photo } from '@components/lesson/Photo.jsx'
 import { Chapter } from '../DroneHardware/parts.jsx'
 import styles from './Intro.module.css'
 
 const DRONE_TYPES = [
   {
     id: 'tinywhoop',
+    photo: 'tinywhoop',
+    alt: 'A very small drone with guards around its propellers',
     name: 'Tiny Whoops',
     icon: <Target size={24} />,
     desc: 'Small, lightweight (under 50g), and equipped with propeller guards (ducts). Perfect for flying indoors, safely around people, and learning the basics without risk of damage.',
@@ -14,6 +17,8 @@ const DRONE_TYPES = [
   },
   {
     id: 'cinewhoop',
+    photo: 'cinewhoop',
+    alt: 'A cinewhoop with guards around its propellers',
     name: 'Cinewhoops',
     icon: <Video size={24} />,
     desc: 'Larger than Tiny Whoops and designed specifically to carry action cameras like GoPros. Their ducted design makes them safe to fly near subjects for cinematic video production.',
@@ -21,6 +26,8 @@ const DRONE_TYPES = [
   },
   {
     id: 'freestyle',
+    photo: 'quad',
+    alt: 'A 5-inch freestyle drone with open propellers',
     name: 'Freestyle (5-inch)',
     icon: <Bird size={24} />,
     desc: 'The gold standard of FPV. Open-propeller design for maximum thrust and agility. Built for acrobatic maneuvers, diving buildings, and raw power.',
@@ -28,6 +35,8 @@ const DRONE_TYPES = [
   },
   {
     id: 'racer',
+    photo: 'race',
+    alt: 'Two race pilots wearing goggles, and a row of racing drones ready to start',
     name: 'Racers',
     icon: <Flag size={24} />,
     desc: 'Stripped down to the bare minimum weight for pure speed. Highly aerodynamic frames designed for navigating tight tracks at 100+ mph.',
@@ -35,6 +44,8 @@ const DRONE_TYPES = [
   },
   {
     id: 'macro',
+    photo: 'longRange',
+    alt: 'A large drone with a GPS and long antennas flying over snowy mountains',
     name: 'Long Range / Macro',
     icon: <Mountain size={24} />,
     desc: 'Large drones built for efficiency and stability. Equipped with GPS and high-capacity batteries to fly miles away for mountain surfing.',
@@ -45,6 +56,7 @@ const DRONE_TYPES = [
 const BRANDS = [
   {
     id: 'dji',
+    site: 'https://www.dji.com',
     name: 'DJI',
     tagline: 'The Industry Giant',
     desc: 'Dominates the digital video transmission space (DJI O3 Air Unit) and sells premium pre-built drones like the DJI Avata 2 and FPV.',
@@ -53,6 +65,7 @@ const BRANDS = [
   },
   {
     id: 'iflight',
+    site: 'https://shop.iflight.com',
     name: 'iFlight',
     tagline: 'Premium Bind-and-Fly',
     desc: 'Famous for the Nazgul series. Produces incredibly high-quality pre-built drones, frames, and motors loved by beginners and pros alike.',
@@ -61,6 +74,7 @@ const BRANDS = [
   },
   {
     id: 'radiomaster',
+    site: 'https://radiomasterrc.com',
     name: 'RadioMaster',
     tagline: 'The Control Standard',
     desc: 'The undisputed king of FPV controllers. Makers of the TX16S, Boxer, and Pocket radios running EdgeTX firmware.',
@@ -69,6 +83,7 @@ const BRANDS = [
   },
   {
     id: 'betafpv',
+    site: 'https://betafpv.com',
     name: 'BetaFPV',
     tagline: 'Micro Drone Leaders',
     desc: 'Pioneers in the Tiny Whoop and micro drone categories. Excellent entry-level kits and ELRS hardware.',
@@ -77,6 +92,7 @@ const BRANDS = [
   },
   {
     id: 'speedybee',
+    site: 'https://www.speedybee.com',
     name: 'SpeedyBee',
     tagline: 'Bluetooth Tuning Pioneers',
     desc: 'Famous for mobile-app configuration. They make excellent flight controllers, ESCs, and controllers that can be tuned wirelessly via Bluetooth.',
@@ -85,6 +101,7 @@ const BRANDS = [
   },
   {
     id: 'geprc',
+    site: 'https://geprc.com',
     name: 'GEPRC',
     tagline: 'High Performance Cinewhoops',
     desc: 'Leading manufacturer of cinematic and freestyle drones. Renowned for their high-quality CineLog series and robust engineering.',
@@ -93,6 +110,7 @@ const BRANDS = [
   },
   {
     id: 'tbs',
+    site: 'https://www.team-blacksheep.com',
     name: 'Team BlackSheep',
     tagline: 'Long Range Pioneers',
     desc: 'Legendary brand that pioneered the Crossfire long-range control link and the iconic TBS Tango 2 controller.',
@@ -114,6 +132,7 @@ function Types() {
       <div className={styles.types} data-lesson="The five classes">
         {DRONE_TYPES.map((type) => (
           <article key={type.id} className={styles.type}>
+            <Photo id={type.photo} alt={type.alt} />
             <div className={styles.typeHead}>
               <span className={styles.typeIcon} aria-hidden="true">{type.icon}</span>
               <h3>{type.name}</h3>
@@ -140,6 +159,7 @@ function Brands() {
               <h4>{brand.name}</h4>
               <p className={styles.tagline}>{brand.tagline}</p>
               <p>{brand.desc}</p>
+              <a href={brand.site} target="_blank" rel="noreferrer">See their drones and parts<span className="sr-only"> on the {brand.name} website</span></a>
             </div>
           </article>
         ))}
@@ -155,8 +175,8 @@ const CHAPTERS = [
 
 export default function IntroToDrones() {
   return (
-    <PageWrapper presentation>
-      <LessonDeck course="Intro to drones" chapters={CHAPTERS} />
+    <PageWrapper quiet>
+      <LessonPage course="Intro to drones" chapters={CHAPTERS} />
     </PageWrapper>
   )
 }

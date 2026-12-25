@@ -7,6 +7,8 @@ import PageWrapper from '@components/layout/PageWrapper'
 import SidebarMenu from '@components/common/SidebarMenu'
 import BrochureDownloads from '@components/sections/BrochureDownloads'
 import ProgramsComingSoon from '@components/sections/ProgramsComingSoon'
+import WorkshopBrochures from '@components/sections/WorkshopBrochures'
+import { Fields, News, Path } from './Careers.jsx'
 import styles from './Workshops.module.css'
 import useDocumentMeta from '@lib/useDocumentMeta'
 
@@ -178,8 +180,11 @@ export default function Workshops() {
               </p>
 
               <div className={styles.heroCtas}>
-                <a href="#brochures" className={styles.ctaPrimary}>
-                  See the open programs <ArrowRight size={16} aria-hidden="true" />
+                <a href="#workshop-brochures" className={styles.ctaPrimary}>
+                  See the programs <ArrowRight size={16} aria-hidden="true" />
+                </a>
+                <a href="#why-drones" className={styles.ctaSecondary}>
+                  What can drones do for me?
                 </a>
                 <Link to="/enquire?type=college&from=workshops-hero" className={styles.ctaSecondary}>
                   Book a college workshop
@@ -222,11 +227,19 @@ export default function Workshops() {
           </div>
         </section>
 
-        {/* ── OPEN NOW: the two programs with brochures ── */}
+        {/* ── WHY, before any program: your field, the news, the road to a job ── */}
+        <Fields />
+        <News />
+        <Path />
+
+        {/* ── THE THREE COLLEGE WORKSHOPS, with their brochures ── */}
+        <WorkshopBrochures />
+
+        {/* ── OPEN NOW: the two programs you join yourself, with brochures ── */}
         <BrochureDownloads
           eyebrow="Open now"
-          title="Two programs are open for you"
-          sub="Download the brochure to read the full plan on your phone or laptop, print it, or share it with your parents and your college."
+          title="Two programs you can join on your own"
+          sub="Your college does not have to book these. Download the brochure and read the full plan."
         />
 
         {/* ── COMING SOON + COLLEGE WORKSHOPS ── */}

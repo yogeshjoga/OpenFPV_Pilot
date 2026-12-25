@@ -1,0 +1,101 @@
+.sort {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-10);
+}
+
+.sort header {
+  position: sticky;
+  top: var(--lesson-top);
+  display: grid;
+  gap: var(--space-4);
+  align-self: start;
+}
+
+.sort h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: 1.2;
+}
+
+.sort header p {
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.sort header .score {
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.sort ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sort li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-5);
+  align-items: center;
+  padding: var(--space-4) 0 var(--space-4) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  border-left: 4px solid transparent;
+}
+
+.sort li[data-result='right'] { border-left-color: var(--color-success); }
+.sort li[data-result='wrong'] { border-left-color: var(--color-error); }
+
+.sort li b {
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+}
+
+.sort li div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sort li p {
+  grid-column: 1 / -1;
+  min-height: 1.55em;
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.sort button {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.sort button[aria-pressed='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+}
+
+@media (max-width: 760px) {
+  .sort {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .sort header {
+    position: static;
+  }
+
+  .sort li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

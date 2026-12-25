@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AlertTriangle, BookOpen, CheckCircle2, Circle, Copy, Flame, Info, Lightbulb, Pencil, Plus, RotateCcw, Star, Trash2, XCircle, Zap } from 'lucide-react'
 import { brandsOf, categoriesOf, findParts } from './browse.js'
 import { PARTS } from './catalog.js'
 import { LESSONS } from './lessons.js'
+import { sayPad } from './guide.js'
 import { ART } from './parts/registry.jsx'
 import styles from '../Simulator.module.css'
 
@@ -17,6 +19,40 @@ const Stars = ({ n = 0 }) => (
 const formatTime = (ms) => {
   const s = Math.round(ms / 1000)
   return s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`
+}
+
+/** The line above the bench: the next joint to make, in words, while its two pads pulse on the bench. */
+export function GuideBar({ bench }) {
+  const { joint, nodes, labels, guide } = bench
+  if (!guide) return null
+  if (!nodes.length) return <p className={styles.guide}>Laying out the parts</p>
+  if (!joint) {
+    return (
+      <p className={styles.guide} role="status">
+        <CheckCircle2 size={18} aria-hidden="true" />
+        <span>Every joint is made. Press <strong>Power up</strong> to test your work.</span>
+      </p>
+    )
+  }
+  const say = (key) => {
+    const [node, pad] = key.split(':')
+    return sayPad(nodes.find((n) => n.id === node)?.data.type, pad, labels[node])
+  }
+  const a = say(joint.a)
+  const b = say(joint.b)
+  return (
+    <p className={styles.guide} role="status">
+      <span className={styles.guideStep}>Joint {joint.step} of {joint.total}</span>
+      <span>
+        {joint.wrong ? 'This wire is on the wrong pad: click it and press Delete. Then drag' : 'Drag'} from{' '}
+        <strong>
+          {a.color && <i className={styles.guideDot} style={{ background: a.color }} aria-hidden="true" />}
+          {a.name}
+        </strong>{' '}
+        on the {a.on} to <strong>{b.name}</strong> on the {b.on}.
+      </span>
+    </p>
+  )
 }
 
 export function LessonPanel({ bench }) {
@@ -36,6 +72,17 @@ export function LessonPanel({ bench }) {
             </li>
           ))}
         </ul>
+        <details className={styles.more} open>
+          <summary>What this does in a drone</summary>
+          <p>{lesson.why}</p>
+        </details>
+        <details className={styles.more}>
+          <summary>At a real bench</summary>
+          <p>{lesson.real}</p>
+          <p>
+            <Link to="/workbench">Practise soldering and the multimeter in the Workbench lesson</Link>
+          </p>
+        </details>
         {shown > 0 && (
           <ol className={styles.hints}>
             {lesson.hints.slice(0, shown).map((h) => (
@@ -46,6 +93,9 @@ export function LessonPanel({ bench }) {
           </ol>
         )}
         <div className={styles.cardActions}>
+          <button type="button" className={styles.btnGhost} aria-pressed={bench.guide} onClick={() => bench.setGuide(!bench.guide)}>
+            <Pencil size={15} aria-hidden="true" /> {bench.guide ? 'Hide the guide' : 'Guide me'}
+          </button>
           {shown < lesson.hints.length && (
             <button type="button" className={styles.btnGhost} onClick={() => setHint({ id: lesson.id, shown: shown + 1 })}>
               <Lightbulb size={15} aria-hidden="true" /> {shown ? 'Another hint' : 'Show a hint'}

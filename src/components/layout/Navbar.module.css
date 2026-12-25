@@ -293,13 +293,13 @@
   position: absolute;
   top: 100%;
   left: 50%;
-  transform: translateX(-50%) translateY(10px) scale(0.95);
+  transform: translateX(-35%) translateY(10px) scale(0.95);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-3);
   display: grid;
-  grid-template-columns: repeat(4, max-content);
+  grid-template-columns: repeat(5, max-content);
   gap: var(--space-4);
   opacity: 0;
   visibility: hidden;
@@ -313,7 +313,7 @@
 .navDropdownGroup:has(:focus-visible) .navDropdown {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%) translateY(8px) scale(1);
+  transform: translateX(-35%) translateY(8px) scale(1);
 }
 
 .navDropdownColumn {

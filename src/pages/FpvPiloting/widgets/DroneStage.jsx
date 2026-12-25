@@ -15,6 +15,7 @@ export default function DroneStage({ poseRef, label, children, className = '', v
   const shownRef = useRef(-1) // the part of the path drawn solid
   const [error, setError] = useState('')
   const [follow, setFollow] = useState(false)
+  const [near, setNear] = useState(false) // a browser allows only a few live 3D views, so this one exists only while it is close to the screen
 
   const applyTrack = (builder, next) => {
     if (!builder) return
@@ -34,6 +35,13 @@ export default function DroneStage({ poseRef, label, children, className = '', v
   }
 
   useEffect(() => {
+    const seen = new IntersectionObserver((entries) => setNear(entries[entries.length - 1].isIntersecting), { rootMargin: '600px' })
+    seen.observe(stageRef.current)
+    return () => seen.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!near) return undefined
     let cancelled = false
     let observer
     let resize
@@ -78,7 +86,7 @@ export default function DroneStage({ poseRef, label, children, className = '', v
     }
     // the camera and scale are fixed for the life of the stage
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [near])
 
   // a new move means a new path, seen from the whole path first
   useEffect(() => { setFollow(false); applyTrack(builderRef.current, track) }, [track])
@@ -87,7 +95,7 @@ export default function DroneStage({ poseRef, label, children, className = '', v
 
   return (
     <div ref={stageRef} className={`${styles.stage} ${className}`}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-label={label} />
+      {near && <canvas ref={canvasRef} className={styles.canvas} aria-label={label} />}
       {error && <p className={styles.error} role="status">{error}</p>}
       {track && (
         <div className={styles.camera} role="group" aria-label="Camera">

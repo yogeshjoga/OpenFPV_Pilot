@@ -19,7 +19,7 @@ export const GOALS = ['battery', 'capacitor', 'motors', 'fc-esc', 'receiver', 'g
  *   powered: true when the battery feeds the ESC correctly
  * }
  */
-export function runChecks(nodes, wires) {
+export function runChecks(nodes, wires, ownNames = {}) {
   const { nets, netOf } = buildNets(nodes, wires)
   const items = []
   const smoke = new Set()
@@ -37,7 +37,9 @@ export function runChecks(nodes, wires) {
     const power = PART_BY_ID[node.type].power
     return power ? { bat: power.vbat, gnd: power.gnd } : { bat: signalPad(node, 'bat'), gnd: signalPad(node, 'g') }
   }
+  // `ownNames` can give a placed part a name of its own ({ [nodeId]: name })
   const label = (node) => {
+    if (ownNames[node.id]) return ownNames[node.id]
     const same = ofType(node.type)
     const name = PART_BY_ID[node.type]?.name ?? node.type
     return same.length > 1 ? `${name} ${same.indexOf(node) + 1}` : name

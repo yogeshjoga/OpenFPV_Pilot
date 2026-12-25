@@ -472,8 +472,8 @@
   color: var(--color-text-secondary);
 }
 
-/* on a lesson slide nothing scrolls inside the lab: the whole slide is fitted to the screen instead */
-:global([data-deck]) .panel {
+/* on a lesson page only the page itself scrolls */
+:global([data-lesson-page]) .panel {
   max-height: none;
   overflow: visible;
 }

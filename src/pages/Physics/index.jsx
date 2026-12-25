@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { PHYSICS_SECTIONS } from '@data/physicsData.jsx'
 import PageWrapper from '@components/layout/PageWrapper'
-import LessonDeck from '@components/lesson/LessonDeck.jsx'
+import LessonPage from '@components/lesson/LessonPage.jsx'
 import useDocumentMeta from '@lib/useDocumentMeta'
 import Forces from './chapters/Forces.jsx'
 import Wings from './chapters/Wings.jsx'
@@ -19,7 +19,7 @@ const CHAPTERS = [
   { id: 'maths', title: 'The maths you need', Body: Maths },
 ]
 
-// the earlier topic notes are still there, linked from each chapter's first slide
+// the earlier topic notes are still there, linked at the end of the page
 const NOTES = (
   <>
     Earlier topic notes: {PHYSICS_SECTIONS.flatMap((s) => s.topics.slice(0, 1).map((t) => (
@@ -31,8 +31,8 @@ const NOTES = (
 export default function Physics() {
   useDocumentMeta('Drone Physics and Aerodynamics: 3D Lessons, Formulas and Maths | EGIRE Robotics', 'Learn the physics and aerodynamics of drones with 3D animations: thrust, lift, drag, torque, frame balance, altitude, ground effect, battery time, a CPL-style ground class and the maths you need.')
   return (
-    <PageWrapper presentation>
-      <LessonDeck course="How a drone really flies" chapters={CHAPTERS} note={NOTES} />
+    <PageWrapper quiet>
+      <LessonPage course="How a drone really flies" chapters={CHAPTERS} note={NOTES} />
     </PageWrapper>
   )
 }

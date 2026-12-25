@@ -59,6 +59,13 @@ function WindLab() {
     <Lab
       title="The wind triangle: flying a straight line in wind"
       clock={clock}
+      everyday={{ art: 'ev_boat', alt: 'A boat crossing a river points upstream so that it lands straight across', title: 'A boat across a river', text: 'If the boat points straight at the other side, the river carries it away. So you point it a little against the current, and it goes straight across.', drone: 'Wind is the river. To fly a straight line you point the nose a little into the wind. On the way home against the wind the drone is slower, so keep battery for it.' }}
+      guide={[
+        { do: 'No wind, fly east', see: 'The nose and the path point the same way.', run: () => { setAirspeed(20); setTrack(90); setFrom(180); setWind(0) } },
+        { do: 'Wind from the side: 10 m/s', see: 'The nose turns into the wind, but the yellow path still goes straight east.', run: () => { setAirspeed(20); setTrack(90); setFrom(180); setWind(10) } },
+        { do: 'Wind from the front', see: 'No correction is needed, but you travel only half as fast over the ground.', run: () => { setAirspeed(20); setTrack(90); setFrom(90); setWind(10) } },
+        { do: 'Side wind stronger than the drone', see: 'No direction of the nose can hold the path. The wind takes the drone with it. Do not take off on such a day.', run: () => { setAirspeed(20); setTrack(90); setFrom(180); setWind(24) } },
+      ]}
       idea={<>Air is not still. A drone flies through <b>air</b>, but the air itself is moving over the <b>ground</b>. Point the nose where you want to go in a crosswind, and you are pushed off course. To fly a straight line you must point the nose <b>into</b> the wind by a small angle, the <b>wind correction angle</b>. Pilots solve this with the wind triangle: the drone's own velocity through the air, plus the wind's velocity, equals the velocity over the ground. The same triangle is solved in every ground-school navigation class.</>}
       figure={<Scene3D create={createWindTriangle} stateRef={state} view={[0, 430, 250]} target={[0, 0, 0]} floorY={0} minDistance={250} maxDistance={700} label="A map seen from above with the drone's heading, the wind and the path over the ground" />}
       caption="North is at the top. Blue is where the nose points and how fast the drone moves through the air. Teal is the wind pushing it. Yellow is the path it really takes. The streaks are the wind."

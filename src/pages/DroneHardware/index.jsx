@@ -1,5 +1,5 @@
 import PageWrapper from '@components/layout/PageWrapper'
-import LessonDeck from '@components/lesson/LessonDeck.jsx'
+import LessonPage from '@components/lesson/LessonPage.jsx'
 import useDocumentMeta from '@lib/useDocumentMeta'
 import Frame from './chapters/Frame.jsx'
 import Vibration from './chapters/Vibration.jsx'
@@ -22,8 +22,8 @@ const CHAPTERS = [
 export default function DroneHardware() {
   useDocumentMeta('Drone Hardware from Scratch | EGIRE Robotics', 'Animated lessons on how drone hardware works: carbon fibre frames, vibration and resonance, motors, ESCs and power, real motor, prop and quad CAD models you can build in 3D, how our prop, motor, ESC, flight controller and frame were designed, and radio from 2.4 GHz to LoRa chirps.')
   return (
-    <PageWrapper presentation>
-      <LessonDeck course="How a drone's hardware really works" chapters={CHAPTERS} />
+    <PageWrapper quiet>
+      <LessonPage course="How a drone's hardware really works" chapters={CHAPTERS} />
     </PageWrapper>
   )
 }

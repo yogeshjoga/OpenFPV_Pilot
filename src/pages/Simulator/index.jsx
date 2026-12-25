@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Maximize2, Share2, Trash2, Wand2, Zap } from 'lucide-react'
-import { Background, BackgroundVariant, Controls, ConnectionMode, ReactFlow, ReactFlowProvider, useReactFlow } from '@xyflow/react'
+import { Background, BackgroundVariant, Controls, ConnectionMode, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import PageWrapper from '@components/layout/PageWrapper'
 import useDocumentMeta from '@lib/useDocumentMeta'
@@ -10,7 +10,7 @@ import { PartDefs } from './bench/parts/art.jsx'
 import PartNode from './bench/PartNode.jsx'
 import { PartActions } from './bench/partActions.js'
 import WireEdge, { PendingWire } from './bench/WireEdge.jsx'
-import { FreePanel, LessonPanel, ReportPanel } from './bench/panels.jsx'
+import { FreePanel, GuideBar, LessonPanel, ReportPanel } from './bench/panels.jsx'
 import { useBench } from './bench/useBench.js'
 import styles from './Simulator.module.css'
 
@@ -55,6 +55,16 @@ function Bench() {
     const type = e.dataTransfer.getData('application/x-bench-part')
     if (type) place(type, { x: e.clientX, y: e.clientY })
   }
+
+  // Frame the lesson once its parts are drawn, and again when the report opens or closes and the bench gets another height
+  const drawn = useNodesInitialized()
+  const reported = !!bench.report
+  const focus = bench.lesson?.focus
+  useEffect(() => {
+    if (!drawn) return undefined
+    const t = setTimeout(() => fitView({ padding: 0.18, duration: 250, ...(focus ? { nodes: focus.map((id) => ({ id })) } : {}) }), 220)
+    return () => clearTimeout(t)
+  }, [bench.mode.id, focus, fitView, drawn, reported])
 
   // Arrange everything like a wiring diagram, then bring it all into view
   const align = () => {
@@ -119,6 +129,7 @@ function Bench() {
         </aside>
 
         <div className={styles.benchCol}>
+          {bench.mode.kind === 'lesson' && <GuideBar bench={bench} />}
           <div className={styles.benchWrap} ref={wrap} onDrop={onDrop} onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy' }}>
             <PartActions.Provider value={actions}>
             <ReactFlow
@@ -138,7 +149,8 @@ function Bench() {
               minZoom={0.2}
               maxZoom={2}
               fitView
-              fitViewOptions={{ padding: 0.12 }}
+              // a lesson opens close up on the parts it is about; the button at the top right shows the whole bench
+              fitViewOptions={{ padding: 0.18, ...(bench.lesson?.focus ? { nodes: bench.lesson.focus.map((id) => ({ id })) } : {}) }}
               proOptions={{ hideAttribution: true }}
             >
               <Background variant={BackgroundVariant.Lines} gap={32} lineWidth={1} color="rgba(255,255,255,0.05)" />

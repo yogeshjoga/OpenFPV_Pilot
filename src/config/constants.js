@@ -14,7 +14,7 @@ export const NAV_LINKS = [
   ...(navConfig.showAcademyNav ? [{
     label: 'Academy',
     path: ACADEMY_PATH,
-    // the ten steps of the path in order, one column to a stage (see academy.js), then the ways to learn with a coach
+    // the fourteen steps of the path in order, one column to a stage (see academy.js), then the ways to learn with a coach
     subLinks: [
       ...STEPS.map((s) => ({ group: s.stageTitle, label: s.label, path: s.path, number: s.number })),
       { group: 'With a coach', label: 'Workshops', path: '/workshops' },

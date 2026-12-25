@@ -313,6 +313,7 @@ export function createDroneBuilder(canvas, { onPick } = {}) {
       envTexture.dispose()
       pmrem.dispose()
       renderer.dispose()
+      renderer.forceContextLoss() // give the 3D view back to the browser straight away; it allows only a few
     },
   }
 }

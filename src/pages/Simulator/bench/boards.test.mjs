@@ -9,7 +9,8 @@ import { findParts, groupByBrand } from './browse.js'
 import { fromFlow, lookOf, redrawEdges, toFlowEdges, toFlowNodes } from './flowModel.js'
 import { cleanWorkspace, decodeBuild, encodeBuild } from './workspaces.js'
 import { canMate, matesFor } from './mates.js'
-import { tidyLayout } from './placement.js'
+import { tidyLayout, withMotorTurns } from './placement.js'
+import { boxOf } from './route.js'
 
 const wire = (a, b) => ({ a: a.replace('.', ':'), b: b.replace('.', ':') })
 const node = (id, type) => ({ id, type })
@@ -291,7 +292,7 @@ test('an AIO board catches the same mistakes', () => {
 test('tidy up leaves room for the big boards', () => {
   const b = stack(FC)
   const at = tidyLayout(b.nodes, b.wires)
-  const boxes = b.nodes.map((n) => ({ id: n.id, x: at[n.id].x, y: at[n.id].y, w: PART_BY_ID[n.type].w, h: PART_BY_ID[n.type].h }))
+  const boxes = withMotorTurns(b.nodes.map((n) => ({ id: n.id, position: at[n.id], data: { type: n.type } }))).map((n) => ({ id: n.id, ...boxOf({ type: n.data.type, turn: n.data.turn, ...n.position }) }))
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
       const p = boxes[i]
@@ -305,7 +306,14 @@ test('tidy up leaves room for the big boards', () => {
 test('tidy up places an AIO board in the middle with the motors around it', () => {
   const b = aioBuild()
   const at = tidyLayout(b.nodes, b.wires)
-  assert.ok(at.m1.x > at.aio.x && at.m4.x < at.aio.x)
+  // each motor lies out from the edge its own output is on
+  const board = PART_BY_ID[b.nodes.find((n) => n.id === 'aio').type]
+  for (const m of ['m1', 'm2', 'm3', 'm4']) {
+    const x = at[m].x + PART_BY_ID.motor.w / 2
+    const y = at[m].y + PART_BY_ID.motor.h / 2
+    const side = exitOf(board.id, `${m}b`)
+    assert.ok({ left: x < 0, right: x > board.w, top: y < 0, bottom: y > board.h }[side], `${m} is not beyond the ${side} edge`)
+  }
   assert.ok(Object.values(at).every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)))
 })
 

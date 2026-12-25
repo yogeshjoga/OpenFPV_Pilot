@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Chapter, Lab, Plot, Readout, Slider, polyline, scale, useClock, useLive } from '../../DroneHardware/parts.jsx'
+import { Chapter, Everyday, Lab, Plot, Readout, Slider, polyline, scale, useClock, useLive } from '../../DroneHardware/parts.jsx'
 import Scene3D from '../../DroneHardware/widgets/Scene3D.jsx'
 import dh from '../../DroneHardware/DroneHardware.module.css'
 import Formula, { Idea } from '../Formula.jsx'
@@ -29,14 +29,18 @@ function TorqueLab() {
     <Lab
       title="Roll, pitch and yaw from four motors"
       clock={clock}
+      everyday={{ art: 'ev_seesaw', alt: 'Two children on a seesaw. The heavier side goes down', title: 'A seesaw', text: 'Push down on one side of a seesaw and the board turns. Sit further from the middle and the same push turns it more.', drone: 'The arms are the board and the motors are the push. When the rear motors push up harder than the front ones, the tail goes up and the nose goes down.' }}
+      guide={[
+        { do: 'Hover: all four equal', see: 'Every push has an equal push on the other side. Nothing turns.', run: () => setThrusts(PRESETS[0].thrusts) },
+        { do: 'Nose down', see: 'The two rear motors push harder. The tail lifts, and the drone will start to move forward.', run: () => setThrusts(PRESETS[1].thrusts) },
+        { do: 'Roll right', see: 'The two left motors push harder, so the left side goes up.', run: () => setThrusts(PRESETS[2].thrusts) },
+        { do: 'Yaw clockwise', see: 'Now two motors on a diagonal push harder. It does not tip. It turns on the spot, because the twists of the propellers no longer cancel.', run: () => setThrusts(PRESETS[3].thrusts) },
+      ]}
       idea={<>A drone has no rudder or flaps. It steers only by making its four motors push <b>unequally</b>. More thrust on one side tips the drone the other way, like pressing one end of a seesaw: that turning effect is a <b>torque</b>, a force times its distance from the centre. Yaw is different. Each propeller twists the air one way, so the air twists the drone the other way. Two motors turn clockwise and two anticlockwise, so in a hover the twists cancel. Speed up one pair and they do not, and the drone spins.</>}
       figure={<Scene3D create={createTorque} stateRef={state} view={[250, 190, 320]} target={[0, 50, 0]} floorY={-30} minDistance={220} maxDistance={700} label="A drone tilting and turning as the four motors push unequally" />}
       caption="Green arrows are each motor's thrust. The purple arcs are the twisting reaction of each propeller on the drone. The drone responds so you can see what each slider does."
       controls={(
         <>
-          <div className={dh.choices} role="group" aria-label="Examples">
-            {PRESETS.map((p) => <button key={p.id} type="button" onClick={() => setThrusts(p.thrusts)}>{p.label}</button>)}
-          </div>
           {MOTORS.map((name, i) => <Slider key={name} label={name} value={thrusts[i]} min={2} max={8} step={0.25} onChange={(v) => set(i, v)} format={(v) => `${v.toFixed(2)} N`} />)}
           <Readout items={[
             { label: 'Pitch torque', value: mNm(moments.pitch), tone: Math.abs(moments.pitch) > 0.01 ? 'warn' : 'good' },
@@ -79,6 +83,13 @@ function BalanceLab() {
     <Lab
       title="Frame design: balance and the moment of inertia"
       clock={clock}
+      everyday={{ art: 'ev_tray', alt: 'A tray with a bottle in the middle stays level. With the bottle at the edge it tips', title: 'A tray on one hand', text: 'Put a bottle in the middle of a tray and you can carry it easily. Put it at the edge and your hand has to fight all the time.', drone: 'The battery is the bottle. Strap it off-centre and two motors work harder for the whole flight. Before you fly, lift the drone with two fingers at its middle: it should stay level.' }}
+      guide={[
+        { do: 'Battery in the middle', see: 'The red ball sits in the green ring. All motors share the work.', run: () => { setBatteryX(0); setBatteryG(180); setArm(120) } },
+        { do: 'Battery 40 mm too far forward', see: 'The balance point moves forward. The front motors carry more and will reach full power first.', run: () => setBatteryX(40) },
+        { do: 'Same mistake with a heavier battery', see: 'It gets worse. The heavier the battery, the more its place matters.', run: () => { setBatteryX(40); setBatteryG(320) } },
+        { do: 'Middle again, but with long arms', see: 'Look at the curve: long arms make the drone much harder to start turning and to stop.', run: () => { setBatteryX(0); setBatteryG(180); setArm(200) } },
+      ]}
       idea={<>A drone flies best when its <b>centre of gravity</b>, the balance point of all its parts, sits in the middle of the four motors. If the battery is pushed forward, the balance point moves forward too, and the front motors have to work harder than the rear ones just to keep the drone level. They run out of spare power sooner, and every manoeuvre feels uneven. Frame designers also care about how far the weight sits from the centre. Weight far out (long arms, heavy motors) is hard to start and stop turning: that resistance is the <b>moment of inertia</b>.</>}
       figure={(
         <div className={dh.stackTight}>
@@ -106,7 +117,7 @@ function BalanceLab() {
       )}
       notice={[
         <>Slide the battery forward: the red ball moves ahead of the green ring and the <b>front motors</b> take extra load. They hit full power first.</>,
-        <>A longer arm gives more leverage, so the same motor difference turns the drone faster. But it also adds inertia, which fights the turn. Designers balance the two.</>,
+        <>A longer arm gives more leverage, but it adds inertia even faster. On this drone, arms longer than about 60 mm make it turn <b>slower</b>, not quicker. So why have long arms at all? To make room for bigger propellers.</>,
         <>Rolling resistance grows with the <b>square</b> of the arm length: double the arms and the inertia is about four times as big.</>,
       ]}
     />
@@ -122,6 +133,7 @@ export default function Rotation() {
       lead="Steering is nothing but unequal thrust. Understand torque, moment of inertia and balance and you understand why frames are built the way they are."
     >
       <TorqueLab />
+      <Everyday art="ev_swivel" alt="A person on an office chair holds a spinning bicycle wheel. The chair turns the other way" title="Why it turns on the spot" text="Sit on an office chair with a wheel in your hands and spin the wheel one way. You and the chair turn slowly the other way." drone="Each motor spins its propeller, and the drone feels a twist the other way. Two motors turn each way, so the twists cancel. To yaw, the drone lets one pair win." />
       <div className={styles.ideas}>
         <Formula
           name="Torque from thrust"
@@ -136,6 +148,7 @@ export default function Rotation() {
           note="Newton's third law again: the motor twists the propeller, so the propeller twists the drone the opposite way."
         />
       </div>
+      <Everyday art="ev_skater" alt="A skater turns slowly with arms out and quickly with arms pulled in" title="Weight far out turns slowly" text="A skater spins slowly with the arms stretched out and quickly with the arms pulled in. The weight is the same. Only its distance from the middle changed." drone="Motors at the ends of the arms are the skater's hands. That is why racing frames are small, and why light motors make a drone feel quick." />
       <BalanceLab />
       <div className={styles.ideas}>
         <Formula

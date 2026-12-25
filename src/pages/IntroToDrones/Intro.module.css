@@ -126,7 +126,16 @@
   color: var(--color-accent-secondary);
 }
 
-.brand p:last-child {
+.brand a {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.brand p:nth-of-type(2) {
   font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--color-text-secondary);

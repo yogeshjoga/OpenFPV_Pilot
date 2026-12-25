@@ -4,8 +4,20 @@ import { PART_BY_ID } from './catalog.js'
 import { WIRE_LAYER, flowFromModel, fromFlow, lookOf, redrawEdges } from './flowModel.js'
 import { runChecks } from './checks.js'
 import { tidyLayout, withMotorTurns } from './placement.js'
+import { nextJoint } from './guide.js'
 import { LESSON_BY_ID, LESSONS, lessonGoals } from './lessons.js'
 import { browserStorage, cleanWorkspace, createStore, decodeBuild, emptyWorkspace, encodeBuild, newId } from './workspaces.js'
+
+// how the parts of a lesson are laid out; a lesson saved with an older arrangement keeps its wires and gets the new places
+const LAYOUT = 2
+const placed = (saved, lesson) => {
+  if (saved.layout === LAYOUT) return saved
+  const at = Object.fromEntries(lesson.nodes.map((n) => [n.id, n]))
+  return { ...saved, nodes: (saved.nodes ?? []).map((n) => (at[n.id] ? { ...n, x: at[n.id].x, y: at[n.id].y } : n)) }
+}
+
+// the motors of a lesson are named after the output they belong to
+const MOTOR_NAMES = { m1: 'Motor M1', m2: 'Motor M2', m3: 'Motor M3', m4: 'Motor M4' }
 
 const freshLesson = (lesson) => ({
   nodes: lesson.nodes.map((n) => ({ ...n })),
@@ -31,6 +43,7 @@ export function useBench() {
   const [freeList, setFreeList] = useState(() => store.listFree())
   const [progress, setProgress] = useState(() => store.getProgress())
   const [notice, setNotice] = useState('')
+  const [guide, setGuide] = useState(true) // the "Guide me" line above the bench
   const startedAt = useRef(null)
   const loaded = useRef(false)
 
@@ -73,7 +86,8 @@ export function useBench() {
       const saved = store.getLesson(id)
       setMode({ kind: 'lesson', id })
       setLastLesson(id)
-      put(saved ?? freshLesson(def), false)
+      put(saved ? placed(saved, def) : freshLesson(def), false)
+      setGuide(def.guided !== false)
     },
     [put, store],
   )
@@ -137,7 +151,7 @@ export function useBench() {
     if (!loaded.current || !nodes.length) return undefined
     const t = setTimeout(() => {
       const model = fromFlow(nodes, edges)
-      if (mode.kind === 'lesson') store.putLesson(mode.id, { id: mode.id, name: lesson.title, ...model })
+      if (mode.kind === 'lesson') store.putLesson(mode.id, { id: mode.id, name: lesson.title, layout: LAYOUT, ...model })
       else {
         store.putFree({ id: mode.id, name: freeName || 'My build', ...model })
         setFreeList(store.listFree())
@@ -150,9 +164,17 @@ export function useBench() {
   const wiringKey = nodes.map((n) => `${n.id}.${n.data.type}`).join() + '|' + edges.map((e) => `${e.source}${e.sourceHandle}${e.target}${e.targetHandle}`).join()
   const live = useMemo(() => {
     const model = fromFlow(nodes, edges)
-    return runChecks(model.nodes, model.wires)
+    return runChecks(model.nodes, model.wires, lesson ? MOTOR_NAMES : {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wiringKey])
+
+  // the next joint to make, for the guide
+  const joint = useMemo(() => {
+    if (!lesson) return null
+    const model = fromFlow(nodes, edges)
+    return nextJoint(lesson, model.nodes, model.wires)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wiringKey, lesson])
 
   const taskState = lesson ? lesson.tasks.map((t) => ({ ...t, done: !!live.goals[t.goal] })) : []
 
@@ -255,7 +277,7 @@ export function useBench() {
   // ---- power up ----
   const powerUp = useCallback(() => {
     const model = fromFlow(nodes, edges)
-    const result = runChecks(model.nodes, model.wires)
+    const result = runChecks(model.nodes, model.wires, lesson ? MOTOR_NAMES : {})
     setReport(result)
     setNodes((ns) =>
       ns.map((n) => ({ ...n, data: { ...n.data, smoke: result.smoke.includes(n.id), running: !!result.spins[n.id], dir: result.spins[n.id] } })),
@@ -322,11 +344,21 @@ export function useBench() {
       out[n.id] = { name, n: count[n.data.type] }
     }
     const total = (type) => nodes.filter((n) => n.data.type === type).length
-    return Object.fromEntries(nodes.map((n) => [n.id, total(n.data.type) > 1 ? `${out[n.id].name} ${out[n.id].n}` : out[n.id].name]))
-  }, [nodes])
-  const shownNodes = useMemo(() => nodes.map((n) => ({ ...n, data: { ...n.data, label: labels[n.id] } })), [nodes, labels])
+    if (lesson) for (const n of nodes) if (MOTOR_NAMES[n.id]) out[n.id] = { name: MOTOR_NAMES[n.id], own: true }
+    return Object.fromEntries(nodes.map((n) => [n.id, out[n.id].own ? out[n.id].name : total(n.data.type) > 1 ? `${out[n.id].name} ${out[n.id].n}` : out[n.id].name]))
+  }, [nodes, lesson])
+  const shownNodes = useMemo(() => {
+    // the two pads of the next joint pulse on the bench
+    const lit = {}
+    for (const key of guide && joint ? [joint.a, joint.b] : []) {
+      const [node, pad] = key.split(':')
+      lit[node] = [...(lit[node] ?? []), pad]
+    }
+    return nodes.map((n) => ({ ...n, data: { ...n.data, label: labels[n.id], ...(lit[n.id] ? { mates: lit[n.id] } : {}) } }))
+  }, [nodes, labels, guide, joint])
 
   return {
+    guide, setGuide, joint, labels,
     mode, lesson, lastLesson, nodes: shownNodes, edges, report, outcome, live, taskState, progress, freeList, freeName, notice, saving: store.saving,
     setNotice, onNodesChange, onEdgesChange, connect, addPart, removeSelected, align, settle, flip, powerUp, openLesson, openFree, newFree, renameFree, duplicateFree,
     deleteFree, restartLesson, showAnswer, shareLink, setMode,

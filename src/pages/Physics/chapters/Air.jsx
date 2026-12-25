@@ -37,6 +37,13 @@ function AtmosphereLab() {
     <Lab
       title="Thin air: altitude and heat"
       clock={clock}
+      everyday={{ art: 'ev_mountain', alt: 'A drone at sea level in thick air, and a drone above a mountain in thin air', title: 'Out of breath on a mountain', text: 'High up you breathe faster, because each breath holds less air. The air really is thinner there.', drone: 'Propellers need air to push on. In thin air they must spin faster for the same lift. The battery empties sooner, and less power is left for emergencies.' }}
+      guide={[
+        { do: 'Fly in Visakhapatnam, at sea level', see: 'The box is full of dots: thick air. This is our starting point, 100 %.', run: () => { setAlt(5); setHotter(0) } },
+        { do: 'Take the same drone to Leh', see: 'About a third of the dots are gone. At the same motor speed there is about a third less thrust.', run: () => { setAlt(3500); setHotter(0) } },
+        { do: 'Sea level again, on a very hot day', see: 'Heat thins the air as well. It is a smaller effect, but you feel it with a heavy drone.', run: () => { setAlt(5); setHotter(25) } },
+        { do: 'Bengaluru on a hot afternoon', see: 'Height and heat add up. Check both before you fly with a full load.', run: () => { setAlt(920); setHotter(20) } },
+      ]}
       idea={<>Thrust, lift and drag all depend on <b>air density</b>, how many air molecules fill each cubic metre. A propeller can only push on the air that is there. Climb a mountain, or fly on a hot day, and the same box of air holds fewer molecules, so the same motor speed makes less thrust. The flight controller answers by spinning the motors faster, so that each propeller throws the thinner air down <b>faster</b> and the same weight is still held up. Watch the streams from the propellers: in thin air they turn redder. That uses more power and leaves less in reserve. This is why a drone that is lively in Visakhapatnam can feel weak in Leh.</>}
       figure={(
         <div className={dh.stackTight}>
@@ -94,6 +101,13 @@ function GroundEffectLab() {
     <Lab
       title="Ground effect: why landing feels soft"
       clock={clock}
+      everyday={{ art: 'ev_puck', alt: 'An air hockey puck floating on air that comes out of small holes in the table', title: 'An air hockey table', text: 'The puck floats on a thin cushion of air between it and the table, so it slides almost without touching.', drone: 'Close to the floor, a drone sits on a cushion made by its own propellers. It floats and wobbles just before it lands. That is normal: lower the throttle slowly and let it settle.' }}
+      guide={[
+        { do: 'Hover high: 300 mm', see: 'The air has room to leave. The floor makes almost no difference.', run: () => { setH(300); setGrams(700); setView('speed') } },
+        { do: 'Go down to 60 mm', see: 'The air hits the floor and rushes out sideways. The propellers get some lift for free.', run: () => setH(60) },
+        { do: 'Go down to 35 mm', see: 'Now the extra thrust is more than a quarter. Pilots feel the drone bounce on this cushion.', run: () => setH(35) },
+        { do: 'Look at the pressure', see: 'The red patches on the floor are the cushion. They are strongest under each propeller.', run: () => { setH(35); setView('pressure') } },
+      ]}
       idea={<>Within about one propeller diameter of the floor, the stream of air coming off the propellers hits the ground and cannot escape quickly. It piles up under the drone and raises the pressure there, so each propeller makes <b>more thrust for the same power</b>. The picture shows the air the way an engineer's flow simulation (CFD) does: coloured streamlines for the speed of the air, and a pressure map painted on the floor. Pilots feel it as a cushion when they land and a float when they take off. It also makes a drone harder to hold steady when it hovers a few centimetres above the ground.</>}
       figure={(
         <div className={dh.stackTight}>
@@ -122,7 +136,6 @@ function GroundEffectLab() {
         </>
       )}
       notice={[
-        <>Lower the drone to 30 mm: the extra thrust climbs to more than a tenth. At 300 mm it has almost gone.</>,
         <>Make the drone heavier: each propeller must throw more air down, faster, so the pressure on the floor and the wind along it both grow. That is why a heavy drone blows grass flat and kicks up dust.</>,
         <>The pressure is small next to the 101,325 Pa of the air around us, but a drone only needs a few hundred pascals under its propellers to hold itself up.</>,
         <>Ground effect is why a drone can jump off a table, then settle and sink as it leaves the cushion behind.</>,
@@ -142,16 +155,24 @@ function PowerLab() {
   const massKg = (g) => (baseG + 0.03 * g * cells) / 1000
   const time = (g) => flightTimeMin({ energyWh: batteryEnergyWh(g, cells), powerW: hoverElectricalPower({ massKg: massKg(g), rho, areaM2: area }) })
   const power = hoverElectricalPower({ massKg: massKg(mah), rho, areaM2: area })
-  const x = scale(500, 6000, 52, 584)
-  const maxT = Math.max(...Array.from({ length: 12 }, (_, i) => time(500 + i * 500)))
+  const x = scale(500, 10000, 52, 584)
+  const maxT = Math.max(...Array.from({ length: 20 }, (_, i) => time(500 + i * 500)))
   const y = scale(0, Math.ceil(maxT / 2) * 2, 150, 12)
-  const curve = Array.from({ length: 23 }, (_, i) => { const g = 500 + i * 250; return [g, time(g)] })
+  const curve = Array.from({ length: 39 }, (_, i) => { const g = 500 + i * 250; return [g, time(g)] })
+  const top = Math.ceil(maxT / 2) * 2
   return (
     <Lab
       title="Power, battery and flight time"
+      everyday={{ art: 'ev_backpack', alt: 'A person with a small bag stands upright. A person with a huge bag bends under it', title: 'A bag full of food', text: 'On a long walk you need food. But if you carry far too much, the heavy bag tires you out before you have eaten it.', drone: 'The battery is both the food and the bag. A bigger one gives more energy, but the drone has to lift it all the time.' }}
+      guide={[
+        { do: 'A normal 4S battery: 1500 mAh', see: 'Look at the hover time. Real flying with turns and climbs is much shorter.', run: () => { setCells(4); setBaseG(450); setMah(1500) } },
+        { do: 'Twice the battery: 3000 mAh', see: 'More time, but not twice as much. The drone is heavier now.', run: () => { setCells(4); setBaseG(450); setMah(3000) } },
+        { do: 'The biggest one: 10,000 mAh', see: 'You are past the top of the curve. More battery now gives less time.', run: () => { setCells(4); setBaseG(450); setMah(10000) } },
+        { do: 'Go back to the best point', see: 'The most hover time comes when the battery weighs about twice as much as the rest. Nobody builds a fast drone like that, because it would be slow and heavy to steer.', run: () => { setCells(4); setBaseG(450); setMah(7500) } },
+      ]}
       idea={<>Flight time is simple in words: <b>energy in the battery ÷ power the drone uses</b>. The catch is that a bigger battery also adds weight, and a heavier drone needs more power to hover. So there is a point where adding battery stops adding time. This chart uses the hover power from momentum theory, with a typical efficiency for the propellers and motors, so the numbers are a guide to the shape, not a promise.</>}
       figure={(
-        <Plot width={600} height={230} top={14} bottom={40} x={x} y={y} xTicks={[1000, 2000, 3000, 4000, 5000, 6000]} yTicks={[0, 4, 8, 12]} xLabel="battery size (mAh)" yLabel="minutes" label="Hover flight time against battery size">
+        <Plot width={600} height={230} top={14} bottom={40} x={x} y={y} xTicks={[2000, 4000, 6000, 8000, 10000]} yTicks={[0, top / 2, top]} xLabel="battery size (mAh)" yLabel="minutes" label="Hover flight time against battery size">
           <polyline points={polyline(curve.map(([g, t]) => [x(g), y(t)]))} className={dh.accentLine} />
           <circle cx={x(mah)} cy={y(time(mah))} r="7" className={dh.goodFill} />
           <text x="60" y="30" fontSize="11" className={dh.label}>hover time with a 5 inch drone</text>
@@ -159,7 +180,7 @@ function PowerLab() {
       )}
       controls={(
         <>
-          <Slider label="Battery size" value={mah} min={500} max={6000} step={100} onChange={setMah} format={(v) => `${v} mAh`} />
+          <Slider label="Battery size" value={mah} min={500} max={10000} step={100} onChange={setMah} format={(v) => `${v} mAh`} />
           <Slider label="Cells in series" value={cells} min={3} max={6} step={1} onChange={setCells} format={(v) => `${v}S`} />
           <Slider label="Drone without battery" value={baseG} min={250} max={800} step={10} onChange={setBaseG} format={(v) => `${v} g`} />
           <Readout items={[

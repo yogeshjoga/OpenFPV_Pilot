@@ -36,6 +36,19 @@
   --color-sky: #e3ecf6; /* behind the Academy's 3D pictures, which have dark parts */
   --color-sky-line: #b9cbe0;
 
+  /* the lesson drawings, in the colours of the 3D models; the same in light and dark */
+  --art-carbon: #23272e;
+  --art-orange: #f08028;
+  --art-battery: #26397a;
+  --art-board: #2e7d5b;
+  --art-steel: #97a3b1;
+  --art-slot: #0f1216;
+  --art-lens: #6fa8d6;
+  --art-digits: #8df0b4;
+  --art-green: #2c8a55;
+  --art-red: #cf3f2e;
+  --art-air: #3b78b8;
+
   --color-success: #2f7d4f;
   --color-warning: #8f5f0f;
   --color-error: #c0392b;

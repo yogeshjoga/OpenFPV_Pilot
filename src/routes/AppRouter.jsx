@@ -18,6 +18,9 @@ const Enquire = lazy(() => import('@pages/Enquire'))
 const Gallery = lazy(() => import('@pages/Gallery'))
 const WiringLab = lazy(() => import('@pages/WiringLab'))
 const Assembly3D = lazy(() => import('@pages/Assembly3D'))
+const Prerequisites = lazy(() => import('@pages/Prerequisites'))
+const SimulatorSetup = lazy(() => import('@pages/SimulatorSetup'))
+const SimulatorTraining = lazy(() => import('@pages/SimulatorTraining'))
 const IntroToDrones = lazy(() => import('@pages/IntroToDrones'))
 const Blog = lazy(() => import('@pages/Blog'))
 const PidTuning = lazy(() => import('@pages/PidTuning'))
@@ -37,6 +40,7 @@ const AuthCallback = lazy(() => import('@pages/Auth/AuthCallback'))
 const Unauthorized = lazy(() => import('@pages/Auth/Unauthorized'))
 const AdminDashboard = lazy(() => import('@pages/Admin/AdminDashboard'))
 const Workshops = lazy(() => import('@pages/Workshops'))
+const Workbench = lazy(() => import('@pages/Workbench'))
 
 import ProtectedRoute from '@components/auth/ProtectedRoute'
 import RequireMember from '@components/auth/RequireMember'
@@ -123,6 +127,10 @@ export default function AppRouter() {
           <Route path="/simulator" element={<Forward to="/wiring-lab/lessons" />} />
           <Route path="/wiring-builder" element={<Forward to="/wiring-lab/practice" />} />
           <Route path="/assembly-3d" element={<RequireMember gate="assembly"><Assembly3D /></RequireMember>} />
+          <Route path="/prerequisites" element={<RequireMember gate="prerequisites"><Prerequisites /></RequireMember>} />
+          <Route path="/workbench" element={<RequireMember gate="workbench"><Workbench /></RequireMember>} />
+          <Route path="/simulator-setup" element={<RequireMember gate="simulator"><SimulatorSetup /></RequireMember>} />
+          <Route path="/simulator-training" element={<RequireMember gate="simulator"><SimulatorTraining /></RequireMember>} />
           <Route path="/intro" element={<RequireMember gate="intro"><IntroToDrones /></RequireMember>} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/blog" element={<Blog />} />

@@ -440,14 +440,12 @@
   color: var(--color-text-muted);
 }
 
-/* ---- inside a lesson deck ---- */
+/* ---- on a lesson page ---- */
 
-.inDeck {
-  --nav-height: 0px;
-  --lab-h: 24rem;
+.inLesson {
+  --lab-h: clamp(21.25rem, calc(100vh - var(--nav-height) - 9rem), 40rem);
 }
 
-/* the deck already shows where you are, and the lab gets the room */
-.inDeck .section {
+.inLesson .section {
   border-bottom: 0;
 }

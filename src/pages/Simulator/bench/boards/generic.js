@@ -47,9 +47,12 @@ export function genericFc() {
     mm: 36,
     mount: 30.5,
     mcu: 'F405',
-    usb: 'bottom',
+    // The plug to the ESC sits on the edge that faces the ESC on the bench, in the same order, so the eight wires run straight
+    // from one plug to the other. It used to be on the far edge, and the wires had to cross the whole board:
+    // usb: 'bottom', front: { top: [['ESC', 'BAT GND CUR TLM M1 M2 M3 M4']], ...
+    usb: 'top',
     front: {
-      top: [['ESC', 'BAT GND CUR TLM M1 M2 M3 M4']],
+      bottom: [['ESC', 'BAT GND CUR TLM M1 M2 M3 M4']],
       left: [['VTX', 'VTX GND 9V'], ['CAM', 'CAM GND 5V']],
       right: [['UART1', '5V GND T1 R1'], ['UART3', '5V GND T3 R3']],
     },

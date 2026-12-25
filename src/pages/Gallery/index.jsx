@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Spinner } from '@components/ui/Loader'
-import { motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Folder, Images } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Images } from 'lucide-react'
 import PageWrapper from '@components/layout/PageWrapper'
 import gallery from '@data/galleryStatic.json'
 import { fetchGallery } from '@lib/siteApi'
 import useDocumentMeta from '@lib/useDocumentMeta'
+import Landing from './Landing.jsx'
+import AlbumCard from './AlbumCard.jsx'
+import { formatDate, plural } from './format.js'
 import styles from './Gallery.module.css'
-
-const HIGHLIGHT_COUNT = 5
 
 const staticImage = (img) => ({
   id: img.id,
@@ -18,10 +18,6 @@ const staticImage = (img) => ({
   thumb: `/gallery/${img.set}/thumb/${img.id}.webp`,
   full: `/gallery/${img.set}/full/${img.id}.webp`,
 })
-
-const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '')
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
-const albumPath = (folder, album) => `/gallery/${folder.slug}/${album.id}`
 
 /** The folders, albums and best photos shown on the site: what is bundled with it plus what the team adds in the CRM. */
 function buildGallery(remote) {
@@ -53,24 +49,6 @@ function buildGallery(remote) {
   return { folders: list, albums }
 }
 
-/** The best photos from different albums: one from each album first, then second picks, until there are enough. */
-function pickHighlights(folders) {
-  const pool = folders.flatMap((f) => f.albums.map((a) => ({ folder: f, album: a })))
-  const picks = []
-  for (let round = 0; picks.length < HIGHLIGHT_COUNT; round++) {
-    let found = false
-    for (const { folder, album } of pool) {
-      const image = album.featured[round]
-      if (image && picks.length < HIGHLIGHT_COUNT) {
-        picks.push({ image, album, folder })
-        found = true
-      }
-    }
-    if (!found) break
-  }
-  return picks
-}
-
 function Crumbs({ items }) {
   return (
     <nav className={styles.crumbs} aria-label="Breadcrumb">
@@ -81,74 +59,6 @@ function Crumbs({ items }) {
         </span>
       ))}
     </nav>
-  )
-}
-
-function AlbumCard({ folder, album }) {
-  return (
-    <Link to={albumPath(folder, album)} className={styles.albumCard}>
-      <div className={styles.albumCover}>
-        <img src={album.featured[0].thumb} alt="" loading="lazy" decoding="async" />
-      </div>
-      <div className={styles.albumMeta}>
-        <span className={styles.albumTitle}>{album.title}</span>
-        <span className={styles.albumCount}>{[formatDate(album.date), plural(album.images.length, 'photo')].filter(Boolean).join(' · ')}</span>
-      </div>
-    </Link>
-  )
-}
-
-function Landing({ folders, highlights, photoCount, albumCount }) {
-  return (
-    <>
-      <header className={styles.header}>
-        <motion.h1 className={styles.title} initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          Our <span className="gradient-text">Gallery</span>
-        </motion.h1>
-        <motion.p className={styles.subtitle} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          Our team, workshops, flying sessions and events.
-          {photoCount > 0 && ` ${plural(photoCount, 'photo')} in ${plural(albumCount, 'album')}.`}
-        </motion.p>
-      </header>
-
-      {highlights.length > 0 && (
-        <section className={styles.section} aria-labelledby="highlights-title">
-          <h2 id="highlights-title" className={styles.sectionTitle}>Highlights</h2>
-          <div className={styles.mosaic}>
-            {highlights.map(({ image, album, folder }, i) => (
-              <Link key={image.id} to={albumPath(folder, album)} className={`${styles.mosaicItem} ${i === 0 ? styles.mosaicHero : ''}`}>
-                <img src={image.thumb} alt={`${album.title}`} width={image.w} height={image.h} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-                <span className={styles.mosaicCaption}>{album.title}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className={styles.section} aria-labelledby="folders-title">
-        <h2 id="folders-title" className={styles.sectionTitle}>Browse by folder</h2>
-        <div className={styles.folderGrid}>
-          {folders.map((f) => (
-            <Link key={f.id} to={`/gallery/${f.slug}`} className={styles.folderCard}>
-              <div className={styles.collage}>
-                {f.albums.slice(0, 3).map((a) => (
-                  <img key={a.id} src={a.featured[0].thumb} alt="" loading="lazy" decoding="async" />
-                ))}
-              </div>
-              <div className={styles.folderMeta}>
-                <Folder size={20} aria-hidden="true" />
-                <div>
-                  <span className={styles.albumTitle}>{f.name}</span>
-                  <span className={styles.albumCount}>
-                    {plural(f.albums.length, 'album')} · {plural(f.photoCount, 'photo')}
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-    </>
   )
 }
 
@@ -284,14 +194,13 @@ export default function Gallery() {
   }, [])
 
   const { folders, albums } = useMemo(() => buildGallery(remote), [remote])
-  const highlights = useMemo(() => pickHighlights(folders), [folders])
 
   const folder = folderSlug ? folders.find((f) => f.slug === folderSlug) : null
   const album = folder && albumId ? folder.albums.find((a) => a.id === albumId) : null
 
   const level = album ? 'album' : folder && !albumId ? 'folder' : folderSlug ? 'missing' : 'landing'
   const title = album ? `${album.title} | Gallery | EGIRE Robotics` : folder ? `${folder.name} | Gallery | EGIRE Robotics` : 'Gallery | EGIRE Robotics'
-  useDocumentMeta(title, album?.description || 'Photos from EGIRE Robotics workshops, flying sessions and events.')
+  useDocumentMeta(title, album?.description || 'What happens when EGIRE Robotics comes to a college: photos, a film and student reviews from our FPV drone workshops, and what your college gets.')
 
   // Each level opens at the top of the page
   useEffect(() => {
@@ -300,11 +209,9 @@ export default function Gallery() {
 
   return (
     <PageWrapper>
-      <div className={styles.page}>
+      {level === 'landing' && <Landing folders={folders} photoCount={albums.reduce((n, a) => n + a.images.length, 0)} />}
+      <div className={styles.page} hidden={level === 'landing'}>
         <div className="container">
-          {level === 'landing' && (
-            <Landing folders={folders} highlights={highlights} photoCount={albums.reduce((n, a) => n + a.images.length, 0)} albumCount={albums.length} />
-          )}
           {level === 'folder' && <FolderView folder={folder} />}
           {level === 'album' && <AlbumView key={album.id} folder={folder} album={album} />}
           {level === 'missing' && (

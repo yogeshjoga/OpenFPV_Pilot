@@ -1,0 +1,45 @@
+.photo {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  margin: 0;
+}
+
+.photo img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  background: var(--color-sky);
+  border-radius: var(--radius-md);
+}
+
+.photo img[data-model] {
+  padding: var(--space-3);
+  object-fit: contain;
+}
+
+.photo figcaption {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.photo figcaption h3,
+.photo figcaption h4 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-text-primary);
+}
+
+.credit {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+}
+
+.credit:hover {
+  text-decoration: underline;
+}

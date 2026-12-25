@@ -1,6 +1,7 @@
-// The Academy as one path: ten steps in three stages, in the order a student should take them.
+// The Academy as one path: fourteen steps in four stages, in the order a student should take them:
+// understand it, simulate it, build it, fly it.
 // The roadmap page, the menu, the lessons and the step bar on the labs all read this list, so the order is decided in one place.
-//   kind 'lesson'  a slide lesson; its chapters are listed so the roadmap can link to each one (academy.test.mjs checks them against the page)
+//   kind 'lesson'  a lesson page; its chapters are listed so the roadmap can link to each one (academy.test.mjs checks them against the page)
 //   kind 'lab'     a tool to work with; `inside` says what is in it
 // `art` is a picture in public/academy.
 
@@ -10,8 +11,24 @@ export const STAGES = [
   {
     id: 'understand',
     title: 'Understand it',
-    text: 'What a drone is, what is inside it and why it stays in the air.',
+    text: 'What robots and drones are, what is inside one and why it stays in the air.',
     steps: [
+      {
+        id: 'prerequisites',
+        kind: 'lesson',
+        path: '/prerequisites',
+        label: 'Prerequisites',
+        text: 'Start here. Robots on land, at sea, in the air and on the Moon, manned and unmanned, and every kind of drone in real photos.',
+        art: 'robot_worlds',
+        chapters: [
+          { id: 'robots', title: 'What is a robot?', art: 'robot_worlds' },
+          { id: 'places', title: 'Robots everywhere', art: 'robot_worlds' },
+          { id: 'manned', title: 'Manned and unmanned', art: 'sim_desk' },
+          { id: 'kinds', title: 'Kinds of drones', art: 'hero_quad' },
+          { id: 'jobs', title: 'What drones do', art: 'heavy_lift' },
+          { id: 'defence', title: 'Drones and defence', art: 'radio_link' },
+        ],
+      },
       {
         id: 'intro',
         kind: 'lesson',
@@ -26,12 +43,17 @@ export const STAGES = [
       },
       {
         id: 'how-it-works',
-        kind: 'lab',
+        kind: 'lesson', // was a 'lab': pages/DroneLesson
         path: '/drone-lab/how-it-works',
         label: 'How a Drone Works',
         text: 'Build a drone part by part, see how the radio sticks move it, then fly it yourself.',
         art: 'exploded',
-        inside: ['Twelve parts, added one by one', 'The radio sticks: throttle, yaw, pitch and roll', 'A physics lab with live charts in 3D'],
+        chapters: [
+          { id: 'build', title: 'Build it', art: 'frame_assembly' },
+          { id: 'screws', title: 'Screws and tools', art: 'sc_2' },
+          { id: 'sticks', title: 'The radio sticks', art: 'radio_top' },
+          { id: 'fly', title: 'Fly it yourself', art: 'hover_box' },
+        ],
       },
       {
         id: 'physics',
@@ -47,6 +69,41 @@ export const STAGES = [
           { id: 'air', title: 'Air, ground and battery', art: 'ground_effect' },
           { id: 'ground-class', title: 'Ground class (CPL)', art: 'airspace' },
           { id: 'maths', title: 'The maths you need', art: 'prop_pitch' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'simulate',
+    title: 'Simulate it',
+    text: 'Set up a simulator at home and practise, from your first hover to full race tracks. Crashing is free here.',
+    steps: [
+      {
+        id: 'sim-setup',
+        kind: 'lesson',
+        path: '/simulator-setup',
+        label: 'Set Up Your Simulator',
+        text: 'Check your computer, install Uncrashed or Liftoff, connect your radio, and learn to sit and hold the sticks well.',
+        art: 'sim_setup',
+        chapters: [
+          { id: 'computer', title: 'Your computer', art: 'sim_setup' },
+          { id: 'software', title: 'The software', art: 'sim_desk' },
+          { id: 'controller', title: 'The controller', art: 'radio_top' },
+          { id: 'posture', title: 'Sit well, hold it well', art: 'sit_good' },
+        ],
+      },
+      {
+        id: 'sim-training',
+        kind: 'lesson',
+        path: '/simulator-training',
+        label: 'Simulator Training',
+        text: 'Ten levels, from hovering in a box to racing against the clock. Tick each one when you pass it.',
+        art: 'track_race',
+        chapters: [
+          { id: 'first-flights', title: 'First flights', art: 'hover_box' },
+          { id: 'acro', title: 'Acro and first gates', art: 'track_gates' },
+          { id: 'race-tracks', title: 'Race tracks', art: 'track_race' },
+          { id: 'ready', title: 'Ready for a real drone?', art: 'preflight' },
         ],
       },
     ],
@@ -92,6 +149,21 @@ export const STAGES = [
         inside: ['Choose every part yourself', 'Live thrust, weight and flight time', 'See what fits together and what does not'],
       },
       {
+        id: 'workbench',
+        kind: 'lesson',
+        path: '/workbench',
+        label: 'The Workbench',
+        text: 'Use a multimeter, solder a clean joint, fit an XT60 plug and see how a lithium-ion battery is built.',
+        art: 'wb_bench',
+        chapters: [
+          { id: 'tools', title: 'Your workbench', art: 'wb_bench' },
+          { id: 'meter', title: 'The multimeter', art: 'pk_1' },
+          { id: 'soldering', title: 'The soldering station', art: 'xt_2' },
+          { id: 'xt60', title: 'Solder an XT60', art: 'xt_4' },
+          { id: 'battery', title: 'Build a battery', art: 'pk_5' },
+        ],
+      },
+      {
         id: 'wiring-lessons',
         kind: 'lab',
         path: '/wiring-lab/lessons',
@@ -114,7 +186,7 @@ export const STAGES = [
   {
     id: 'fly',
     title: 'Fly it',
-    text: 'Learn the sticks one mode at a time, then tune the drone to fly the way you like.',
+    text: 'Now the real drone. Go through the modes and moves again, outdoors, then tune it to fly the way you like.',
     steps: [
       {
         id: 'piloting',

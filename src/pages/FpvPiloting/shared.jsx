@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import Topics from '@components/lesson/Topics.jsx'
+import { useOnShow } from '@components/lesson/onShow.js'
 import styles from './FpvPiloting.module.css'
 
 export function Section({ id, kicker, title, intro, children }) {
@@ -9,7 +11,7 @@ export function Section({ id, kicker, title, intro, children }) {
       <div className="container">
         <motion.header
           className={styles.sectionHead}
-          data-slide-head
+          data-chapter-head
           initial={calm ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
@@ -19,7 +21,7 @@ export function Section({ id, kicker, title, intro, children }) {
           <h2 id={`${id}-title`} className={styles.sectionTitle}>{title}</h2>
           {intro && <p className={styles.sectionIntro}>{intro}</p>}
         </motion.header>
-        <div data-slides>{children}</div>
+        <Topics>{children}</Topics>
       </div>
     </section>
   )
@@ -37,8 +39,9 @@ export function Block({ title, intro, quiet = false, children }) {
   )
 }
 
-// Calls `callback(dt)` every animation frame while `running`, with dt in seconds (never more than 50 ms, so a hidden tab does not jump).
-export function useFrame(callback, running = true) {
+// Calls `callback(dt)` every animation frame while `running` and its topic is on the screen, with dt in seconds (never more than 50 ms, so a hidden tab does not jump).
+export function useFrame(callback, wanted = true) {
+  const running = useOnShow() && wanted
   const saved = useRef(callback)
   saved.current = callback
   useEffect(() => {

@@ -1,0 +1,330 @@
+/* ---- Set up your simulator ---- */
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.list b,
+.try b {
+  color: var(--color-text-primary);
+}
+
+.try {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  background: var(--color-sky);
+  border-radius: var(--radius-md);
+}
+
+.plain {
+  width: 100%;
+  height: auto;
+}
+
+/* ---- the computer check ---- */
+
+.check {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.questions {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.questions h3,
+.install h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+}
+
+.questions > p {
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.question {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.question h4 {
+  font-size: var(--text-base);
+}
+
+.results {
+  position: sticky;
+  top: var(--lesson-top);
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: var(--space-6);
+  list-style: none;
+  background: var(--color-sky);
+  border-radius: var(--radius-lg);
+}
+
+.results li {
+  padding-left: var(--space-4);
+  border-left: 5px solid var(--color-success);
+}
+
+.results li[data-verdict='min'] { border-left-color: var(--color-warning); }
+.results li[data-verdict='no'] { border-left-color: var(--color-error); }
+
+.results h4 {
+  font-size: var(--text-base);
+  color: var(--color-text-primary);
+}
+
+.results b {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  color: var(--color-text-primary);
+}
+
+.results p {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+}
+
+.results .source {
+  padding: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  border: 0;
+}
+
+/* ---- the simulators ---- */
+
+.sims {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: var(--space-8);
+}
+
+.sims article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 4px solid var(--color-accent-primary);
+}
+
+.sims article:first-child {
+  border-top-color: var(--color-accent-secondary);
+}
+
+.sims h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+}
+
+.sims p {
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.sims dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.sims dl div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.sims dt {
+  color: var(--color-text-secondary);
+}
+
+.sims dd {
+  margin: 0;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.sims a {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: auto;
+  padding: var(--space-3) 0;
+  font-weight: var(--font-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- numbered steps ---- */
+
+.install {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.install ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.install li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  counter-increment: step;
+}
+
+.install li::before {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-weight: var(--font-semibold);
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-full);
+  content: counter(step);
+}
+
+.install li b {
+  align-self: center;
+  color: var(--color-text-primary);
+}
+
+.install li p {
+  color: var(--color-text-secondary);
+}
+
+/* ---- the camera angle drawing ---- */
+
+.ground { stroke: var(--color-text-secondary); stroke-width: 3; }
+.sight { stroke: var(--art-green); stroke-width: 6; stroke-dasharray: 18 12; }
+.wind { stroke: var(--art-air); stroke-width: 5; stroke-linecap: round; }
+.carbon { fill: var(--art-carbon); }
+.battery { fill: var(--art-battery); }
+.orange { fill: var(--art-orange); }
+.lens { fill: var(--art-lens); }
+.disc { fill: var(--art-air); opacity: 0.5; }
+
+.word {
+  font-family: var(--font-body);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  fill: var(--color-text-primary);
+}
+
+/* ---- the radio test ---- */
+
+.test {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.found {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin: 0;
+  font-weight: var(--font-semibold);
+  overflow-wrap: anywhere;
+  color: var(--color-text-primary);
+}
+
+.gimbals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  max-width: 30rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.gimbal {
+  margin: 0;
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.gimbal rect { fill: var(--art-carbon); }
+.gimbal path { stroke: var(--art-steel); stroke-width: 1.5; opacity: 0.6; }
+.gimbal circle { fill: var(--art-orange); }
+
+.ask {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+}
+
+.ask p {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text-primary);
+}
+
+.ask button {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 var(--space-5);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.ask button:disabled {
+  color: var(--color-text-primary);
+  background: var(--color-sky);
+}
+
+@media (max-width: 760px) {
+  .check {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .results {
+    position: static;
+  }
+
+  .ask {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
