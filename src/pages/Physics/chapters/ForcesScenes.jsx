@@ -133,9 +133,11 @@ export function RaceScene() {
 
 /* ---- 2. what "twice as fast" costs ---- */
 
-const TILE = 24
-function Tiles({ count, x, className }) {
-  return Array.from({ length: count }, (_, i) => <rect key={i} x={x + (i % 16) * TILE} y={376 - Math.floor(i / 16) * (TILE - 3)} width={TILE - 4} height={TILE - 7} rx="3" className={className} style={{ animationDelay: `${Math.min(i * 6, 700)}ms` }} />)
+function Tiles({ count, x, small, className }) {
+  const size = small ? 24 : 48
+  const wide = small ? 16 : 8
+  const high = size * 0.875
+  return Array.from({ length: count }, (_, i) => <rect key={i} x={x + (i % wide) * size} y={368 - high - Math.floor(i / wide) * high} width={size - 4} height={high - 4} rx="3" className={className} style={{ animationDelay: `${Math.min(i * 6, 700)}ms` }} />)
 }
 
 export function LawsScene() {
@@ -156,8 +158,8 @@ export function LawsScene() {
       say={says}
       picture={(
         <svg viewBox="0 0 1000 420" role="img" aria-label={`${push} blocks of push and ${power} blocks of power`}>
-          <g className={styles.pushTiles}><Tiles count={push} x={70} className={styles.tile} /><text x="70" y="415">Push: {push} ×</text></g>
-          <g className={styles.powerTiles}><Tiles count={power} x={550} className={styles.tile} /><text x="550" y="415">Power: {power} ×</text></g>
+          <g className={styles.pushTiles}><Tiles count={push} x={70} small={power > 64} className={styles.tile} /><text x="70" y="415">Push: {push} ×</text></g>
+          <g className={styles.powerTiles}><Tiles count={power} x={550} small={power > 64} className={styles.tile} /><text x="550" y="415">Power: {power} ×</text></g>
         </svg>
       )}
       moreLabel="Show the formula"

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Spinner } from '@components/ui/Loader'
 import styles from './Scene3D.module.css'
+import { makeTagKeeper } from './tags.js'
 
 // A small three.js stage for the hardware lessons. `create({ THREE, scene, camera, controls })` builds the objects and returns
 // { update(state, seconds, dt), dispose() }. update runs every frame with the latest `stateRef.current`, so a lesson changes
@@ -8,6 +9,8 @@ import styles from './Scene3D.module.css'
 //
 // A browser allows only a handful of live 3D contexts, and this page has ten scenes. So a scene only exists while it is on or near
 // the screen: it is built when it scrolls close and its 3D context is released when it scrolls far away.
+const FAILED = 'The 3D view could not start in this browser. The numbers still work.'
+
 export default function Scene3D({ create, stateRef, view, target, label, floorY = 0, minDistance = 50, maxDistance = 700, hint = 'Drag to turn · scroll to zoom' }) {
   const canvasRef = useRef(null)
   const stageRef = useRef(null)
@@ -77,6 +80,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
         scene.add(grid)
 
         api = createRef.current({ THREE, scene, camera, controls })
+        const tags = makeTagKeeper(THREE, scene, camera)
         const size = () => {
           const w = canvas.clientWidth || 640
           const h = canvas.clientHeight || 360
@@ -97,15 +101,23 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
           const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1) // a frame can start a hair before the clock was read, which would be a negative step. Up to 0.1 s is allowed, so a slow phone (10 frames a second) still runs in real time
           last = now
           if (!stateRef.current?.paused) seconds += dt
-          api.update(stateRef.current, seconds, dt)
-          controls.update()
-          renderer.render(scene, camera)
+          try {
+            api.update(stateRef.current, seconds, dt)
+            controls.update()
+            tags.place(canvas.clientWidth || 640, canvas.clientHeight || 360)
+            renderer.render(scene, camera)
+            tags.restore()
+          } catch (problem) { // without this a fault in a scene leaves a frozen picture and no word about it
+            console.error('3D scene:', problem)
+            setError(FAILED)
+            return
+          }
           if (!ready0) { ready0 = true; setReady(true) }
           frame = requestAnimationFrame(loop)
         }
         frame = requestAnimationFrame(loop)
       })
-      .catch(() => { if (!cancelled) setError('Your browser could not start the 3D view. The numbers still work.') })
+      .catch(() => { if (!cancelled) setError(FAILED) })
     return () => {
       cancelled = true
       cancelAnimationFrame(frame)
@@ -131,7 +143,12 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
       {near && <canvas key={epoch} ref={canvasRef} className={styles.canvas} aria-label={label} role="img" />}
       {near && !ready && !error && <span className={styles.loading}><Spinner label="Loading the 3D view" /></span>}
       <span className={styles.hint}>{hint}</span>
-      {error && <p className={styles.error} role="status">{error}</p>}
+      {error && (
+        <div className={styles.error} role="status">
+          <p>{error}</p>
+          <button type="button" onClick={() => { setError(''); setEpoch((n) => n + 1) }}>Try again</button>
+        </div>
+      )}
     </div>
   )
 }

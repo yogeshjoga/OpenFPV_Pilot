@@ -426,9 +426,14 @@ li:first-child > .track {
     gap: var(--space-5);
   }
 
+  /* the name and the everyday picture first, then the animation, then the steps */
   .body [data-part='lab'] > figure {
     position: static;
-    grid-row: 1;
+    order: 1;
+  }
+
+  .body [data-part='lab-side'] {
+    order: 2;
   }
 
   .body [data-part='lab-idea'] {

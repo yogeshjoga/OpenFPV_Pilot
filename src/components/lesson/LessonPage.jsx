@@ -11,12 +11,12 @@ import { NextStep } from '@components/academy/StepBar'
 import { ACADEMY_PATH, ART, STEPS, stepByPath } from '@config/academy'
 import { useAcademyStore } from '@store/useAcademyStore'
 import { stepLine } from './onShow.js'
+import { topicId } from './slug.js'
 import styles from './LessonPage.module.css'
 
 const NONE = []
 const READ_MS = 900 // the end of a chapter has to stay on the screen this long, so jumping past it does not count
 
-const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48)
 const nameOf = (el) => el.dataset.lesson || el.querySelector('h2, h3, figcaption[data-formula]')?.textContent.trim()
 
 function readTopics(chapterId) {
@@ -29,14 +29,15 @@ function readTopics(chapterId) {
     .map((el) => {
       const title = nameOf(el)
       if (!title) return null
-      if (!el.id) el.id = `${chapterId}-${slug(title)}`
+      if (!el.id) el.id = topicId(chapterId, title)
       el.setAttribute('data-topic', '')
       return { id: el.id, title }
     })
     .filter(Boolean)
 }
 
-export default function LessonPage({ course, chapters, note }) {
+// `intro` stands above the first chapter
+export default function LessonPage({ course, chapters, intro, note }) {
   const { pathname } = useLocation()
   const step = stepByPath(pathname)
   const [topics, setTopics] = useState({})
@@ -163,6 +164,7 @@ export default function LessonPage({ course, chapters, note }) {
         </nav>
 
         <div className={styles.body} ref={body}>
+          {intro}
           {chapters.map((c, i) => (
             <div key={c.id} className={styles.part}>
               {i > 0 && art(c.id) && <img className={styles.art} src={ART(art(c.id))} alt="" loading="lazy" />}

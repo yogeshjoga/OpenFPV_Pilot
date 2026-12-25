@@ -144,6 +144,21 @@ export function groundEffect(rotorRadiusM, heightM) {
   return 1 / (1 - (rotorRadiusM / (4 * z)) ** 2)
 }
 
+/**
+ * Coming down into your own prop wash. What matters is the sinking speed next to the speed vi of the air through the propellers in a hover.
+ * Up to about 0.3 the propellers still meet calm air; from there they work in the rough air they have just thrown down; between about 0.7 and
+ * 1.5 that air goes round and round through the propellers (vortex ring state). Flying forward faster than about vi leaves it all behind.
+ * These limits are the usual rule of thumb from helicopters. `shake` runs from 0 (smooth) to 1 (worst).
+ */
+export function descentState({ descent, forward = 0, vi }) {
+  const ratio = descent / vi
+  const inside = Math.min(1, Math.max(0, 1 - forward / vi)) // how much of its own air the drone is still in
+  const bump = ratio < 1 ? Math.min(1, Math.max(0, (ratio - 0.3) / 0.7)) : Math.max(0.25, 1 - (ratio - 1) * 1.1)
+  const shake = bump * inside
+  const kind = shake < 0.08 ? 'clean' : ratio < 0.7 || inside < 0.4 ? 'wash' : ratio <= 1.5 ? 'ring' : 'fast'
+  return { ratio, inside, shake, kind }
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Energy and flight time
 // ---------------------------------------------------------------------------------------------------------------

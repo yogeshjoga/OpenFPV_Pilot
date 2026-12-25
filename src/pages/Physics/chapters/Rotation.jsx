@@ -129,7 +129,7 @@ export default function Rotation() {
   return (
     <Chapter
       id="rotation"
-      kicker="Chapter 3 · Rotation and frame design"
+      kicker="Chapter 2 · Physics"
       title="How a drone turns, and why the frame shape matters"
       lead="Steering is nothing but unequal thrust. Understand torque, moment of inertia and balance and you understand why frames are built the way they are."
     >

@@ -73,7 +73,7 @@ export default function ForcesStory() {
     { ...still, thrustN: 0, weightN: newtons, climb: -9.81, home: false, fullN: weight(0.7), parts: [...on, 'video'], cargo: on.includes('cargo') },
     still,
   ][step]
-  const state = useLive({ tagWidth: 210, tiltDeg: 0, dragN: 0, airspeed: 0, floorDrop: 288, ...shown, rate: step === 2 ? 0 : 20 + 45 * Math.sqrt(shown.thrustN / W700), paused: !clock.playing })
+  const state = useLive({ tiltDeg: 0, dragN: 0, airspeed: 0, floorDrop: 288, ...shown, rate: step === 2 ? 0 : 20 + 45 * Math.sqrt(shown.thrustN / W700), paused: !clock.playing })
   const stick = step === 1 ? throttle : step === 3 ? hoverThrottle(build.twr) * 100 : null
 
   const steps = [

@@ -87,7 +87,7 @@ export default function Forces() {
   return (
     <Chapter
       id="forces"
-      kicker="Chapter 1 · Forces and thrust"
+      kicker="Chapter 1 · Physics"
       title="What holds a drone in the air"
       lead="Every drone motion comes from four forces: weight, thrust, drag and lift. Start with the simplest one, hovering, then see where thrust really comes from."
     >

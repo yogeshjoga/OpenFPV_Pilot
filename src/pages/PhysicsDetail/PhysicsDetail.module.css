@@ -82,6 +82,30 @@
   border-radius: var(--radius-md);
 }
 
+.lab {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 3rem;
+  margin: var(--space-6) auto 0;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-lg);
+}
+
+.lab svg {
+  flex: none;
+}
+
+.lab b {
+  display: block;
+}
+
 /* Article Content */
 .contentSection {
   padding: var(--space-24) 0;

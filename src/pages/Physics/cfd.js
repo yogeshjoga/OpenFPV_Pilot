@@ -2,6 +2,15 @@
 // The flow itself comes from flow.js. These helpers take { THREE } like the scenes do.
 import { pressureColor, speedColor } from './flow.js'
 
+// The colours of the key under the picture are screen colours, and three.js works in linear light, so they are converted once here.
+// Without this the air looked almost white, whatever its speed.
+const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+const LINES = new Float32Array(256 * 3) // for the trails: a little lighter, so slow blue air still shows on the dark stage
+for (let i = 0, c = [0, 0, 0]; i < 256; i += 1) {
+  speedColor(i / 255, c)
+  for (let k = 0; k < 3; k += 1) LINES[i * 3 + k] = linear(c[k] + (1 - c[k]) * 0.16)
+}
+
 /**
  * Many short trails that follow the air. Each one is a particle that is carried by the flow, with its last `length` positions drawn as a
  * line that fades towards the tail and is coloured by the speed of the air.
@@ -18,13 +27,12 @@ export function makeStreamlines(THREE, { count, length = 26, field, spawn, keep,
   const color = new THREE.BufferAttribute(new Float32Array(segments * 2 * 4), 4)
   geo.setAttribute('position', position)
   geo.setAttribute('color', color)
-  const material = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })
+  const material = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false })
   const lines = new THREE.LineSegments(geo, material)
   lines.frustumCulled = false
   lines.renderOrder = 4
   const v = [0, 0, 0]
   const p = [0, 0, 0]
-  const rgb = [0, 0, 0]
   const TICK = 1 / 40
   const step = new Float32Array(count * 3) // how far each particle moved in its last step
   const drawn = new Float32Array(length * 3)
@@ -106,11 +114,11 @@ export function makeStreamlines(THREE, { count, length = 26, field, spawn, keep,
             position.array[a++] = drawn[k * 3]
             position.array[a++] = drawn[k * 3 + 1]
             position.array[a++] = drawn[k * 3 + 2]
-            speedColor(speeds[i * length + k] * inverse, rgb)
+            const shade = Math.round(Math.min(1, Math.max(0, speeds[i * length + k] * inverse)) * 255) * 3
             const fade = fades[k]
-            color.array[c++] = rgb[0] + (1 - rgb[0]) * 0.28 // a little lighter than the cloud, so the lines stand out
-            color.array[c++] = rgb[1] + (1 - rgb[1]) * 0.28
-            color.array[c++] = rgb[2] + (1 - rgb[2]) * 0.28
+            color.array[c++] = LINES[shade]
+            color.array[c++] = LINES[shade + 1]
+            color.array[c++] = LINES[shade + 2]
             color.array[c++] = life01 * fade
           }
         }
@@ -179,6 +187,8 @@ export function pressurePixel(pressure, pressureMax, out = [0, 0, 0, 0]) {
  * A 3D cloud of soft points that fills a box of air. Where the quantity is strong there are more points, and they are coloured by it,
  * so the whole volume of the flow can be seen from any side, not just a flat slice of it.
  * fill(min, max, sample): sample(x, y, z, rgba) puts a colour in rgba and returns how likely a point is to be placed there (0 to 1).
+ * tick(): call it every frame. It works on the cloud for a few thousandths of a second and carries on in the next frame. The wing takes up
+ * to three seconds to work out, and doing it in one go froze the page each time a slider moved.
  */
 export function makeCloud(THREE, { count = 7000, size = 11 }) {
   const position = new THREE.BufferAttribute(new Float32Array(count * 3), 3)
@@ -196,30 +206,41 @@ export function makeCloud(THREE, { count = 7000, size = 11 }) {
   g.fillStyle = glow
   g.fillRect(0, 0, 64, 64)
   const sprite = new THREE.CanvasTexture(canvas)
-  const material = new THREE.PointsMaterial({ size, sizeAttenuation: true, map: sprite, vertexColors: true, transparent: true, depthWrite: false })
+  const material = new THREE.PointsMaterial({ size, sizeAttenuation: true, map: sprite, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false })
   const points = new THREE.Points(geo, material)
   points.frustumCulled = false
   points.renderOrder = 1
   const rgba = [0, 0, 0, 0]
   let seed = 1
+  let job = null // the filling that is under way
   const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
   return {
     object: points,
     fill(min, max, sample) {
       seed = 12345 // the same points every time, so the picture does not flicker as a slider moves
-      let placed = 0
-      for (let tries = 0; placed < count && tries < count * 60; tries += 1) {
+      job = { min, max, sample, placed: 0, tries: 0 }
+    },
+    tick(budget = 5) {
+      if (!job) return
+      const { min, max, sample } = job
+      const end = performance.now() + budget
+      while (job.placed < count && job.tries < count * 60) {
+        job.tries += 1
+        if (job.tries % 64 === 0 && performance.now() > end) break
         const x = min[0] + random() * (max[0] - min[0])
         const y = min[1] + random() * (max[1] - min[1])
         const z = min[2] + random() * (max[2] - min[2])
         const chance = sample(x, y, z, rgba)
         if (random() < chance) {
-          position.setXYZ(placed, x, y, z)
-          color.setXYZW(placed, rgba[0], rgba[1], rgba[2], rgba[3])
-          placed += 1
+          position.setXYZ(job.placed, x, y, z)
+          color.setXYZW(job.placed, linear(rgba[0]), linear(rgba[1]), linear(rgba[2]), rgba[3])
+          job.placed += 1
         }
       }
-      for (; placed < count; placed += 1) color.setXYZW(placed, 0, 0, 0, 0)
+      if (job.placed >= count || job.tries >= count * 60) {
+        for (let i = job.placed; i < count; i += 1) color.setXYZW(i, 0, 0, 0, 0)
+        job = null
+      }
       position.needsUpdate = true
       color.needsUpdate = true
     },

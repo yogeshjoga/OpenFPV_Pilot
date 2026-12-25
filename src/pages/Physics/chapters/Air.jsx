@@ -5,10 +5,11 @@ import Scene3D from '../../DroneHardware/widgets/Scene3D.jsx'
 import dh from '../../DroneHardware/DroneHardware.module.css'
 import Formula, { Idea } from '../Formula.jsx'
 import { createAtmosphere, createGroundEffect } from '../scenes.js'
+import { createPropWash } from '../aeroScenes.js'
 import styles from '../Physics.module.css'
 import FlowLegend from '../FlowLegend.jsx'
 import { AIR_DENSITY, floorPressure, floorWindSpeed } from '../flow.js'
-import { atmosphere, batteryEnergyWh, discArea, flightTimeMin, groundEffect, hoverElectricalPower, inducedVelocity, weight } from '../physics.js'
+import { atmosphere, batteryEnergyWh, descentState, discArea, flightTimeMin, groundEffect, hoverElectricalPower, inducedVelocity, weight } from '../physics.js'
 
 const PLACES = [
   { id: 'vizag', label: 'Visakhapatnam (sea level)', alt: 5 },
@@ -146,6 +147,62 @@ function GroundEffectLab() {
   )
 }
 
+const WASH = {
+  clean: { value: 'smooth', tone: 'good' },
+  wash: { value: 'shaking', tone: 'warn' },
+  ring: { value: 'vortex ring', tone: 'bad' },
+  fast: { value: 'falling fast', tone: 'bad' },
+}
+
+function PropWashLab() {
+  const clock = useClock()
+  const [descent, setDescent] = useState(0)
+  const [forward, setForward] = useState(0)
+  const [grams, setGrams] = useState(700)
+  const vi = inducedVelocity(weight(grams / 1000) / 4, AIR_DENSITY, discArea(0.127))
+  const now = descentState({ descent, forward, vi })
+  const state = useLive({ descent, forward, vi, ...now, spin: 50, paused: !clock.playing })
+  return (
+    <Lab
+      title="Prop wash: falling into your own air"
+      clock={clock}
+      everyday={{ art: 'ev_sand', alt: 'A person walks up a sand dune while the sand slides down under the feet', title: 'Walking up loose sand', text: 'You push your foot down, but the sand is already sliding away under it. You work hard and hardly climb.', drone: 'A propeller pushes on air. Drop straight down and the drone falls into air it has just thrown down. That air is already moving away, so the propellers lose their grip.' }}
+      guide={[
+        { do: 'Hover', see: 'Calm air comes in at the top and a clean stream leaves at the bottom. The drone is steady.', run: () => { setDescent(0); setForward(0); setGrams(700) } },
+        { do: 'Come down gently: 2 m/s', see: 'The stream still gets away below. This is how to land.', run: () => { setDescent(2); setForward(0) } },
+        { do: 'Drop faster: 5 m/s', see: 'The drone catches up with its own rough air and shakes. FPV pilots see this at the bottom of a dive or a power loop. It is called prop wash.', run: () => { setDescent(5); setForward(0) } },
+        { do: 'Drop at 7.5 m/s', see: 'The air goes round in a ring: down through the propellers, out, up and in at the top again. More throttle only feeds the ring, and the drone sinks.', run: () => { setDescent(7.5); setForward(0) } },
+        { do: 'The way out: fly forward', see: 'Same sinking speed, but the drone moves off into calm air, and the grip is back at once.', run: () => { setDescent(7.5); setForward(9) } },
+      ]}
+      idea={<>A propeller needs <b>calm air</b> to push on. In a hover it always has it: fresh air comes in from above, and the used air leaves below. When the drone comes straight down fast, it falls into its own used air. That air is rough and is already moving down, so each blade meets it at the wrong angle, the thrust jumps up and down, and the drone shakes. Fall at about the speed of the air through the propellers and the stream cannot get away at all. It turns round and goes in at the top again. Pilots of helicopters and heavy drones call this the <b>vortex ring state</b>.</>}
+      figure={(
+        <div className={dh.stackTight}>
+          <Scene3D create={createPropWash} stateRef={state} view={[250, 90, 720]} target={[0, -10, 0]} floorY={-330} minDistance={250} maxDistance={1000} label="A drone sinking, with the air it throws down and the still air rushing up past it drawn as coloured streamlines" />
+          <FlowLegend mode="speed" speedMax={2.1 * vi} />
+        </div>
+      )}
+      caption="You sink together with the drone here, so the still air seems to rush up past it. Red and yellow is the air the propellers throw down. Watch where it is turned back. This is a simple picture of the flow that shows the idea, not a measurement."
+      controls={(
+        <>
+          <Slider label="Sinking speed" value={descent} min={0} max={14} step={0.5} onChange={setDescent} format={(v) => `${v} m/s`} />
+          <Slider label="Forward speed" value={forward} min={0} max={14} step={0.5} onChange={setForward} format={(v) => `${v} m/s`} />
+          <Slider label="Weight of the drone" value={grams} min={300} max={1500} step={50} onChange={setGrams} format={(v) => `${v} g`} />
+          <Readout items={[
+            { label: 'The drone is', ...WASH[now.kind] },
+            { label: 'Air speed through the propellers', value: `${vi.toFixed(1)} m/s` },
+            { label: 'Sinking ÷ air speed', value: now.ratio.toFixed(2), tone: now.ratio > 0.3 && now.shake >= 0.08 ? 'warn' : 'good' },
+          ]} />
+        </>
+      )}
+      notice={[
+        <>The danger zone is a straight drop at about <b>0.7 to 1.5 times</b> the speed of the air through the propellers. Come down slower than a third of it, or keep moving forward, and you stay out of it. This is the usual helicopter rule of thumb.</>,
+        <>A light FPV drone has power to spare, so it mostly just shakes. A heavy camera or spray drone can really sink. So land it slowly, or come down in a slope or a wide spiral.</>,
+        <>Betaflight has filters and a setting called <b>dynamic idle</b> that keep the motors ready for prop wash. They make the shaking smaller. They cannot give the propellers calm air.</>,
+      ]}
+    />
+  )
+}
+
 function PowerLab() {
   const [mah, setMah] = useState(1500)
   const [cells, setCells] = useState(4)
@@ -204,7 +261,7 @@ export default function Air() {
   return (
     <Chapter
       id="air"
-      kicker="Chapter 4 · The air, the ground and the battery"
+      kicker="Chapter 4 · Aerodynamics"
       title="Altitude, ground effect and flight time"
       lead="Where you fly changes how the drone behaves. Air thins with height and heat, the ground helps a drone near it, and the battery decides how long you get to enjoy it."
     >
@@ -233,6 +290,18 @@ export default function Air() {
           expr={<>t = E × usable ÷ P <br /> E = (mAh ÷ 1000) × cells × 3.7</>}
           symbols={[['E', 'battery energy, watt-hours'], ['P', 'average power, watts'], ['usable', 'fraction you actually use, about 0.8']]}
         />
+      </div>
+      <PropWashLab />
+      <div className={styles.ideas}>
+        <Formula
+          name="How fast can I come down?"
+          expr={<>v<sub>i</sub> = √( T ÷ 2ρA ) <br /> gentle: sink slower than 0.3 × v<sub>i</sub></>}
+          symbols={[['v_i', 'speed of the air through the propellers in a hover, m/s'], ['T', 'thrust of one propeller, newtons'], ['A', 'area of its disc, m²'], ['ρ', 'air density, kg/m³']]}
+          note="For a 700 g drone on 5 inch propellers v_i is about 7.4 m/s, so a straight landing at 2 m/s is comfortable."
+        />
+        <Idea title="Prop wash and ground effect are the same air">
+          <p>Both come from the stream under the propellers. Close to the floor it piles up and <b>helps</b> you. High up, if you fall into it, it takes the grip away and <b>hurts</b> you. A good pilot always knows where that stream is.</p>
+        </Idea>
       </div>
       <PowerLab />
     </Chapter>

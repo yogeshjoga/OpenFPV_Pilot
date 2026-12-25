@@ -14,34 +14,71 @@ const TAU = Math.PI * 2
 
 // const MOTOR_SPOTS = MOTORS.map((m) => m.at) // [forward, right] of each motor in the model, in mm
 
-const COLORS = { thrust: 0x30a46c, weight: 0xe5484d, drag: 0xf5a524, lift: 0x3e8ef7, wind: 0x14b8a6, track: 0xf5c518, air: 0x3e8ef7 }
+export const COLORS = { thrust: 0x30a46c, weight: 0xe5484d, drag: 0xf5a524, lift: 0x3e8ef7, wind: 0x14b8a6, track: 0xf5c518, air: 0x3e8ef7 }
 
-// A name in the scene. It keeps the same size on the screen however near or far the camera is, so it can always be read.
-function label(THREE, text) {
+// A name in the scene. It keeps the same size on the screen however near or far the camera is, so it can always be read, and
+// tags.js keeps it inside the picture and clear of the other names. label.write(text) changes what it says.
+export function label(THREE, first) {
   const FONT = '600 54px system-ui, sans-serif'
   const c = document.createElement('canvas')
   const g = c.getContext('2d')
-  g.font = FONT
-  c.width = Math.ceil(g.measureText(text).width) + 56
-  c.height = 88
-  g.fillStyle = 'rgba(14, 17, 22, 0.82)'
-  g.beginPath()
-  g.roundRect(2, 2, c.width - 4, 84, 20)
-  g.fill()
-  g.fillStyle = '#f2f4f7'
-  g.font = FONT // changing the size of the canvas clears it
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  g.fillText(text, c.width / 2, 46)
-  const map = new THREE.CanvasTexture(c)
-  map.colorSpace = THREE.SRGBColorSpace
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, sizeAttenuation: false }))
-  const height = 0.042
-  sprite.scale.set((height * c.width) / c.height, height, 1)
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, sizeAttenuation: false, toneMapped: false }))
   sprite.renderOrder = 10
+  sprite.userData.tag = true
+  let said = null
+  sprite.write = (text) => {
+    if (text === said) return
+    said = text
+    g.font = FONT
+    c.width = Math.ceil(g.measureText(text).width) + 56
+    c.height = 88
+    g.fillStyle = 'rgba(14, 17, 22, 0.86)'
+    g.beginPath()
+    g.roundRect(2, 2, c.width - 4, 84, 20)
+    g.fill()
+    g.fillStyle = '#f2f4f7'
+    g.font = FONT // changing the size of the canvas clears it
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText(text, c.width / 2, 46)
+    sprite.material.map?.dispose()
+    sprite.material.map = new THREE.CanvasTexture(c)
+    sprite.material.map.colorSpace = THREE.SRGBColorSpace
+    sprite.userData.aspect = c.width / c.height
+    sprite.scale.set(0.042 * sprite.userData.aspect, 0.042, 1)
+  }
+  sprite.write(first)
   return sprite
 }
 
+// A solid arrow, thick enough to be seen from the back of a room and always drawn over the drone.
+export function arrow(THREE, scene, color, { opacity = 1 } = {}) {
+  const a = new THREE.Group()
+  const material = new THREE.MeshBasicMaterial({ color, toneMapped: false, depthTest: false, transparent: true, opacity })
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16).translate(0, 0.5, 0), material)
+  const head = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 24).translate(0, 0.5, 0), material)
+  shaft.renderOrder = head.renderOrder = 5
+  a.add(shaft, head)
+  a.userData.parts = { shaft, head }
+  scene.add(a)
+  return a
+}
+
+// places an arrow from `from` along `dir` for `len` millimetres; hides it when it would be too short to see
+export function aim(a, from, dir, len) {
+  a.visible = len > 2
+  if (!a.visible) return
+  const { shaft, head } = a.userData.parts
+  const tip = Math.min(22, len * 0.42)
+  const wide = Math.min(8, len * 0.17)
+  a.position.copy(from)
+  a.quaternion.setFromUnitVectors(a.up, dir.clone().normalize()) // a.up is (0, 1, 0)
+  shaft.scale.set(wide * 0.34, len - tip, wide * 0.34)
+  head.position.y = len - tip
+  head.scale.set(wide, tip, wide)
+}
+
+/* The thin arrows used before; most graphics cards draw a line one pixel wide, whatever linewidth says.
 function arrow(THREE, scene, color) {
   const a = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 10, color, 14, 9)
   a.renderOrder = 5
@@ -60,6 +97,7 @@ function aim(a, from, dir, len) {
   a.setDirection(dir.clone().normalize())
   a.setLength(len, Math.min(16, len * 0.35), Math.min(10, len * 0.22))
 }
+*/
 
 function points(THREE, count, { size = 3.2, colors = true } = {}) {
   const geo = new THREE.BufferGeometry()
@@ -75,10 +113,10 @@ function points(THREE, count, { size = 3.2, colors = true } = {}) {
 // tilts about the right point. Motors are in the order front right, front left, rear right, rear left, matching quadMoments in physics.js.
 // `arm` is the distance from the centre to a motor in mm; the model is scaled to fit it (113 mm is full size).
 // ---------------------------------------------------------------------------------------------------------------
-const FULL_ARM = 80 * Math.SQRT2
+export const FULL_ARM = 80 * Math.SQRT2
 
 // The drone is now our own 5-inch, from the real CAD files, in the same frame of reference and with the same handles.
-const makeQuad = (THREE, { arm = 110 } = {}) => createRealQuad(THREE, { arm })
+export const makeQuad = (THREE, { arm = 110 } = {}) => createRealQuad(THREE, { arm })
 
 /* The model used before, from the drone configurator. Kept for reference; backup/labs-2026-12-25 has the whole file.
 const STACK_U = 29 // height of the flight controller above the feet, in the model's own units
@@ -119,7 +157,7 @@ function makeQuad(THREE, { arm = 110 } = {}) {
 // The drone tilts, and so do its four rotors. Pitching the nose down makes the rear propellers spin faster than the front ones.
 // state: { tiltDeg (nose down), thrustN (total), weightN, dragN, airspeed (m/s), thrustSplit: { front, rear }, rate, paused }
 // for the story of chapter 1 also: climb (m/s2, the drone leaves its place), home (come back to it), floorDrop (how far down the ground is),
-// fullN (the force a full-length arrow stands for), secret (hide the thrust), parts (the groups on the drone), cargo (an action camera on top)
+// view ('physics' shows only the forces, 'air' only the air, anything else both), fullN (the force a full-length arrow stands for), secret (hide the thrust), parts (the groups on the drone), cargo (an action camera on top)
 // ---------------------------------------------------------------------------------------------------------------
 export function createForces({ THREE, scene }) {
   const quad = makeQuad(THREE, { arm: FULL_ARM })
@@ -194,7 +232,7 @@ export function createForces({ THREE, scene }) {
     update(state, seconds, dt) {
       const step = state.paused ? 0 : dt
       tilt = state.tiltDeg * RAD
-      if (state.tagWidth) Object.values(tags).forEach((t) => t.scale.set(state.tagWidth, state.tagWidth * (96 / 512), 1))
+      // tagWidth is not used any more: it was a size in millimetres, and the names are now sized by the screen, so 210 covered the whole picture
       if (state.parts) quad.show(state.parts)
       cargo.visible = Boolean(state.cargo)
       if (state.climb !== undefined) {
@@ -228,17 +266,21 @@ export function createForces({ THREE, scene }) {
           return speedSample(Math.hypot(out[0] - stream[0], out[1] - stream[1], out[2]), 2.1 * viMax, c)
         })
       }
+      cloud.tick()
       lines.update(step, speedMax)
+      const forces = state.view !== 'air'
+      lines.object.visible = cloud.object.visible = state.view !== 'physics'
       const k = 150 / (state.fullN ?? Math.max(state.thrustN, state.weightN, 1))
       const up = new THREE.Vector3(Math.sin(-tilt) * -1, Math.cos(tilt), 0)
-      aim(thrust, origin, up, state.secret ? 0 : state.thrustN * k)
-      tags.thrust.visible = !state.secret && state.thrustN * k > 2
-      aim(weight, origin, new THREE.Vector3(0, -1, 0), state.weightN * k)
-      aim(drag, origin, new THREE.Vector3(-1, 0, 0), state.dragN * k)
+      aim(thrust, origin, up, state.secret || !forces ? 0 : state.thrustN * k)
+      tags.thrust.visible = forces && !state.secret && state.thrustN * k > 2
+      aim(weight, origin, new THREE.Vector3(0, -1, 0), forces ? state.weightN * k : 0)
+      tags.weight.visible = forces
+      aim(drag, origin, new THREE.Vector3(-1, 0, 0), forces ? state.dragN * k : 0)
       tags.thrust.position.copy(origin).addScaledVector(up, state.thrustN * k + 14)
       tags.weight.position.set(0, origin.y - state.weightN * k - 12, 0)
       tags.drag.position.set(-state.dragN * k - 30, origin.y, 0)
-      tags.drag.visible = state.dragN * k > 2
+      tags.drag.visible = forces && state.dragN * k > 2
       quad.group.updateMatrixWorld(true)
       ;[0, 2].forEach((i, n) => {
         spot.copy(quad.motorPositions[i]).applyMatrix4(quad.group.matrixWorld)
@@ -338,6 +380,7 @@ export function createAirflow({ THREE, scene }) {
           ? pressureSample(rotorPressure(x, y, z, rotor), pressureMax, c)
           : speedSample(flowVelocity(out, x, y, z, rotors), speedMax, c)))
       }
+      cloud.tick()
       lines.update(step, speedMax)
       blades.position.set(0, 14, 0)
       bell.position.set(0, 14 - 1.2 - 4.5, 0)
@@ -385,16 +428,14 @@ function buildWingDrone(THREE, { S, XQ, span, chord }) {
   }
   g.fillStyle = 'rgba(20,28,40,0.14)' // ribs under the skin
   for (let x = 190; x < 735; x += 96) g.fillRect(x, 0, 3, 512)
+  // the name is written in millimetres on the wing, so the letters are not squeezed (the picture is stretched over the skin)
   g.fillStyle = '#1f3a5f'
-  g.font = 'bold 40px sans-serif'
-  g.save()
-  g.translate(430, 90)
-  g.fillText('EGIRE', 0, 0)
-  g.restore()
-  g.save()
-  g.translate(430, 440)
-  g.fillText('ROBOTICS', 0, 0)
-  g.restore()
+  g.font = 'bold 17px sans-serif'
+  for (const [word, down] of [['EGIRE', 74], ['ROBOTICS', 296]]) {
+    g.setTransform(1024 / chord, 0, 0, 512 / span, 0, 0)
+    g.fillText(word, 18, down, 86)
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0)
   const livery = new THREE.CanvasTexture(paint)
   livery.colorSpace = THREE.SRGBColorSpace
   livery.anisotropy = 4
@@ -484,7 +525,7 @@ export function createAerofoil({ THREE, scene }) {
   tags.forEach((t) => scene.add(t))
   const FINITE = (SPAN / CHORD) / (SPAN / CHORD + 2) // a short wing makes less lift per metre of span than the ideal section
   const TIP = SPAN / 2 * 0.94
-  const CORE = 16 // radius of the core of a wingtip vortex, in millimetres
+  const CORE = 9 // radius of the core of a wingtip vortex, in millimetres
   let alpha = 0
   let circulation = 1
   let speed = 15
@@ -550,6 +591,14 @@ export function createAerofoil({ THREE, scene }) {
     floorY: -Infinity,
     field,
     spawn: (i, p) => {
+      if (i % 5 === 0) { // some start just behind the wingtips, where the air rolls up, so the two vortices can be seen
+        const a = Math.random() * TAU
+        const r = 4 + 20 * Math.random()
+        p[0] = CHORD * 0.75 * Math.cos(alpha) + Math.random() * 40
+        p[1] = -CHORD * 0.75 * Math.sin(alpha) + Math.sin(a) * r
+        p[2] = (i % 2 ? 1 : -1) * TIP + Math.cos(a) * r
+        return
+      }
       p[0] = -345 + Math.random() * 30
       p[1] = -120 + Math.random() * 240
       p[2] = (Math.random() * 2 - 1) * (SPAN / 2 + 100)
@@ -578,8 +627,8 @@ export function createAerofoil({ THREE, scene }) {
         painted = key
         const out = [0, 0, 0]
         cloud.fill([-300, -170, -SPAN / 2 - 120], [400, 170, SPAN / 2 + 120], (x, y, z, c) => {
-          if (insideWing(x, y, z)) return 0
           const v = field(out, x, y, z)
+          if (v === 0) return 0 // inside the wing
           if (state.mode === 'pressure') return pressureSample(q * (1 - (v / speed) ** 2), q * 1.4, c)
           // the air that the wing has changed: faster or slower than the free stream, or turned aside
           const change = Math.hypot(out[0] - speed, out[1], out[2]) / (speed * 0.7)
@@ -587,6 +636,7 @@ export function createAerofoil({ THREE, scene }) {
           return thresholded(change)
         })
       }
+      cloud.tick()
       lines.update(step, speed * 1.7)
       const o = new THREE.Vector3(0, 0, 0)
       aim(lift, o, new THREE.Vector3(0, 1, 0), Math.abs(state.cl) * 75)
@@ -772,6 +822,7 @@ export function createAtmosphere({ THREE, scene }) {
         const out = [0, 0, 0]
         cloud.fill([-SIZE / 2, 2, -SIZE / 2], [SIZE / 2, HEIGHT + 150, SIZE / 2], (x, y, z, c) => speedSample(flowVelocity(out, x, y, z, rotors), speedMax, c))
       }
+      cloud.tick()
       lines.update(step, speedMax)
       const h = Math.max(4, SIZE * Math.min(1, state.ratio))
       gauge.scale.y = h
@@ -839,6 +890,7 @@ export function createGroundEffect({ THREE, scene }) {
           ? pressureSample(sidePressure(x, y, z, rotors), pressureMax, c)
           : speedSample(flowVelocity(out, x, y, z, rotors), speedMax, c)))
       }
+      cloud.tick()
       lines.update(step, speedMax)
       gain.visible = state.gain > 1.02
       gain.position.set(0, height + 110, 0)
@@ -879,11 +931,14 @@ export function createWindTriangle({ THREE, scene }) {
   }
   Object.values(tags).forEach((t) => scene.add(t))
   tags.n.position.set(0, 1, -250); tags.s.position.set(0, 1, 250); tags.e.position.set(250, 1, 0); tags.w.position.set(-250, 1, 0)
-  const streaks = points(THREE, 220, { colors: false, size: 3 })
-  streaks.mat.color.set(0x7fe3d4)
+  // the wind, as short lines that point the way it blows (they were dots, which looked like stars)
+  const streakGeo = new THREE.BufferGeometry()
+  streakGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(220 * 6), 3))
+  const streaks = { geo: streakGeo, mat: new THREE.LineBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.6, toneMapped: false }) }
+  streaks.mesh = new THREE.LineSegments(streakGeo, streaks.mat)
+  streaks.mesh.frustumCulled = false
   scene.add(streaks.mesh)
   const seeds = Array.from({ length: 220 }, () => [Math.random() * 520 - 260, Math.random() * 520 - 260])
-  const K = 8 // millimetres per metre per second
   const dir = (deg) => new THREE.Vector3(Math.sin(deg * RAD), 0, -Math.cos(deg * RAD))
   let along = 0
 
@@ -891,6 +946,7 @@ export function createWindTriangle({ THREE, scene }) {
     update(state, seconds, dt) {
       const step = state.paused ? 0 : dt
       const origin = new THREE.Vector3(0, 2, 0)
+      const K = Math.min(8, 150 / Math.max(state.airspeed, state.groundSpeed, state.windSpeed)) // millimetres per metre per second, so the longest arrow fits
       const heading = dir(state.headingDeg)
       const toward = dir(state.windFromDeg + 180)
       aim(air, origin, heading, state.airspeed * K)
@@ -900,15 +956,18 @@ export function createWindTriangle({ THREE, scene }) {
       trackLine.geometry.setFromPoints([origin, origin.clone().addScaledVector(trackDir, 300)])
       trackLine.computeLineDistances()
       aim(ground, origin, trackDir, state.possible ? Math.max(0, state.groundSpeed) * K : 0)
-      tags.air.position.copy(origin).addScaledVector(heading, state.airspeed * K * 0.5).add(new THREE.Vector3(0, 14, 24))
-      tags.wind.position.copy(tip).addScaledVector(toward, state.windSpeed * K * 0.5).add(new THREE.Vector3(0, 14, -22))
-      tags.ground.position.copy(origin).addScaledVector(trackDir, Math.max(40, state.groundSpeed * K * 0.55)).add(new THREE.Vector3(0, 14, 24))
+      // each name sits on the outer side of its arrow, so the three stay apart
+      const side = state.windSpeed > 0 ? toward : new THREE.Vector3(0, 0, 1)
+      tags.air.position.copy(origin).addScaledVector(heading, state.airspeed * K * 0.3).addScaledVector(side, -46)
+      tags.wind.visible = state.windSpeed > 0
+      tags.wind.position.copy(tip).addScaledVector(toward, state.windSpeed * K * 0.5).addScaledVector(heading, 70)
+      tags.ground.position.copy(origin).addScaledVector(trackDir, Math.max(40, state.groundSpeed * K * 0.6)).addScaledVector(side, 30)
       tags.ground.visible = state.possible
       // the drone slides along the track, with its nose turned into the wind
-      along = (along + Math.max(0, state.groundSpeed) * K * 0.35 * step) % 280
-      quad.group.position.copy(origin).addScaledVector(trackDir, 40 + along)
+      along = (along + Math.max(0, state.groundSpeed) * K * 0.35 * step) % 150
+      quad.group.position.copy(origin).addScaledVector(trackDir, along)
       quad.group.position.y = 14
-      quad.group.rotation.y = -((state.headingDeg - 0) * RAD)
+      quad.group.rotation.y = (90 - state.headingDeg) * RAD // the model's nose is along +x, which is east (90°); it used to point a quarter turn away from the blue arrow
       quad.spin(step, 50)
       const pos = streaks.geo.attributes.position
       const vx = toward.x * state.windSpeed * K * 0.9
@@ -920,7 +979,9 @@ export function createWindTriangle({ THREE, scene }) {
         if (s[0] < -260) s[0] += 520
         if (s[1] > 260) s[1] -= 520
         if (s[1] < -260) s[1] += 520
-        pos.setXYZ(i, s[0], 3, s[1])
+        const long = state.windSpeed * 1.1
+        pos.setXYZ(i * 2, s[0], 3, s[1])
+        pos.setXYZ(i * 2 + 1, s[0] - toward.x * long, 3, s[1] - toward.z * long)
       })
       pos.needsUpdate = true
     },

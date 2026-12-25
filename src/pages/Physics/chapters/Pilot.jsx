@@ -13,7 +13,7 @@ const SUBJECTS = [
     c: 'var(--color-accent-primary)',
     title: 'Principles of flight (Technical General)',
     learn: 'Lift, drag, the stall, stability, load factor in turns, and how an aircraft performs.',
-    use: 'Everything in chapters 1 to 3 of this page: why a drone tilts to move, why thin air weakens it, why a hard bank needs more thrust.',
+    use: 'Everything in chapters 1 to 4 of this page: why a drone tilts to move, why thin air weakens it, why a hard bank needs more thrust.',
   },
   {
     c: 'var(--color-success)',

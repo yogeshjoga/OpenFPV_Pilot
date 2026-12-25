@@ -5,7 +5,8 @@ import PageWrapper from '@components/layout/PageWrapper'
 import { PHYSICS_SECTIONS } from '@data/physicsData.jsx'
 import styles from './PhysicsDetail.module.css'
 import { useEffect } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Play } from 'lucide-react'
+import { topicId as anchorOf } from '@components/lesson/slug.js'
 
 export default function PhysicsDetail() {
   const { sectionId, topicId } = useParams()
@@ -71,8 +72,14 @@ export default function PhysicsDetail() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2, duration: 0.8 }}
             >
-              <img src={currentTopic.image} alt={currentTopic.title} className={styles.image} />
+              <a href={currentTopic.image} target="_blank" rel="noreferrer" title="Open the picture in full size"><img src={currentTopic.image} alt={currentTopic.title} className={styles.image} /></a>
             </motion.div>
+            {currentTopic.lab && (
+              <Link to={`/physics#${anchorOf(...currentTopic.lab)}`} className={styles.lab}>
+                <Play size={18} aria-hidden="true" />
+                <span><b>See it move</b> Open the live 3D animation: {currentTopic.lab[1]}</span>
+              </Link>
+            )}
           </div>
         </section>
 

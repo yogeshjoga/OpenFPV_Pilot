@@ -1,12 +1,27 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  atmosphere, centreOfGravity, discArea, dragCoefficient, dragForce, flightTimeMin, groundEffect, hoverElectricalPower, hoverThrottle, idealHoverPower,
+  atmosphere, centreOfGravity, descentState, discArea, dragCoefficient, dragForce, flightTimeMin, groundEffect, hoverElectricalPower, hoverThrottle, idealHoverPower,
   inducedVelocity, isStalled, levelTurn, liftCoefficient, liftForce, propellerPower, propellerThrust, propellerTorque, quadInertia, quadMoments,
   reynolds, speedForTilt, thrustForTilt, thrustToWeight, tiltForSpeed, tipMach, weight, windTriangle, batteryEnergyWh,
 } from './physics.js'
 
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} is not within ${tol} of ${b}`)
+
+test('prop wash: a slow landing is smooth, a drop at the speed of its own air is the worst, and forward speed is the way out', () => {
+  const vi = 7.4
+  const at = (descent, forward = 0) => descentState({ descent, forward, vi })
+  assert.equal(at(0).kind, 'clean')
+  assert.equal(at(0).shake, 0)
+  assert.equal(at(2).kind, 'clean')
+  assert.equal(at(5).kind, 'wash')
+  assert.equal(at(7.5).kind, 'ring')
+  assert.equal(at(14).kind, 'fast')
+  near(at(7.4).shake, 1, 0.01)
+  assert.ok(at(5).shake < at(7.4).shake && at(10).shake < at(7.4).shake)
+  assert.equal(at(7.5, 9).kind, 'clean')
+  for (let d = 0; d <= 14; d += 0.5) for (let f = 0; f <= 14; f += 2) { const { shake } = at(d, f); assert.ok(shake >= 0 && shake <= 1) }
+})
 
 test('standard atmosphere: sea level, Leh and a hot day', () => {
   near(atmosphere(0).density, 1.225, 0.002)

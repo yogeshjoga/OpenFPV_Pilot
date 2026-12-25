@@ -7,6 +7,7 @@ import dh from '../../DroneHardware/DroneHardware.module.css'
 import Formula, { Idea } from '../Formula.jsx'
 import FlowLegend from '../FlowLegend.jsx'
 import { createAerofoil, createForces } from '../scenes.js'
+import { createTurn } from '../aeroScenes.js'
 import styles from '../Physics.module.css'
 import { dragCoefficient, dragForce, discArea, inducedVelocity, isStalled, levelTurn, liftCoefficient, liftForce, reynolds, speedForTilt, thrustForTilt, weight } from '../physics.js'
 
@@ -124,7 +125,7 @@ function ForwardLab() {
       idea={<>A quadcopter cannot push sideways, so to move forward it <b>tilts its nose down</b>. The thrust now points a little forward. One part of it still holds the drone up; the other part pushes it forward. The drone speeds up until the air pushes back as hard as the forward part of the thrust. That balance, <b>drag equals the sideways thrust</b>, is its top speed for that tilt. To start the lean, the flight controller spins the <b>rear propellers faster</b> for a moment. Once the drone holds its tilt, all four work about equally again.</>}
       figure={(
         <div className={dh.stackTight}>
-          <Scene3D create={createForces} stateRef={state} view={[160, 90, 700]} target={[0, -70, 0]} floorY={-300} minDistance={250} maxDistance={1000} label="A drone tilted forward, with thrust, weight and drag arrows and the air from each of the four propellers drawn as streamlines" />
+          <Scene3D create={createForces} stateRef={state} view={[160, 110, 760]} target={[0, -40, 0]} floorY={-300} minDistance={250} maxDistance={1000} label="A drone tilted forward, with thrust, weight and drag arrows and the air from each of the four propellers drawn as streamlines" />
           <FlowLegend mode="speed" speedMax={2.4 * vi + speed} />
         </div>
       )}
@@ -153,12 +154,15 @@ function ForwardLab() {
 }
 
 function TurnLab() {
+  const clock = useClock()
   const [kmh, setKmh] = useState(60)
   const [bank, setBank] = useState(45)
   const turn = levelTurn({ speed: kmh / 3.6, bankDeg: bank })
+  const state = useLive({ bankDeg: bank, ...turn, paused: !clock.playing })
   return (
     <Lab
       title="Banked turns"
+      clock={clock}
       everyday={{ art: 'ev_cyclist', alt: 'A cyclist leaning into a curve', title: 'A bicycle in a corner', text: 'You lean into a corner on a bicycle. The faster you ride, the more you lean, and the more you are pressed into the saddle.', drone: 'A drone leans into its turn as well. Part of the thrust pulls it round, so it needs more throttle or it sinks. New pilots often forget that throttle.' }}
       guide={[
         { do: 'A calm turn: 40 km/h, 30° of bank', see: 'The drone feels only a little heavier than in level flight.', run: () => { setKmh(40); setBank(30) } },
@@ -167,15 +171,18 @@ function TurnLab() {
       ]}
       idea={<>To turn, a drone banks: it tilts sideways so part of the thrust pulls it round the curve. The harder the bank, the more thrust it needs to keep its height (the <b>load factor</b>) and the tighter the turn. These are the same numbers a pilot learns for any aircraft.</>}
       figure={(
-        <div className={styles.worked}>
-          <h3>A turn at {kmh} km/h and {bank}° of bank</h3>
-          <p className={styles.answer}>load factor n = {turn.loadFactor.toFixed(2)} g &nbsp;·&nbsp; radius = {turn.radiusM.toFixed(0)} m &nbsp;·&nbsp; turn rate = {turn.rateDegPerS.toFixed(0)}°/s</p>
-        </div>
+        <Scene3D create={createTurn} stateRef={state} view={[0, 250, 640]} target={[0, 40, 0]} floorY={-110} minDistance={250} maxDistance={1000} label="A drone flying round a circle, leaning into the turn. Its thrust is split into a part that holds it up and a part that pulls it round" />
       )}
+      caption="The green arrow is the whole thrust. The blue part holds the weight, so it never changes. The orange part pulls the drone round. Bank more and the orange part grows, so the green arrow has to grow too. The turn runs at its real speed. The circle is drawn smaller than life: a circle four times as wide is drawn twice as wide."
       controls={(
         <>
           <Slider label="Speed" value={kmh} min={20} max={160} step={5} onChange={setKmh} format={(v) => `${v} km/h`} />
           <Slider label="Bank angle" value={bank} min={10} max={75} step={1} onChange={setBank} format={(v) => `${v}°`} />
+          <Readout items={[
+            { label: 'Load factor', value: `${turn.loadFactor.toFixed(2)} g`, tone: turn.loadFactor > 2.5 ? 'warn' : 'good' },
+            { label: 'Turn radius', value: `${turn.radiusM < 10 ? turn.radiusM.toFixed(1) : turn.radiusM.toFixed(0)} m` },
+            { label: 'Turn rate', value: `${turn.rateDegPerS.toFixed(0)}°/s` },
+          ]} />
         </>
       )}
       notice={[<>At 60° of bank the thrust must be <b>twice</b> the weight: the drone feels 2 g.</>, <>The radius grows with the square of the speed: a drone twice as fast needs four times the room.</>]}
@@ -187,7 +194,7 @@ export default function Wings() {
   return (
     <Chapter
       id="wings"
-      kicker="Chapter 2 · Aerodynamics"
+      kicker="Chapter 3 · Aerodynamics"
       title="Lift, drag and moving through air"
       lead="Air is a fluid, and a fast-moving object feels it. Learn how a wing or blade makes lift, why it stalls, and how a drone trades thrust between holding itself up and going forward."
     >
