@@ -29,29 +29,29 @@ function usePick() {
 const CHARTS = {
   chord: { label: 'Chord (blade width) along the blade', x: 'radius, mm', y: 'mm', pts: PROP_TABLE.map(([r, c]) => [r, c]), xMax: 65, yMax: 16, mark: [25, 15.2] },
   beta: { label: 'Blade angle along the blade', x: 'radius, mm', y: 'degrees', pts: PROP_TABLE.map(([r, , b]) => [r, b]), xMax: 65, yMax: 35, mark: [48.6, 19.7] },
-  thrust: { label: 'Thrust per prop (BEM estimate)', x: 'thousand rpm', y: 'grams', pts: PROP_THRUST, xMax: 35, yMax: 2600, mark: [30, 1954] },
+  thrust: { label: 'Thrust per prop (BEM estimate)', x: 'thousand rpm', y: 'grams', pts: PROP_THRUST, xMax: 35, yMax: 2600, mark: [30, 1954], left: true },
 }
 function PropChart({ kind }) {
   const c = CHARTS[kind]
   if (!c) return null
   const W = 300
-  const H = 120
+  const H = 132
   const L = 34
   const B = 22
+  const T = 20 // room above the highest point for its label
   const sx = (v) => L + (v / c.xMax) * (W - L - 8)
-  const sy = (v) => H - B - (v / c.yMax) * (H - B - 8)
+  const sy = (v) => H - B - (v / c.yMax) * (H - B - T)
   const line = c.pts.map(([a, b]) => `${sx(a).toFixed(1)},${sy(b).toFixed(1)}`).join(' ')
   return (
     <figure className={styles.chart}>
-      <figcaption>{c.label}</figcaption>
+      <figcaption>{c.label}, in {c.y}</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={c.label}>
         <line x1={L} y1={H - B} x2={W - 4} y2={H - B} className={styles.axis} />
-        <line x1={L} y1={6} x2={L} y2={H - B} className={styles.axis} />
+        <line x1={L} y1={T - 4} x2={L} y2={H - B} className={styles.axis} />
         <polyline points={line} className={styles.curve} />
         <circle cx={sx(c.mark[0])} cy={sy(c.mark[1])} r="4" className={styles.mark} />
-        <text x={sx(c.mark[0]) + 6} y={sy(c.mark[1]) - 6} className={styles.tick}>{c.mark[1]}</text>
+        <text x={sx(c.mark[0]) + (c.left ? -6 : 6)} y={sy(c.mark[1]) - 6} textAnchor={c.left ? 'end' : 'start'} className={styles.tick}>{c.mark[1]}</text>
         <text x={W - 4} y={H - 6} textAnchor="end" className={styles.tick}>{c.x}</text>
-        <text x={4} y={12} className={styles.tick}>{c.y}</text>
         <text x={L - 4} y={H - B + 4} textAnchor="end" className={styles.tick}>0</text>
         <text x={L - 4} y={sy(c.yMax) + 4} textAnchor="end" className={styles.tick}>{c.yMax}</text>
       </svg>
