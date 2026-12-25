@@ -136,6 +136,6 @@
 }
 
 .tick {
-  font-size: 10px;
+  font-size: var(--text-xs);
   fill: var(--color-text-muted);
 }

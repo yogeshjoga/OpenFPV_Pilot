@@ -3,16 +3,19 @@ import Topics from '@components/lesson/Topics.jsx'
 import { Missions } from '@components/lesson/Scene.jsx'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Pause, Play } from 'lucide-react'
-import { useFrame } from '../FpvPiloting/shared.jsx'
+// import { useFrame } from '../FpvPiloting/shared.jsx' // used by labHelpers.js now
 import { ART } from '@config/academy'
 import styles from './DroneHardware.module.css'
+
+// the lint setup does not see JSX use of `motion`, so the animated header is bound to a name here
+const MotionHeader = motion.header
 
 export function Chapter({ id, kicker, title, lead, children }) {
   const calm = useReducedMotion()
   return (
     <section id={id} className={styles.chapter} aria-labelledby={`${id}-title`} data-part="chapter">
       <div className="container" data-part="chapter-inner">
-        <motion.header
+        <MotionHeader
           className={styles.chapterHead}
           data-part="chapter-head"
           data-chapter-head
@@ -24,28 +27,14 @@ export function Chapter({ id, kicker, title, lead, children }) {
           <p className={styles.kicker}>{kicker}</p>
           <h2 id={`${id}-title`} className={styles.chapterTitle}>{title}</h2>
           <p className={styles.lead}>{lead}</p>
-        </motion.header>
+        </MotionHeader>
         <Topics className={styles.stack}>{children}</Topics>
       </div>
     </section>
   )
 }
 
-// A seconds clock for an animation. Someone who asks for reduced motion starts paused and can press play.
-export function useClock(startPlaying = true) {
-  const calm = useReducedMotion()
-  const [playing, setPlaying] = useState(startPlaying && !calm)
-  const [t, setT] = useState(0)
-  useFrame((dt) => setT((v) => v + dt), playing)
-  return { t, playing, toggle: () => setPlaying((p) => !p) }
-}
-
-// a ref that always holds the latest value, for a 3D scene that reads it every frame
-export function useLive(value) {
-  const ref = useRef(value)
-  useLayoutEffect(() => { ref.current = value })
-  return ref
-}
+// The animation hooks (useClock, useLive) and the maths helpers (scale, polyline) are in labHelpers.js.
 
 export function PlayButton({ clock }) {
   return (
@@ -197,8 +186,3 @@ export function Plot({ width = 600, height = 300, left = 52, right = 16, top = 1
     </svg>
   )
 }
-
-// a linear scale from a data range to a pixel range
-export const scale = (d0, d1, p0, p1) => (v) => p0 + ((v - d0) / (d1 - d0)) * (p1 - p0)
-
-export const polyline = (points) => points.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' ')

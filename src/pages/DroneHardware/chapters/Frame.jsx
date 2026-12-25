@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { MATERIALS, beamDeflection, offAxisModulus, stiffnessFromThickness, stressStrain, stripMass } from '../hardware.js'
-import { Chapter, Choices, Lab, Plot, Readout, Slider, polyline, scale, useClock, useLive } from '../parts.jsx'
+import { Chapter, Choices, Lab, Plot, Readout, Slider } from '../parts.jsx'
+import { polyline, scale, useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
 import { createBeams, createPlate, createThread } from '../widgets/scenes.js'
 import styles from '../DroneHardware.module.css'

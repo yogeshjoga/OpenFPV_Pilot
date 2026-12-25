@@ -571,7 +571,7 @@ export function createPowerChain({ THREE, scene }) {
         w.mat.transparent = true
         w.mat.opacity = role === 'float' ? 0.2 : 1
       })
-      wireTags.forEach((t, i) => { t.visible = !!state.phase })
+      wireTags.forEach((t) => { t.visible = !!state.phase })
       const heat = state.glow
       fetMat.emissiveIntensity = heat * 1.1
       bellMat.emissiveIntensity = heat * 0.9

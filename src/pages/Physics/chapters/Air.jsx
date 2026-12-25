@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Chapter, Choices, Lab, Plot, Readout, Slider, polyline, scale, useClock, useLive } from '../../DroneHardware/parts.jsx'
+import { Chapter, Choices, Lab, Plot, Readout, Slider } from '../../DroneHardware/parts.jsx'
+import { polyline, scale, useClock, useLive } from '../../DroneHardware/labHelpers.js'
 import Scene3D from '../../DroneHardware/widgets/Scene3D.jsx'
 import dh from '../../DroneHardware/DroneHardware.module.css'
 import Formula, { Idea } from '../Formula.jsx'

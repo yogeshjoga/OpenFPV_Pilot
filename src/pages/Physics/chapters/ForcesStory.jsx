@@ -1,7 +1,8 @@
 // The opening of chapter 1: one hovering drone that stays beside the text and does what each step is about.
 import { useState } from 'react'
 import { Missions, Options, Story, Toggles } from '@components/lesson/Scene.jsx'
-import { PlayButton, Readout, Slider, useClock, useLive } from '../../DroneHardware/parts.jsx'
+import { PlayButton, Readout, Slider } from '../../DroneHardware/parts.jsx'
+import { useClock, useLive } from '../../DroneHardware/labHelpers.js'
 import Scene3D from '../../DroneHardware/widgets/Scene3D.jsx'
 import Formula from '../Formula.jsx'
 import FlowLegend from '../FlowLegend.jsx'

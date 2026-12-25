@@ -37,6 +37,8 @@
   --color-sky-line: #b9cbe0;
 
   /* the lesson drawings, in the colours of the 3D models; the same in light and dark */
+  --color-phase-in: #ff8a1f; /* a motor coil pushing current in: orange in the drawings */
+  --color-phase-out: #3fa7ff; /* the same coil letting it out: blue */
   --art-carbon: #23272e;
   --art-orange: #f08028;
   --art-battery: #26397a;

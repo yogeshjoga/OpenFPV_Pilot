@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CELL_VOLTS, COMMUTATION, commutationStep, motorLoad } from '../hardware.js'
-import { Chapter, Lab, Readout, Slider, useClock, useLive } from '../parts.jsx'
+import { Chapter, Lab, Readout, Slider } from '../parts.jsx'
+import { useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
 import { createPowerChain } from '../widgets/scenes.js'
 import styles from '../DroneHardware.module.css'

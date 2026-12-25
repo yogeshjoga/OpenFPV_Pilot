@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Play, Square } from 'lucide-react'
 import { Story } from '@components/lesson/Scene.jsx'
-import { useLive } from '../DroneHardware/parts.jsx'
+import { useLive } from '../DroneHardware/labHelpers.js'
 import Scene3D from '../DroneHardware/widgets/Scene3D.jsx'
 import { createQuadCad } from '../DroneHardware/widgets/cadScenes.js'
 import styles from './HowItWorks.module.css'

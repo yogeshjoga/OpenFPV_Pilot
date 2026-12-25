@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { bestOrder, constellation, pathLossDb, rangeKm, receiveChirp, receivedDbm, symbolErrors, wavelengthM } from '../hardware.js'
-import { Chapter, Choices, Lab, Plot, Readout, Slider, polyline, scale, useClock, useLive } from '../parts.jsx'
+import { Chapter, Choices, Lab, Plot, Readout, Slider } from '../parts.jsx'
+import { polyline, scale, useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
 import { createBoard, createWave } from '../widgets/scenes.js'
 import styles from '../DroneHardware.module.css'

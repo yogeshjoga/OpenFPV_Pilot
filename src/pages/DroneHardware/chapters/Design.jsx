@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Chapter, Choices, Lab, Readout, useLive } from '../parts.jsx'
+import { Chapter, Choices, Lab, Readout } from '../parts.jsx'
+import { useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
 import { QUAD_STEPS, createQuadCad, motorInfoFor, quadInfoFor } from '../widgets/cadScenes.js'
 import {

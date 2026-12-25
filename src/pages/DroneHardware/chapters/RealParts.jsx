@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { COMMUTATION, commutationStep } from '../hardware.js'
-import { Chapter, Choices, Lab, Readout, Slider, useClock, useLive } from '../parts.jsx'
+import { Chapter, Choices, Lab, Readout, Slider } from '../parts.jsx'
+import { useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
 import { MOTOR_STEPS, QUAD_STEPS, createMotorCad, createPropsCad, createQuadCad, motorInfoFor, quadInfoFor } from '../widgets/cadScenes.js'
 import { Picked, StepBar } from './StepBar.jsx'
@@ -53,7 +54,7 @@ function MotorSpinLab() {
     <Lab
       title="Why it spins: 12 coils, 14 magnets"
       clock={clock}
-      idea={<>The ESC sends current through two of the three wires at a time. The coils on those two phases become magnets for a moment (<b style={{ color: '#ff8a1f' }}>orange</b> pushes in, <b style={{ color: '#3fa7ff' }}>blue</b> out) and pull the nearest magnets in the bell round. Then the ESC moves on to the next pair. With <b>14 magnets</b>, the pattern has to go round <b>7 times</b> for every single turn of the bell, which is why the ESC switches so fast.</>}
+      idea={<>The ESC sends current through two of the three wires at a time. The coils on those two phases become magnets for a moment (<b style={{ color: 'var(--color-phase-in)' }}>orange</b> pushes in, <b style={{ color: 'var(--color-phase-out)' }}>blue</b> out) and pull the nearest magnets in the bell round. Then the ESC moves on to the next pair. With <b>14 magnets</b>, the pattern has to go round <b>7 times</b> for every single turn of the bell, which is why the ESC switches so fast.</>}
       figure={<Scene3D create={createMotorCad} stateRef={live} view={[55, 130, 90]} target={[0, 50, 0]} floorY={0} minDistance={35} maxDistance={500} hint={HINT} label={`The 2207 motor spinning slowly. Current flows in phase ${from} and out of phase ${to}.`} />}
       caption="Our motor, slowed right down. The magnets are coloured by pole (red north, blue south) and the coils light up as the ESC drives them."
       controls={(

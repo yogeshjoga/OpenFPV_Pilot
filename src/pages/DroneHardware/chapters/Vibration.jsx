@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { amplification, armFrequency, filterDelayMs, rpmToHz, transmissibility } from '../hardware.js'
-import { Chapter, Lab, Plot, Readout, Slider, polyline, scale, useClock, useLive } from '../parts.jsx'
+import { Chapter, Lab, Plot, Readout, Slider } from '../parts.jsx'
+import { polyline, scale, useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
 import { createArm } from '../widgets/scenes.js'
 import styles from '../DroneHardware.module.css'
@@ -16,8 +17,8 @@ function ResonanceLab() {
   const fn = armFrequency(arm)
   const zeta = 0.04
   const gain = amplification(hz / fn, zeta)
-  const swing = clamp(gain * 2.2, 2, 62)
-  const shake = Math.sin(clock.t * 2 * Math.PI * 2.2) * swing // slowed right down so the eye can follow it
+  // const swing = clamp(gain * 2.2, 2, 62) // only the commented-out shaking value used this
+  // const shake = Math.sin(clock.t * 2 * Math.PI * 2.2) * swing // slowed right down so the eye can follow it. Not drawn at the moment.
   const x = scale(50, 600, 52, 584)
   const y = scale(0, 14, 260, 16)
   const curve = useMemo(() => Array.from({ length: 111 }, (_, i) => { const f = 50 + i * 5; return [f, Math.min(14, amplification(f / fn, zeta))] }), [fn])

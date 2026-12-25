@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Chapter, Lab, Readout, Slider, useClock, useLive } from '../../DroneHardware/parts.jsx'
+import { Chapter, Lab, Readout, Slider } from '../../DroneHardware/parts.jsx'
+import { useClock, useLive } from '../../DroneHardware/labHelpers.js'
 import Scene3D from '../../DroneHardware/widgets/Scene3D.jsx'
 import Formula, { Idea } from '../Formula.jsx'
 import { createWindTriangle } from '../scenes.js'

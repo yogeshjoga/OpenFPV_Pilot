@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import styles from './BenchTip.module.css'
 
@@ -13,9 +13,9 @@ const OFFSET = 18 // gap between the pointer and the card
  */
 export default function BenchTip({ tip, at }) {
   const card = useRef(null)
-  const [pos, setPos] = useState({ left: at.x + OFFSET, top: at.y + OFFSET })
 
-  // keep the whole card on screen: flip it to the other side of the pointer when it would run off
+  // keep the whole card on screen: flip it to the other side of the pointer when it would run off.
+  // The position goes straight onto the card, so moving the pointer does not render the card a second time.
   useLayoutEffect(() => {
     const el = card.current
     if (!el) return
@@ -26,12 +26,13 @@ export default function BenchTip({ tip, at }) {
     let top = at.y + OFFSET
     if (left + width > vw - EDGE) left = Math.max(EDGE, at.x - OFFSET - width)
     if (top + height > vh - EDGE) top = Math.max(EDGE, at.y - OFFSET - height)
-    setPos({ left, top })
+    el.style.left = `${left}px`
+    el.style.top = `${top}px`
   }, [at.x, at.y, tip])
 
   if (typeof document === 'undefined') return null
   return createPortal(
-    <div ref={card} className={styles.card} style={pos} role="tooltip">
+    <div ref={card} className={styles.card} style={{ left: at.x + OFFSET, top: at.y + OFFSET }} role="tooltip">
       <p className={styles.part}>{tip.part}</p>
       <div className={styles.head}>
         <h4 className={styles.title}>{tip.title}</h4>
