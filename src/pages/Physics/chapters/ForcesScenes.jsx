@@ -1,7 +1,7 @@
 // The drawn pictures of chapter 1. Each one asks something first, then the picture answers. The hovering drone is in ForcesStory.jsx.
 import { useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { useFrame } from '../../FpvPiloting/shared.jsx'
+import { useFrame } from '../../FpvPiloting/useFrame.js'
 import { Check, Options, Scene, Toggles } from '@components/lesson/Scene.jsx'
 import { useOnShow } from '@components/lesson/onShow.js'
 import Formula, { Idea } from '../Formula.jsx'

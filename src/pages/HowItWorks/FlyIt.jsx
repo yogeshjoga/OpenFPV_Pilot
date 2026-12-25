@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { Missions } from '@components/lesson/Scene.jsx'
-import { useFrame } from '../FpvPiloting/shared.jsx'
+import { useFrame } from '../FpvPiloting/useFrame.js'
 import Scene3D from '../DroneHardware/widgets/Scene3D.jsx'
 import { HOVER, HOVERING, fly } from './flight.js'
 import { createField } from './scenes.js'

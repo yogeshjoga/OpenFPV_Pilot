@@ -6,7 +6,8 @@ import { Check, TriangleAlert } from 'lucide-react'
 import CurveChart from '@components/charts/CurveChart'
 import { DEFAULT_SLIDERS, HOVER, hoverInducedVelocity, inducedVelocity, powerW } from '../../DroneLesson/physics.js'
 import { DRONES, authority, simulate } from '../sim.js'
-import { Block, LINE, MetricTable, Section, responseChart } from '../shared.jsx'
+import { LINE, responseChart } from '../chart.js'
+import { Block, MetricTable, Section } from '../shared.jsx'
 import LoopDiagram from './LoopDiagram.jsx'
 import styles from './Learn.module.css'
 
@@ -157,6 +158,8 @@ const EFFECTS = [
 
 const SIZES = DRONES.map((d, i) => ({ ...d, color: [LINE.blue, LINE.good, LINE.bad][i] }))
 
+const HOT = { p: 70, i: 60, d: 35 } // the hot tune of the throttle experiment
+
 export default function Learn() {
   // every experiment is run once from the real physics (see ../sim.js)
   const [term, setTerm] = useState('P')
@@ -170,11 +173,10 @@ export default function Learn() {
     { label: 'No PID (all zero)', color: LINE.bad, result: simulate({ test: 'gust', sliders: { p: 0, i: 0, d: 0 } }) },
     { label: 'Balanced PID', color: LINE.good, result: simulate({ test: 'gust' }) },
   ], [])
-  const hot = { p: 70, i: 60, d: 35 }
   const throttle = useMemo(() => [
-    { label: 'Throttle 25%', color: LINE.good, result: simulate({ test: 'step', sliders: hot, base: 0.25, lagS: 0.035 }) },
-    { label: 'Throttle 55%', color: LINE.warn, result: simulate({ test: 'step', sliders: hot, base: 0.55, lagS: 0.035 }) },
-    { label: 'Throttle 90%', color: LINE.bad, result: simulate({ test: 'step', sliders: hot, base: 0.9, lagS: 0.035 }) },
+    { label: 'Throttle 25%', color: LINE.good, result: simulate({ test: 'step', sliders: HOT, base: 0.25, lagS: 0.035 }) },
+    { label: 'Throttle 55%', color: LINE.warn, result: simulate({ test: 'step', sliders: HOT, base: 0.55, lagS: 0.035 }) },
+    { label: 'Throttle 90%', color: LINE.bad, result: simulate({ test: 'step', sliders: HOT, base: 0.9, lagS: 0.035 }) },
   ], [])
   const lag = useMemo(() => [
     { label: 'Delay 10 ms', color: LINE.good, result: simulate({ test: 'step', lagS: 0.01 }) },

@@ -4,11 +4,13 @@ import { Lightbulb } from 'lucide-react'
 import CurveChart from '@components/charts/CurveChart'
 import { MOVES, MOVE_GROUPS } from '../data/moves.js'
 import { flyManeuver, maneuverPose, phaseStart, sceneTrack } from '../maneuvers.js'
-import { Block, Section, useFrame } from '../shared.jsx'
+import { Block, Section } from '../shared.jsx'
+import { useFrame } from '../useFrame.js'
 import Cockpit from '../widgets/Cockpit.jsx'
 import DroneStage from '../widgets/DroneStage.jsx'
 import { PlayerControls, StepNow } from '../widgets/PlayerParts.jsx'
-import Sticks, { AXIS } from '../widgets/Sticks.jsx'
+import Sticks from '../widgets/Sticks.jsx'
+import { AXIS } from '../widgets/axis.js'
 import loop from './Loops.module.css'
 import styles from './Moves.module.css'
 
@@ -71,7 +73,9 @@ function MovePlayer({ move }) {
   const samples = useMemo(() => flyManeuver(move.phases, { view: move.view, speed: move.speed, lean: move.lean ?? 15 }), [move])
   const duration = samples[samples.length - 1].t
 
-  useEffect(() => { setTime(0); setPlaying(!calm) }, [move, calm])
+  // another move starts from its beginning
+  const [shown, setShown] = useState(move)
+  if (shown !== move) { setShown(move); setTime(0); setPlaying(!calm) }
 
   useFrame((dt) => {
     setTime((t) => {

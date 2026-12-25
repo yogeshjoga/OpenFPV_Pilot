@@ -5,7 +5,8 @@ import { ACADEMY_HOME, useAuthStore } from '@store/useAuthStore'
 import { EXPERIENCE, HEARD_FROM, LOOKING_FOR, ROLES } from '@config/onboarding'
 import { sendLoginCode } from '@lib/memberApi'
 import { authConfigured } from '@lib/supabaseClient'
-import Turnstile, { TURNSTILE_SITE_KEY } from './Turnstile.jsx'
+import Turnstile from './Turnstile.jsx'
+import { TURNSTILE_SITE_KEY } from './turnstileKey.js'
 import styles from './MemberAuthCard.module.css'
 
 

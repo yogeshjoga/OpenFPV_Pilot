@@ -2,7 +2,7 @@
 // so hot reload keeps working for both files.
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { useFrame } from '../FpvPiloting/shared.jsx'
+import { useFrame } from '../FpvPiloting/useFrame.js'
 
 // A seconds clock for an animation. Someone who asks for reduced motion starts paused and can press play.
 export function useClock(startPlaying = true) {

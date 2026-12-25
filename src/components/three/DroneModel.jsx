@@ -1,7 +1,7 @@
 
-import { useRef, useEffect } from 'react'
+import { useRef } from 'react' // useEffect too, once a real model is loaded
 import { useFrame } from '@react-three/fiber'
-import { useGLTF, Float, MeshReflectorMaterial, Environment } from '@react-three/drei'
+import { /* useGLTF, */ Float, MeshReflectorMaterial, Environment } from '@react-three/drei'
 
 /**
  * DroneModel — Loads a GLTF/GLB drone model.
@@ -14,7 +14,7 @@ import { useGLTF, Float, MeshReflectorMaterial, Environment } from '@react-three
  *   floatAmplitude {num} - Float animation amplitude
  */
 export default function DroneModel({
-  modelPath = '/models/placeholder.glb',
+  // modelPath = '/models/placeholder.glb', // not used until a real model is loaded with useGLTF
   autoRotate = true,
   scale = 1,
   floatAmplitude = 0.15,

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { TriangleAlert } from 'lucide-react'
-import CurveChart, { niceMax } from '@components/charts/CurveChart'
+import CurveChart from '@components/charts/CurveChart'
+import { niceMax } from '@components/charts/niceMax.js'
 import { FAST } from '../data/skills.js'
 import { stopping } from '../sim.js'
 import { Block, Section } from '../shared.jsx'

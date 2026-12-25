@@ -96,7 +96,7 @@ function PageLoader() {
 
 export default function AppRouter() {
   const fetchUser = useAuthStore(state => state.fetchUser)
-  const { user } = useAuthStore()
+  // const { user } = useAuthStore() // not used here, and it drew every route again on each change of the store
 
   // the sign-in client loads after the first screen, so it never slows the home page down
   useEffect(() => {

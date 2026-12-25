@@ -100,22 +100,19 @@ export default function Story() {
       {/* a roadmap: the whole road, stop by stop */}
       <ol className={styles.road} data-lesson="The road, stop by stop">
         <End label="Start" text="Sensors are big, costly and only for aircraft" />
-        {STOPS.map((stop, i) => {
-          const { Icon, Pic, tag, colour, title, text } = stop
-          return (
-            <li key={title} className={styles.stop} data-side={i % 2 === 0 ? 'left' : 'right'} style={{ '--c': colour }}>
-              <span className={styles.badge}><Icon size={26} aria-hidden="true" /></span>
-              <article className={styles.stopCard}>
-                <svg viewBox="0 0 96 64" className={styles.pic} role="img" aria-label={title}><Pic /></svg>
-                <div>
-                  <p className={styles.stopTag}>Stop {i + 1} · {tag}</p>
-                  <h4>{title}</h4>
-                  <p>{text}</p>
-                </div>
-              </article>
-            </li>
-          )
-        })}
+        {STOPS.map(({ Icon, Pic, tag, colour, title, text }, i) => (
+          <li key={title} className={styles.stop} data-side={i % 2 === 0 ? 'left' : 'right'} style={{ '--c': colour }}>
+            <span className={styles.badge}><Icon size={26} aria-hidden="true" /></span>
+            <article className={styles.stopCard}>
+              <svg viewBox="0 0 96 64" className={styles.pic} role="img" aria-label={title}><Pic /></svg>
+              <div>
+                <p className={styles.stopTag}>Stop {i + 1} · {tag}</p>
+                <h4>{title}</h4>
+                <p>{text}</p>
+              </div>
+            </article>
+          </li>
+        ))}
         <End label="Today" text="You can build, tune and fly your own" />
       </ol>
     </Chapter>

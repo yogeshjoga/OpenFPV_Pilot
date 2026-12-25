@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { TURNSTILE_SITE_KEY } from './turnstileKey.js'
 
-export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ''
 const SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 
 function loadScript() {

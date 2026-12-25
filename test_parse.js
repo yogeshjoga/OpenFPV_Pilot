@@ -1,4 +1,4 @@
-const http = require('http');
+import http from 'node:http';
 
 const resolveIcon = (name) => {
   return `[Icon: ${name}]`;
@@ -59,7 +59,7 @@ http.get('http://localhost:1431/api/catalog', (res) => {
         };
       });
       
-      console.log("All catalog items successfully parsed without errors!");
+      console.log(`All ${parsedData.length} catalog items successfully parsed without errors!`);
     } catch (err) {
       console.error("FAIL: Error parsing catalog data:", err.message);
     }

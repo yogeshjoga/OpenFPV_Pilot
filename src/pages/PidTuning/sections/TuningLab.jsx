@@ -7,7 +7,8 @@ import { useLive } from '../../DroneHardware/labHelpers.js'
 import Scene3D from '../../DroneHardware/widgets/Scene3D.jsx'
 import { createRealQuad } from '../../DroneHardware/widgets/realQuad.js'
 import { DEFAULT_SLIDERS, DRONES, TESTS, simulate } from '../sim.js'
-import { LINE, Section, responseChart } from '../shared.jsx'
+import { LINE, responseChart } from '../chart.js'
+import { Section } from '../shared.jsx'
 import styles from './TuningLab.module.css'
 
 const PRESETS = [
@@ -97,7 +98,8 @@ export default function TuningLab() {
   const diagnosis = diagnose(test, result.metrics)
 
   // any change restarts the replay, so you see what the change did
-  useEffect(() => { setTime(0); setPlaying(true) }, [result])
+  const [shown, setShown] = useState(result)
+  if (shown !== result) { setShown(result); setTime(0); setPlaying(true) }
 
   // the replay clock
   useEffect(() => {

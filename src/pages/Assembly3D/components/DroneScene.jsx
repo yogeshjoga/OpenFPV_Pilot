@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Text, Environment, Html } from '@react-three/drei'
-import { useRef, Suspense } from 'react'
+import { Suspense } from 'react'
 import * as THREE from 'three'
 
 // Procedural Frame Component
@@ -43,8 +43,8 @@ function Motor({ position, visible, onClick, ghost, scale = [1, 1, 1] }) {
     <group position={position} scale={scale}>
       <mesh 
         onClick={ghost ? onClick : undefined}
-        onPointerOver={ghost ? (e) => (document.body.style.cursor = 'pointer') : undefined}
-        onPointerOut={ghost ? (e) => (document.body.style.cursor = 'auto') : undefined}
+        onPointerOver={ghost ? () => (document.body.style.cursor = 'pointer') : undefined}
+        onPointerOut={ghost ? () => (document.body.style.cursor = 'auto') : undefined}
       >
         <cylinderGeometry args={[0.3, 0.3, 0.4, 32]} />
         {ghost ? (
@@ -65,8 +65,8 @@ function ESC({ visible, onClick, ghost, scale = [1, 1, 1] }) {
     <group position={[0, 0.3, 0]} scale={scale}>
       <mesh 
         onClick={ghost ? onClick : undefined}
-        onPointerOver={ghost ? (e) => (document.body.style.cursor = 'pointer') : undefined}
-        onPointerOut={ghost ? (e) => (document.body.style.cursor = 'auto') : undefined}
+        onPointerOver={ghost ? () => (document.body.style.cursor = 'pointer') : undefined}
+        onPointerOut={ghost ? () => (document.body.style.cursor = 'auto') : undefined}
       >
         <boxGeometry args={[0.8, 0.1, 0.8]} />
         {ghost ? (
@@ -87,8 +87,8 @@ function FC({ visible, onClick, ghost, scale = [1, 1, 1] }) {
     <group position={[0, 0.5, 0]} scale={scale}>
       <mesh 
         onClick={ghost ? onClick : undefined}
-        onPointerOver={ghost ? (e) => (document.body.style.cursor = 'pointer') : undefined}
-        onPointerOut={ghost ? (e) => (document.body.style.cursor = 'auto') : undefined}
+        onPointerOver={ghost ? () => (document.body.style.cursor = 'pointer') : undefined}
+        onPointerOut={ghost ? () => (document.body.style.cursor = 'auto') : undefined}
       >
         <boxGeometry args={[0.7, 0.05, 0.7]} />
         {ghost ? (
@@ -109,8 +109,8 @@ function VTX({ visible, onClick, ghost, scale = [1, 1, 1] }) {
     <group position={[0, 0.65, -0.6]} scale={scale}>
       <mesh 
         onClick={ghost ? onClick : undefined}
-        onPointerOver={ghost ? (e) => (document.body.style.cursor = 'pointer') : undefined}
-        onPointerOut={ghost ? (e) => (document.body.style.cursor = 'auto') : undefined}
+        onPointerOver={ghost ? () => (document.body.style.cursor = 'pointer') : undefined}
+        onPointerOut={ghost ? () => (document.body.style.cursor = 'auto') : undefined}
       >
         <boxGeometry args={[0.4, 0.2, 0.4]} />
         {ghost ? (
@@ -131,8 +131,8 @@ function Prop({ position, visible, onClick, ghost, direction, scale = [1, 1, 1] 
     <group position={position} scale={scale}>
       <mesh 
         onClick={ghost ? onClick : undefined}
-        onPointerOver={ghost ? (e) => (document.body.style.cursor = 'pointer') : undefined}
-        onPointerOut={ghost ? (e) => (document.body.style.cursor = 'auto') : undefined}
+        onPointerOver={ghost ? () => (document.body.style.cursor = 'pointer') : undefined}
+        onPointerOut={ghost ? () => (document.body.style.cursor = 'auto') : undefined}
       >
         <cylinderGeometry args={[1.2, 1.2, 0.05, 32]} />
         {ghost ? (

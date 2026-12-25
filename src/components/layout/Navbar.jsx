@@ -87,8 +87,10 @@ const inApp = typeof window !== 'undefined' && !!window.EgireApp
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  // the page the mobile menu was opened on: going to another page closes it
+  const [openOn, setOpenOn] = useState(null)
+  const mobileOpen = openOn === location
   const { theme, toggleTheme } = useUIStore()
 
   useEffect(() => {
@@ -96,11 +98,6 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  // Close mobile nav on route change
-  useEffect(() => {
-    setMobileOpen(false)
-  }, [location])
 
   return (
     <header className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`}>
@@ -191,7 +188,7 @@ export default function Navbar() {
           {/* Hamburger */}
           <button
             className={styles.hamburger}
-            onClick={() => setMobileOpen((o) => !o)}
+            onClick={() => setOpenOn(mobileOpen ? null : location)}
             aria-label="Toggle navigation"
             aria-expanded={mobileOpen}
           >

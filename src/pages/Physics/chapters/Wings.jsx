@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useFrame } from '../../FpvPiloting/shared.jsx'
+import { useFrame } from '../../FpvPiloting/useFrame.js'
 import { Chapter, Choices, Lab, Plot, Readout, Slider } from '../../DroneHardware/parts.jsx'
 import { polyline, scale, useClock, useLive } from '../../DroneHardware/labHelpers.js'
 import Scene3D from '../../DroneHardware/widgets/Scene3D.jsx'

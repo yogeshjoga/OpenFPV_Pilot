@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Missions, Options } from '@components/lesson/Scene.jsx'
 import { Slider } from '../DroneHardware/parts.jsx'
-import { useFrame } from '../FpvPiloting/shared.jsx'
+import { useFrame } from '../FpvPiloting/useFrame.js'
 import { COLD, LIMIT, MELTS, PADS, VERDICTS, heat, judge } from './solder.js'
 import styles from './Workbench.module.css'
 

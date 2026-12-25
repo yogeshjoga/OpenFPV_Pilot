@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { Options, Story } from '@components/lesson/Scene.jsx'
-import { useFrame } from '../FpvPiloting/shared.jsx'
+import { useFrame } from '../FpvPiloting/useFrame.js'
 import Scene3D from '../DroneHardware/widgets/Scene3D.jsx'
 import { HOVER, HOVERING, fly } from './flight.js'
 import { createSticks } from './scenes.js'

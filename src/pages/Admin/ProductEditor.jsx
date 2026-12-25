@@ -342,8 +342,8 @@ export default function ProductEditor({ product, onClose }) {
               <div className={styles.specsTable}>
                 <h3>Technical Specifications</h3>
                 {/* Dynamically render all specs that have values */}
-                {Object.entries(specs).filter(([_, v]) => v).length > 0 ? (
-                    Object.entries(specs).filter(([_, v]) => v).map(([key, value]) => {
+                {Object.entries(specs).filter(([, v]) => v).length > 0 ? (
+                    Object.entries(specs).filter(([, v]) => v).map(([key, value]) => {
                         // find label if possible
                         let label = key;
                         const allSpecs = [...GLOBAL_SPECS, ...(activeCategorySpecs || [])];

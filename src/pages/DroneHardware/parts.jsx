@@ -3,19 +3,15 @@ import Topics from '@components/lesson/Topics.jsx'
 import { Missions } from '@components/lesson/Scene.jsx'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Pause, Play } from 'lucide-react'
-// import { useFrame } from '../FpvPiloting/shared.jsx' // used by labHelpers.js now
 import { ART } from '@config/academy'
 import styles from './DroneHardware.module.css'
-
-// the lint setup does not see JSX use of `motion`, so the animated header is bound to a name here
-const MotionHeader = motion.header
 
 export function Chapter({ id, kicker, title, lead, children }) {
   const calm = useReducedMotion()
   return (
     <section id={id} className={styles.chapter} aria-labelledby={`${id}-title`} data-part="chapter">
       <div className="container" data-part="chapter-inner">
-        <MotionHeader
+        <motion.header
           className={styles.chapterHead}
           data-part="chapter-head"
           data-chapter-head
@@ -27,7 +23,7 @@ export function Chapter({ id, kicker, title, lead, children }) {
           <p className={styles.kicker}>{kicker}</p>
           <h2 id={`${id}-title`} className={styles.chapterTitle}>{title}</h2>
           <p className={styles.lead}>{lead}</p>
-        </MotionHeader>
+        </motion.header>
         <Topics className={styles.stack}>{children}</Topics>
       </div>
     </section>

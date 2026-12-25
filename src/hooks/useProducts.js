@@ -1,6 +1,5 @@
 
 import useProductStore from '@store/useProductStore'
-import { useMemo } from 'react'
 
 /**
  * Returns filtered + searched product list,
@@ -15,7 +14,7 @@ export function useProducts() {
     getFiltered,
   } = useProductStore()
 
-  const filtered = useMemo(() => getFiltered(), [activeCategory, searchQuery])
+  const filtered = getFiltered()
 
   return {
     products: filtered,

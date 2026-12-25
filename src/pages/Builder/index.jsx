@@ -1,5 +1,5 @@
 
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { Download, ArrowLeft, ArrowRight } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PageWrapper from '@components/layout/PageWrapper'

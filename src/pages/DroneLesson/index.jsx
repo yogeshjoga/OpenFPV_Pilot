@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Box, Maximize2, Minimize2, PencilRuler } from 'lucide-react'
 import PageWrapper from '@components/layout/PageWrapper'
@@ -49,8 +49,13 @@ export default function DroneLesson({ embedded = false }) {
   const theme = useUIStore((s) => s.theme)
   const wrapRef = useRef(null)
   const frameRef = useRef(null)
-  const stepRef = useRef(0) // the step the lesson is on, so switching view keeps your place
   const [mode, setMode] = useState(savedMode)
+  const [step, setStep] = useState(0) // the step the lesson is on, so switching view keeps your place
+  // the frame loads again only when the view or theme changes, at the step reached by then; a new step alone does not reload it
+  const page = SRC[mode][theme === 'dark' ? 'dark' : 'light']
+  const [loaded, setLoaded] = useState({ page, step })
+  if (loaded.page !== page) setLoaded({ page, step })
+  const src = `${loaded.page}#s=${loaded.step}`
   const [notice, setNotice] = useState('')
   const [height, setHeight] = useState(900)
   const [full, setFull] = useState(false)
@@ -87,7 +92,7 @@ export default function DroneLesson({ embedded = false }) {
     const onMessage = (event) => {
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return
       const data = event.data || {}
-      if (typeof data.droneLesson === 'number') stepRef.current = data.droneLesson
+      if (typeof data.droneLesson === 'number') setStep(data.droneLesson)
       if (data.droneLesson3dUnavailable) {
         setMode('2d')
         setNotice('Your browser could not start the 3D view, so the 2D lesson is shown.')
@@ -107,12 +112,6 @@ export default function DroneLesson({ embedded = false }) {
       // the choice just is not remembered
     }
   }
-
-  // read the step only when the view or theme changes, so later renders do not reload the frame
-  const src = useMemo(
-    () => `${SRC[mode][theme === 'dark' ? 'dark' : 'light']}#s=${stepRef.current}`,
-    [mode, theme],
-  )
 
   const exitFull = useCallback(() => {
     setFull(false)

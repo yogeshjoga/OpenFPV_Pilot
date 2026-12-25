@@ -13,14 +13,6 @@ const niceStep = (span) => {
 const fmt = (v) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2).replace(/\.?0+$/, ''))
 const token = (el, name, fallback) => getComputedStyle(el).getPropertyValue(name).trim() || fallback
 
-// round a maximum up to a tidy axis end
-export function niceMax(v) {
-  if (!(v > 0)) return 1
-  const mag = 10 ** Math.floor(Math.log10(v))
-  const n = v / mag
-  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag
-}
-
 export default function CurveChart({ curves, xMax, yMax, yMin = 0, markers = [], dot = null, cursor = null, xLabel = '', label, className }) {
   const ref = useRef(null)
   const theme = useUIStore((s) => s.theme)

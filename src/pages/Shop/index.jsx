@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Search, Package } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PageWrapper from '@components/layout/PageWrapper'
@@ -20,21 +20,17 @@ const CATEGORIES = [
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
-  const [displayProducts, setDisplayProducts] = useState(PRODUCTS)
 
-  useEffect(() => {
-    let filtered = PRODUCTS
-    if (activeCategory !== 'all') {
-      filtered = filtered.filter(p => p.category === activeCategory)
-    }
-    if (searchQuery) {
-      filtered = filtered.filter(p => 
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.description.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    }
-    setDisplayProducts(filtered)
-  }, [activeCategory, searchQuery])
+  let displayProducts = PRODUCTS
+  if (activeCategory !== 'all') {
+    displayProducts = displayProducts.filter(p => p.category === activeCategory)
+  }
+  if (searchQuery) {
+    displayProducts = displayProducts.filter(p => 
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.description.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  }
 
   return (
     <PageWrapper>

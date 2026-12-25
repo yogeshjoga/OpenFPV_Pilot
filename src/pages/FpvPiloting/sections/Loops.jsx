@@ -4,11 +4,13 @@ import { LOOPS, STICKS } from '../data/loops.js'
 import { COMBOS } from '../data/combos.js'
 import { LOOPS as SHAPES, compass, describeFlight, flyCombo, headingDeg, initialFlight, poseFor, routeFor, sampleAt, speedOf, stepFlight, sticksFor } from '../sim.js'
 import { sceneTrack } from '../maneuvers.js'
-import { Block, Section, useFrame } from '../shared.jsx'
+import { Block, Section } from '../shared.jsx'
+import { useFrame } from '../useFrame.js'
 import Cockpit from '../widgets/Cockpit.jsx'
 import DroneStage from '../widgets/DroneStage.jsx'
 import { PlayerControls, StepNow } from '../widgets/PlayerParts.jsx'
-import Sticks, { AXIS } from '../widgets/Sticks.jsx'
+import Sticks from '../widgets/Sticks.jsx'
+import { AXIS } from '../widgets/axis.js'
 import Pages from '../widgets/Pages.jsx'
 import { MovePath } from './Moves.jsx'
 import moveStyles from './Moves.module.css'
@@ -126,7 +128,7 @@ function ComboPlayer() {
   const result = useMemo(() => describeFlight(samples), [samples])
   const track = useMemo(() => sceneTrack(samples, 'free', { rigY: 36 * DRONE_SCALE, colors: PHASE_HEX }), [samples])
 
-  useEffect(() => { setTime(0); setPlaying(!calm) }, [combo, calm])
+  const choose = (next) => { if (next === id) return; setId(next); setTime(0); setPlaying(!calm) }
   useFrame((dt) => {
     setTime((t) => {
       const next = t + dt * speed
@@ -150,7 +152,7 @@ function ComboPlayer() {
     <div className={styles.player} style={{ '--lab-h': 'clamp(320px, calc(var(--fit) - var(--head) - 120px), 1100px)' }}>
       <div className={moveStyles.moves} role="radiogroup" aria-label="Choose a combination">
         {COMBOS.map((c) => (
-          <button key={c.id} type="button" role="radio" aria-checked={id === c.id} onClick={() => setId(c.id)}><b>{c.name}</b></button>
+          <button key={c.id} type="button" role="radio" aria-checked={id === c.id} onClick={() => choose(c.id)}><b>{c.name}</b></button>
         ))}
       </div>
       <Cockpit

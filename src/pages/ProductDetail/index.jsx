@@ -28,7 +28,7 @@ export default function ProductDetail() {
     )
   }
 
-  const { name, category, price, originalPrice, rating, reviews, inStock,
+  const { name, /* category, */ price, originalPrice, rating, reviews, inStock,
     description, specs, aboutThisItem, reviewsList, thumbnail, images } = product
 
   const galleryImages = images && images.length > 0 ? images : [thumbnail]

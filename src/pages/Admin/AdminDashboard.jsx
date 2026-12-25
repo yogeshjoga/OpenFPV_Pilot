@@ -33,7 +33,10 @@ export default function AdminDashboard() {
     }
   }, [activeTab, fetchProducts, getProfile]);
 
-  useEffect(() => {
+  // fill the form in when the profile arrives or changes
+  const [filledFrom, setFilledFrom] = useState(null);
+  if (user !== filledFrom) {
+    setFilledFrom(user);
     if (user) {
       setProfileForm(prev => ({
         ...prev,
@@ -43,7 +46,7 @@ export default function AdminDashboard() {
         address: user.address || prev.address
       }));
     }
-  }, [user]);
+  }
 
   const handleEditProduct = (product) => {
     setEditingProduct(product);
