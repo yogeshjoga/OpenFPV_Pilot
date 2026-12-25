@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, statSync } from 'node:fs'
-import { AREAS, FIELDS, NEWS, PATH } from './careers.js'
+import { AREAS, FIELDS, GOALS, GROUPS, NEWS, PATH, RUSH, SHOWN_JOBS } from './careers.js'
 import { PHOTOS } from './photos.js'
 import { BROCHURES, GRADE_BROCHURES } from './brochures.js'
 
@@ -9,6 +9,33 @@ const inPublic = (path) => new URL(`../../public${path}`, import.meta.url)
 
 test('every picture on the Programs page exists', () => {
   for (const p of [...FIELDS, ...PATH]) assert.ok(existsSync(inPublic(`/academy/${p.picture}.webp`)), p.picture)
+})
+
+test('every field has jobs with what you do and what to show, and says who hires', () => {
+  assert.equal(new Set(FIELDS.map((f) => f.id)).size, FIELDS.length)
+  for (const f of FIELDS) {
+    assert.ok(GROUPS.some(([id]) => id === f.group), `${f.id} is in a group`)
+    assert.ok(f.title && f.text && f.alt && f.hires, f.id)
+    assert.ok(!f.hires.endsWith('.'), `${f.id}: the page adds the full stop`)
+    assert.match(f.start, /^Grade [123]$/)
+    assert.equal(f.jobs.length, 4, f.id)
+    for (const job of f.jobs) assert.ok(job.length === 3 && job.every((x) => x.length > 5), `${f.id}: ${job[0]}`)
+  }
+  for (const [id] of GROUPS) assert.ok(FIELDS.some((f) => f.group === id), id)
+})
+
+test('every job in the big heading is a job of its field', () => {
+  for (const [job, id] of SHOWN_JOBS) assert.ok(FIELDS.find((f) => f.id === id).jobs.some((j) => j[0] === job), job)
+})
+
+test('each goal in the highlight comes from a news item, with the same number in it', () => {
+  for (const g of GOALS) {
+    const item = NEWS.find((n) => n.pic === g.from)
+    assert.ok(item, g.from)
+    const number = g.number.match(/[\d,]+/)[0]
+    assert.ok(`${item.title} ${item.text}`.replace('one lakh', '1 lakh').includes(number), g.number)
+  }
+  assert.equal(RUSH.flatMap((r) => r.steps).filter((s) => s.here).length, 1)
 })
 
 test('every news item names its paper, a real date and a secure link, and is in a list', () => {

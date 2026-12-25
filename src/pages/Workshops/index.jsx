@@ -8,7 +8,7 @@ import SidebarMenu from '@components/common/SidebarMenu'
 import BrochureDownloads from '@components/sections/BrochureDownloads'
 import ProgramsComingSoon from '@components/sections/ProgramsComingSoon'
 import WorkshopBrochures from '@components/sections/WorkshopBrochures'
-import { Fields, News, Path } from './Careers.jsx'
+import { Early, Fields, News, Path } from './Careers.jsx'
 import styles from './Workshops.module.css'
 import useDocumentMeta from '@lib/useDocumentMeta'
 
@@ -184,7 +184,7 @@ export default function Workshops() {
                   See the programs <ArrowRight size={16} aria-hidden="true" />
                 </a>
                 <a href="#why-drones" className={styles.ctaSecondary}>
-                  What can drones do for me?
+                  See career opportunities
                 </a>
                 <Link to="/enquire?type=college&from=workshops-hero" className={styles.ctaSecondary}>
                   Book a college workshop
@@ -229,6 +229,7 @@ export default function Workshops() {
 
         {/* ── WHY, before any program: your field, the news, the road to a job ── */}
         <Fields />
+        <Early />
         <News />
         <Path />
 

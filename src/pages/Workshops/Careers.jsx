@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ExternalLink } from 'lucide-react'
-import { AREAS, FIELDS, NEWS, PATH } from '@data/careers'
+import { ArrowRight, ExternalLink, Pause, Play } from 'lucide-react'
+import { AREAS, FIELDS, GOALS, GROUPS, NEWS, PATH, RUSH, SHOWN_JOBS } from '@data/careers'
 import { PHOTOS } from '@data/photos'
 import { Credit } from '@components/lesson/Photo'
 import styles from './Careers.module.css'
@@ -9,32 +9,155 @@ import styles from './Careers.module.css'
 const picture = (name) => `/academy/${name}.webp`
 const day = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
 
-// Why drones: the visitor picks their subject and sees what is inside a drone for them, the work it leads to, and where to start.
+const an = (job) => (/^([aeiou]|FPV)/i.test(job) ? 'an' : 'a')
+const inSentence = (job) => job.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()) // "Become a robotics engineer", but still "a PCB design engineer"
+const jobCount = FIELDS.reduce((n, f) => n + f.jobs.length, 0)
+
+// The big opening: real jobs take turns, each with its picture. It stands still for anyone who asked for less motion, on Pause, and out of sight.
+function Opening({ onPick }) {
+  const [at, setAt] = useState(0)
+  const [moving, setMoving] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  const [seen, setSeen] = useState(false)
+  const band = useRef(null)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([e]) => setSeen(e.isIntersecting))
+    observer.observe(band.current)
+    return () => observer.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!moving || !seen) return undefined
+    const timer = setInterval(() => setAt((n) => (n + 1) % SHOWN_JOBS.length), 2600)
+    return () => clearInterval(timer)
+  }, [moving, seen])
+  const [job, field] = SHOWN_JOBS[at]
+  return (
+    <div className={styles.opening} ref={band}>
+      <div className={`container ${styles.openingIn}`}>
+        <div>
+          <h2 id="why-title">Your career opportunities</h2>
+          <p className={styles.become}>Become {an(job)} <b key={job}>{inSentence(job)}</b></p>
+          <p className={styles.count}><b>{FIELDS.length}</b> fields and <b>{jobCount}</b> kinds of work, all starting from one small machine.</p>
+          <div className={styles.openingAct}>
+            <button type="button" className={styles.show} onClick={() => onPick(field)}>Show me this job <ArrowRight size={18} aria-hidden="true" /></button>
+            <button type="button" className={styles.hold} onClick={() => setMoving((m) => !m)} aria-label={moving ? 'Pause the changing jobs' : 'Play the changing jobs'}>{moving ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}</button>
+          </div>
+        </div>
+        <div className={styles.disc} aria-hidden="true">
+          {SHOWN_JOBS.map(([name, id]) => <img key={name} src={picture(FIELDS.find((f) => f.id === id).picture)} alt="" data-on={name === job ? true : undefined} loading="lazy" decoding="async" />)}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Career opportunities: the visitor picks a field and sees the jobs in it, what people do all day, what to make first, who hires and where to start.
 export function Fields() {
   const [id, setId] = useState(FIELDS[0].id)
   const f = FIELDS.find((x) => x.id === id)
+  const panel = useRef(null)
+  const open = (field) => {
+    setId(field)
+    panel.current.scrollIntoView({ block: 'start', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
   return (
     <section id="why-drones" className={`section ${styles.why}`} aria-labelledby="why-title">
+      <Opening onPick={open} />
       <div className="container">
-        <h2 id="why-title" className={styles.title}>What can drones do for you?</h2>
-        <p className={styles.lead}>A drone has electronics, software, mechanics and flying in one small machine. So it is useful to you whatever you study. Choose your field.</p>
-        <div className={styles.split}>
-          <div className={styles.list} role="group" aria-label="Your field">
-            {FIELDS.map((x) => <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)}>{x.name}</button>)}
+        <p className={styles.lead}>A drone has electronics, software, mechanics and flying in one small machine. So it opens doors in engineering, farming, film, health, business and more. Choose your field and see the jobs.</p>
+        <div className={styles.split} ref={panel}>
+          <label className={styles.choose}>Your field
+            <select value={id} onChange={(e) => setId(e.target.value)}>
+              {GROUPS.map(([g, name]) => <optgroup key={g} label={name}>{FIELDS.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>)}
+            </select>
+          </label>
+          <div className={styles.lists}>
+            {GROUPS.map(([g, name]) => (
+              <div key={g} className={styles.list} role="group" aria-labelledby={`fields-${g}`}>
+                <h3 id={`fields-${g}`}>{name}</h3>
+                {FIELDS.filter((x) => x.group === g).map((x) => <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)}><img src={picture(x.picture)} alt="" loading="lazy" decoding="async" />{x.name}</button>)}
+              </div>
+            ))}
           </div>
           <article className={styles.field} aria-live="polite">
             <div className={styles.picture}><img key={f.picture} src={picture(f.picture)} alt={f.alt} decoding="async" /></div>
             <div className={styles.words}>
               <h3>{f.title}</h3>
               <p>{f.text}</p>
-              <div className={styles.columns}>
-                <div><h4>What you learn from the drone</h4><ul>{f.inside.map((x) => <li key={x}>{x}</li>)}</ul></div>
-                <div><h4>Work it can lead to</h4><ul>{f.work.map((x) => <li key={x}>{x}</li>)}</ul></div>
+              <h4>What you learn from the drone</h4>
+              <ul>{f.inside.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+            <div className={styles.jobs}>
+              <table>
+                <thead><tr><th scope="col">Jobs in this field</th><th scope="col">What you do</th><th scope="col">Make this first, to show you can</th></tr></thead>
+                <tbody>
+                  {f.jobs.map(([job, does, show]) => (
+                    <tr key={job}><th scope="row">{job}</th><td data-label="What you do">{does}</td><td data-label="Make this first">{show}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <p><b>Who hires:</b> {f.hires}.</p>
+              <div className={styles.next}>
+                <a className={styles.start} href="#workshop-brochures">Good place to start: {f.start} <ArrowRight size={16} aria-hidden="true" /></a>
+                <Link className={styles.start} to="/blog/drone-robotics-careers-india">Read the full career guide <ArrowRight size={16} aria-hidden="true" /></Link>
               </div>
-              <a className={styles.start} href="#workshop-brochures">Good place to start: {f.start} <ArrowRight size={16} aria-hidden="true" /></a>
             </div>
           </article>
         </div>
+        <p className={styles.honest}>These are kinds of work, not job offers, and nobody can promise you a job. Paid flying in India usually also needs a Remote Pilot Certificate.</p>
+      </div>
+    </section>
+  )
+}
+
+// a crowd of small people, in rows of twelve, filled from the bottom row up
+function Crowd({ count, here, later }) {
+  const rows = 3
+  return (
+    <svg className={styles.crowd} viewBox="0 0 240 58" aria-hidden="true" data-later={later}>
+      {Array.from({ length: count }, (_, i) => {
+        const row = Math.floor(i / 12)
+        const x = 9 + (i % 12) * 19.5 + (row % 2) * 7
+        const y = 6 + (rows - 1 - row) * 17
+        return <g key={i} transform={`translate(${x} ${y})`} data-you={here && i === 0 ? true : undefined}><circle r="4.2" /><path d="M-6.4 15v-4a6.4 5.4 0 0 1 12.8 0v4z" /></g>
+      })}
+    </svg>
+  )
+}
+
+// The highlight: start before everyone else does. The news below it is the evidence.
+export function Early() {
+  return (
+    <section id="start-early" className={`section ${styles.early}`} aria-labelledby="early-title">
+      <div className="container">
+        <div className={styles.call}>
+          <div>
+            <h2 id="early-title">Learn it before the rush</h2>
+            <p>Do not wait until drones boom the way AI did. When everyone starts running, it is hard to get in front. Learn now, build something real, and be ready to apply on the day the jobs open.</p>
+          </div>
+          <div className={styles.act}>
+            <a href="#workshop-brochures">Choose your course <ArrowRight size={18} aria-hidden="true" /></a>
+            <Link to="/enquire?from=programs-early">Talk to us first</Link>
+          </div>
+        </div>
+        <div className={styles.rush}>
+          {RUSH.map((r) => (
+            <div key={r.id} data-row={r.id}>
+              <h3>{r.name}</h3>
+              <ol>
+                {r.steps.map((s) => (
+                  <li key={s.when} data-here={s.here}>
+                    <Crowd count={s.crowd} here={s.here} later={s.later} />
+                    <div><b>{s.when}{s.here && <span>You are here</span>}</b><p>{s.text}</p></div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+        <dl className={styles.goals}>
+          {GOALS.map((g) => <div key={g.from}><dt>{g.number}</dt><dd>{g.text}</dd></div>)}
+        </dl>
+        <p className={styles.small}>These are goals from the news reports below, not promises, and the crowds are drawn to show the idea. Nobody can guarantee you a job. What you can do is be ready early.</p>
       </div>
     </section>
   )
