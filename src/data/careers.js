@@ -282,17 +282,17 @@ export const SHOWN_JOBS = [
   ['Search and rescue drone operator', 'rescue'], ['Robotics engineer', 'robotics'], ['FPV film and event pilot', 'pilot'], ['Electric aircraft engineer', 'air'], ['Solar park inspector', 'energy'],
 ]
 
-// The highlight above the news: what happened with AI, and where drones are today. `crowd` is how many people are drawn; it shows the idea and counts nobody.
+// The highlight above the news: what happened with AI, and where drones are today. `queue` is how many people are drawn at the door; it shows the idea and counts nobody.
 export const RUSH = [
-  { id: 'ai', name: 'What happened with AI', steps: [
-    { when: 'Before 2022', text: 'Many students said: AI will not happen, it is not realistic for a job.', crowd: 3 },
-    { when: 'November 2022', text: 'ChatGPT opens to everyone, and the world notices.', crowd: 11 },
-    { when: 'Since 2024', text: 'AI agents and AI coding tools are here. Now everyone rushes for the same jobs.', crowd: 36 },
+  { id: 'ai', name: 'AI jobs', picture: 'ai_board', headline: 'The queue is already long', queue: 57, place: 'back', steps: [
+    { when: 'Before 2022', text: 'Many students said: AI will not happen, it is not realistic for a job.' },
+    { when: 'November 2022', text: 'ChatGPT opens to everyone, and the world notices.' },
+    { when: 'Since 2024', text: 'AI agents and AI coding tools are here. Now everyone rushes for the same jobs.' },
   ] },
-  { id: 'drones', name: 'Where drones are', steps: [
-    { when: '2021', text: 'India brings in new, simpler drone rules.', crowd: 2 },
-    { when: 'Today', here: true, text: 'States plan drone policies, test sites and a drone city. This is the time to learn.', crowd: 4 },
-    { when: 'Next', later: true, text: 'As companies grow, they look for skilled people. You already have a project to show.', crowd: 36 },
+  { id: 'drones', name: 'Drone jobs', picture: 'cinewhoop', headline: 'You can still be near the front', queue: 4, place: 'front', steps: [
+    { when: '2021', text: 'India brings in new, simpler drone rules.' },
+    { when: 'Today', here: true, text: 'States plan drone policies, test sites and a drone city. This is the time to learn.' },
+    { when: 'Next', text: 'As companies grow, they look for skilled people. You already have a project to show.' },
   ] },
 ]
 // `from` is the news item below that gives the number

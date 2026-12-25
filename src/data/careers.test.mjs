@@ -38,6 +38,12 @@ test('each goal in the highlight comes from a news item, with the same number in
   assert.equal(RUSH.flatMap((r) => r.steps).filter((s) => s.here).length, 1)
 })
 
+test('AI and drones are told differently: a long queue and a short one', () => {
+  const [ai, drones] = RUSH
+  for (const r of RUSH) assert.ok(existsSync(inPublic(`/academy/${r.picture}.webp`)), r.picture)
+  assert.ok(ai.place === 'back' && drones.place === 'front' && ai.queue > drones.queue * 5)
+})
+
 test('every plan and forecast names its source and links to it', () => {
   for (const c of COMING) assert.ok(existsSync(inPublic(`/academy/${c.picture}.webp`)), c.picture)
   for (const x of [...COMING.flatMap((c) => c.facts), ...FORECASTS]) {

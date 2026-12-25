@@ -419,19 +419,126 @@ section.why {
 
 .rush {
   display: grid;
-  gap: var(--space-8);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
   margin-top: var(--space-10);
 }
 
-.rush h3 {
-  margin-bottom: var(--space-3);
-  font-size: var(--text-xl);
+/* AI is quiet and full; drones are bright and open */
+.side {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  gap: var(--space-5);
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+}
+
+.side[data-side='ai'] {
+  border: 1px solid color-mix(in srgb, var(--color-on-accent) 35%, transparent);
+}
+
+.side[data-side='drones'] {
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+}
+
+.sideTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.sideTop p {
+  font-weight: var(--font-semibold);
+}
+
+.early .side[data-side='drones'] .sideTop p {
+  color: var(--color-accent-secondary);
+}
+
+.sideTop h3 {
+  margin-top: var(--space-1);
+  font-size: var(--text-3xl);
+  line-height: 1.15;
+}
+
+.sideTop img {
+  width: 9rem;
+  height: 7rem;
+  object-fit: contain;
+}
+
+.side[data-side='ai'] img {
+  opacity: 0.65;
+  filter: grayscale(1);
+}
+
+.queue {
+  width: 100%;
+}
+
+.other {
+  fill: currentColor;
+}
+
+/* a line around each person keeps them apart in the long queue */
+.side[data-side='ai'] .other {
+  stroke: var(--color-accent-primary);
+  stroke-width: 1.5;
+}
+
+.ground {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.4;
+}
+
+.door {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.leaf {
+  fill: currentColor;
+}
+
+.side[data-side='drones'] .door {
+  fill: color-mix(in srgb, var(--color-accent-secondary) 22%, transparent);
+}
+
+.side[data-side='drones'] .door,
+.side[data-side='drones'] .you {
+  stroke: var(--color-accent-secondary);
+}
+
+.side[data-side='drones'] .leaf,
+.side[data-side='drones'] .you {
+  fill: var(--color-accent-secondary);
+}
+
+.side[data-side='ai'] .you {
+  fill: var(--color-accent-primary);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.you text {
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  fill: currentColor;
+  stroke: none;
+}
+
+.side[data-side='drones'] .you text {
+  fill: var(--color-accent-secondary);
 }
 
 .rush ol {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
+  align-content: start;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -439,55 +546,22 @@ section.why {
 
 .rush li {
   display: grid;
-  gap: var(--space-4);
-  align-content: start;
-  padding: var(--space-5);
-  border: 1px solid color-mix(in srgb, var(--color-on-accent) 35%, transparent);
-  border-radius: var(--radius-lg);
-}
-
-.rush li[data-here] {
-  color: var(--color-text-primary);
-  background: var(--color-bg-card);
-  border-color: var(--color-bg-card);
-}
-
-.rush li b {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  align-items: center;
-  font-size: var(--text-lg);
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) 0;
+  line-height: 1.5;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 }
 
 .rush li b span {
+  display: block;
+  width: max-content;
   padding: 0 var(--space-3);
   font-size: var(--text-sm);
   line-height: 1.7;
-  color: var(--color-bg-card);
+  color: var(--color-on-accent);
   background: var(--color-accent-secondary);
   border-radius: var(--radius-full);
-}
-
-.rush li p {
-  margin-top: var(--space-1);
-  line-height: 1.5;
-}
-
-.crowd {
-  width: 100%;
-  fill: currentColor;
-}
-
-.crowd [data-you] {
-  fill: var(--color-accent-secondary);
-}
-
-/* people who are not there yet are only outlines */
-.crowd[data-later] {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 0.9;
 }
 
 .goals {
@@ -941,17 +1015,41 @@ section.why {
   }
 
   .call,
-  .rush ol,
+  .rush,
   .goals {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .call p {
-    font-size: var(--text-lg);
+  .side {
+    padding: var(--space-5);
   }
 
-  .rush ol {
+  .sideTop {
+    grid-template-columns: minmax(0, 1fr) 6rem;
     gap: var(--space-3);
+  }
+
+  .sideTop h3 {
+    font-size: var(--text-2xl);
+  }
+
+  .sideTop img {
+    width: 6rem;
+    height: 5rem;
+  }
+
+  .rush li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rush li b {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .call p {
+    font-size: var(--text-lg);
   }
 
   /* fifteen fields are one list to open on a phone, not fifteen buttons */

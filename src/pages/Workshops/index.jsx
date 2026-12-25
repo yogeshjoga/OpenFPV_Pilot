@@ -212,10 +212,12 @@ export default function Workshops() {
               transition={{ duration: 0.7, delay: 0.1 }}
             >
               <img
-                src="/gallery/sivani-srikakulam/thumb/sivani-group.webp"
+                src="/gallery/story/sivani-hero-small.webp"
+                srcSet="/gallery/story/sivani-hero-small.webp 1000w, /gallery/story/sivani-hero.webp 1694w"
+                sizes="(max-width: 960px) 100vw, 50vw"
                 alt="Students and the EGIRE Robotics team at a drone workshop"
-                width="800"
-                height="450"
+                width="1694"
+                height="1006"
                 fetchPriority="high"
                 decoding="async"
               />

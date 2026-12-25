@@ -109,17 +109,23 @@ export function Fields() {
   )
 }
 
-// a crowd of small people, in rows of twelve, filled from the bottom row up
-function Crowd({ count, here, later }) {
-  const rows = 3
+// The same door in both pictures, with "You" at the back of a long queue or near the front of a short one.
+function Queue({ count, place }) {
+  const back = place === 'back'
+  const people = Array.from({ length: count }, (_, i) => {
+    const row = i % 3
+    return back ? [382 - Math.floor(i / 3) * 16.5 - row * 5, 66 + row * 17] : [372 - i * 62, 92]
+  })
+  const [x, y] = back ? [24, 92] : people[0]
+  const others = back ? people : people.slice(1)
+  const person = <><circle cy="-15" r="8.5" /><path d="M-12.5 17V9a12.5 11 0 0 1 25 0v8z" /></>
   return (
-    <svg className={styles.crowd} viewBox="0 0 240 58" aria-hidden="true" data-later={later}>
-      {Array.from({ length: count }, (_, i) => {
-        const row = Math.floor(i / 12)
-        const x = 9 + (i % 12) * 19.5 + (row % 2) * 7
-        const y = 6 + (rows - 1 - row) * 17
-        return <g key={i} transform={`translate(${x} ${y})`} data-you={here && i === 0 ? true : undefined}><circle r="4.2" /><path d="M-6.4 15v-4a6.4 5.4 0 0 1 12.8 0v4z" /></g>
-      })}
+    <svg className={styles.queue} viewBox="0 0 480 126" aria-hidden="true">
+      <path className={styles.ground} d="M4 110.500H476" />
+      <path className={styles.door} d="M414 110V30a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v80z" />
+      <path className={styles.leaf} d="M414 110V28l-20 9v82z" />
+      {others.map(([px, py], i) => <g key={i} className={styles.other} transform={`translate(${px} ${py})`}>{person}</g>)}
+      <g className={styles.you} transform={`translate(${x} ${y})`}>{person}<text y="-34" textAnchor="middle">You</text></g>
     </svg>
   )
 }
@@ -141,13 +147,16 @@ export function Early() {
         </div>
         <div className={styles.rush}>
           {RUSH.map((r) => (
-            <div key={r.id} data-row={r.id}>
-              <h3>{r.name}</h3>
+            <div key={r.id} className={styles.side} data-side={r.id}>
+              <div className={styles.sideTop}>
+                <div><p>{r.name}</p><h3>{r.headline}</h3></div>
+                <img src={picture(r.picture)} alt="" loading="lazy" decoding="async" />
+              </div>
+              <Queue count={r.queue} place={r.place} />
               <ol>
                 {r.steps.map((s) => (
                   <li key={s.when} data-here={s.here}>
-                    <Crowd count={s.crowd} here={s.here} later={s.later} />
-                    <div><b>{s.when}{s.here && <span>You are here</span>}</b><p>{s.text}</p></div>
+                    <b>{s.when}{s.here && <span>You are here</span>}</b><p>{s.text}</p>
                   </li>
                 ))}
               </ol>
@@ -157,7 +166,7 @@ export function Early() {
         <dl className={styles.goals}>
           {GOALS.map((g) => <div key={g.from}><dt>{g.number}</dt><dd>{g.text}</dd></div>)}
         </dl>
-        <p className={styles.small}>These are goals from the news reports below, not promises, and the crowds are drawn to show the idea. Nobody can guarantee you a job. What you can do is be ready early.</p>
+        <p className={styles.small}>These are goals from the news reports below, not promises, and the queues are drawn to show the idea. Nobody can guarantee you a job. What you can do is be ready early.</p>
       </div>
     </section>
   )
