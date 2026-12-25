@@ -7,11 +7,12 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
     "lint": "eslint .",
-    "test": "node --test src/pages/Simulator/bench/*.test.mjs src/pages/DroneLesson/*.test.mjs src/pages/DroneConfigurator/*.test.mjs src/pages/PidTuning/*.test.mjs src/pages/FpvPiloting/*.test.mjs src/pages/DroneHardware/*.test.mjs src/pages/Physics/*.test.mjs src/pages/HowItWorks/*.test.mjs src/pages/Workbench/*.test.mjs src/data/*.test.mjs",
+    "test": "node --test src/pages/Simulator/bench/*.test.mjs src/pages/DroneLesson/*.test.mjs src/pages/DroneConfigurator/*.test.mjs src/pages/PidTuning/*.test.mjs src/pages/FpvPiloting/*.test.mjs src/pages/DroneHardware/*.test.mjs src/pages/Physics/*.test.mjs src/pages/HowItWorks/*.test.mjs src/pages/Workbench/*.test.mjs src/data/*.test.mjs src/lib/*.test.mjs",
     "check:design": "node scripts/check-design.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@daily-co/daily-js": "^0.94.0",
     "@pipecat-ai/client-js": "^1.16.0",
     "@pipecat-ai/websocket-transport": "^1.8.2",
     "@react-three/drei": "^10.7.7",
@@ -29,7 +30,6 @@
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.13.2",
     "three": "^0.183.2",
-    "xlsx": "^0.18.5",
     "zustand": "^5.0.12"
   },
   "devDependencies": {
@@ -41,6 +41,6 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
-    "vite": "^5.4.19"
+    "vite": "^6.4.6"
   }
 }

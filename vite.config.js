@@ -29,8 +29,10 @@ export default defineConfig({
   server: {
     port: 1337,
     open: true,
-    host: true,
-    allowedHosts: true,
+    // Only this computer can open the development server. The two lines below opened it to everyone on the same Wi-Fi.
+    // To try the site on a phone, run: npm run dev -- --host
+    // host: true,
+    // allowedHosts: true,
     proxy: {
       '/api': {
         target: 'http://localhost:1431',

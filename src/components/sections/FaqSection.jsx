@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import { CONTACT_EMAIL, CONTACT_PHONE, FEES, WHATSAPP } from '@config/constants'
+import { jsonForScript } from '@lib/safeUrl'
 import styles from './FaqSection.module.css'
 
 const FAQS = [
@@ -61,7 +62,7 @@ const STRUCTURED_DATA = {
 export default function FaqSection() {
   return (
     <section className={`section ${styles.section}`} aria-labelledby="faq-title">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(STRUCTURED_DATA) }} />
       <div className="container">
         <motion.div
           className={styles.header}

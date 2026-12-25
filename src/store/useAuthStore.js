@@ -10,6 +10,7 @@ import { create } from 'zustand'
 import { getSupabase, authConfigured } from '@lib/supabaseClient'
 import { verifyLoginCode } from '@lib/memberApi'
 import { trackEvent } from '@lib/analytics'
+import { safeNext } from '@lib/safeUrl'
 
 const STAFF = ['instructor', 'coordinator', 'admin', 'super_admin']
 const PROFILE_COLUMNS = 'id, full_name, email, phone, role, status, college_name, member_type, account_kind, is_paid'
@@ -95,7 +96,8 @@ export const useAuthStore = create((set, get) => ({
   takeNext: () => {
     let next = ACADEMY_HOME
     try { next = sessionStorage.getItem(NEXT_KEY) || ACADEMY_HOME; sessionStorage.removeItem(NEXT_KEY) } catch { /* ignore */ }
-    return next.startsWith('/') && !next.startsWith('//') ? next : ACADEMY_HOME
+    // return next.startsWith('/') && !next.startsWith('//') ? next : ACADEMY_HOME // older check, see lib/safeUrl.js
+    return safeNext(next, ACADEMY_HOME)
   },
 
   /** Saves the name, college or company and the onboarding answers. Throws a message safe to show. */

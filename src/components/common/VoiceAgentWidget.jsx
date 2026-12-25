@@ -104,10 +104,15 @@ export default function VoiceAgentWidget() {
     setStatus('connecting')
     trackEvent('voice_agent_start', { language, voice })
     try {
-      const [{ PipecatClient }, { WebSocketTransport, ProtobufFrameSerializer }] = await Promise.all([
+      const [{ PipecatClient }, { WebSocketTransport, ProtobufFrameSerializer }, { default: Daily }] = await Promise.all([
         import('@pipecat-ai/client-js'),
         import('@pipecat-ai/websocket-transport'),
+        import('@daily-co/daily-js'),
       ])
+      // The transport uses this microphone helper if it already exists. Made and loaded here so that it comes as a normal script file:
+      // its usual way runs downloaded text with eval, which the site's Content-Security-Policy (vercel.json) blocks. It has to be
+      // loaded before the transport starts the microphone, because the transport replaces these settings.
+      if (!Daily.getCallInstance()) await Daily.createCallObject({ dailyConfig: { avoidEval: true } }).load()
       const client = new PipecatClient({
         transport: new WebSocketTransport({
           serializer: new ProtobufFrameSerializer(),

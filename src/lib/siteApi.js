@@ -1,3 +1,5 @@
+import { safeWebUrl, safeYoutubeId } from './safeUrl.js'
+
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 const TIMEOUT_MS = 8000
@@ -53,7 +55,7 @@ export async function fetchReviews() {
 /** Partners and collaborators to show on the Workshops page, in the order set in the CRM. Only name, link and logo are returned. */
 export async function fetchPartners() {
   const rows = await get('site_partners', 'select=id,name,website_url,logo_path&is_published=eq.true&order=sort_order.asc,created_at.asc')
-  return rows.map((p) => ({ id: p.id, name: p.name, url: p.website_url, logo: mediaUrl(p.logo_path) }))
+  return rows.map((p) => ({ id: p.id, name: p.name, url: safeWebUrl(p.website_url), logo: mediaUrl(p.logo_path) }))
 }
 
 /** Sends a website enquiry to the CRM. Throws an Error with a message that is safe to show the visitor. */
@@ -94,7 +96,7 @@ export async function fetchVideos() {
     caption: v.caption,
     url: v.video_url,
     urlLow: v.video_url_low,
-    youtubeId: v.youtube_id,
+    youtubeId: safeYoutubeId(v.youtube_id),
     poster: v.poster_url,
   }))
 }

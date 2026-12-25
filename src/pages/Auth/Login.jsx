@@ -5,11 +5,13 @@ import { Box, Gamepad2, ClipboardCheck } from 'lucide-react'
 import PageWrapper from '@components/layout/PageWrapper'
 import MemberAuthCard from '@components/auth/MemberAuthCard'
 import useDocumentMeta from '@lib/useDocumentMeta'
+import { safeNext } from '@lib/safeUrl'
 import { ACADEMY_HOME, useAuthStore } from '@store/useAuthStore'
 import styles from './Login.module.css'
 
-// Only addresses inside this site are accepted as the place to go next
-const safeNext = (value) => (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : ACADEMY_HOME)
+// Only addresses inside this site are accepted as the place to go next: see safeNext in lib/safeUrl.js. The older check below let
+// "/\\another-site.com" through, which browsers read as another website.
+// const safeNext = (value) => (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : ACADEMY_HOME)
 
 export default function Login() {
   useDocumentMeta('Sign in | EGIRE Robotics', 'Sign in or register for free to open the EGIRE Robotics Academy: lessons, labs and simulations for FPV drones.')
@@ -17,7 +19,7 @@ export default function Login() {
   const location = useLocation()
   const [params] = useSearchParams()
   const init = useAuthStore((s) => s.init)
-  const next = safeNext(params.get('next') || location.state?.from?.pathname)
+  const next = safeNext(params.get('next') || location.state?.from?.pathname, ACADEMY_HOME)
   const done = useCallback(() => navigate(next, { replace: true }), [navigate, next])
   useEffect(() => { void init() }, [init])
 
