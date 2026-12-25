@@ -13,16 +13,16 @@ import styles from './Workbench.module.css'
 
 /* ---- 1. the bench ---- */
 
-// where the labels go on the picture, in percent (from the 3D scene)
+// to: the edge of the tool its arrow points at, in percent of the picture (see Labelled in Pictures.jsx)
 const TOOLS = [
-  { id: 'station', label: 'Soldering station', x: 21, y: 42, say: 'A hot tip in a safe stand. You set the temperature. The brass wool cleans the tip.' },
-  { id: 'solder', label: 'Solder', x: 42, y: 31, say: 'A thin metal wire that melts at about 183 °C. It has flux inside, which helps it flow. The kind with lead is easiest to learn with, so wash your hands afterwards.' },
-  { id: 'flux', label: 'Flux', x: 53, y: 42, say: 'A paste that cleans the metal while you heat it. If solder will not stick, add a little flux.' },
-  { id: 'fan', label: 'Fume fan', x: 62, y: 24, say: 'It pulls the smoke away from your face. The smoke comes from the flux, and you should not breathe it.' },
-  { id: 'meter', label: 'Multimeter', x: 79, y: 44, say: 'Your eyes for electricity. It shows voltage, and it beeps when two points are joined.' },
-  { id: 'drivers', label: 'Hex drivers', x: 30, y: 70, say: 'For the screws. Use good ones that fit exactly: 1.5, 2 and 2.5 mm fit most drone screws.' },
-  { id: 'cutters', label: 'Side cutters', x: 54, y: 76, say: 'They cut wires and strip the plastic off thin ones.' },
-  { id: 'glasses', label: 'Safety glasses', x: 72, y: 62, say: 'Wear them every time. Hot solder can spit, and a cut wire end flies fast.' },
+  { id: 'station', label: 'Soldering station', to: [18, 26], say: 'A hot tip in a safe stand. You set the temperature. The brass wool cleans the tip.' },
+  { id: 'solder', label: 'Solder', to: [43, 30], say: 'A thin metal wire that melts at about 183 °C. It has flux inside, which helps it flow. The kind with lead is easiest to learn with, so wash your hands afterwards.' },
+  { id: 'flux', label: 'Flux', to: [54, 34], say: 'A paste that cleans the metal while you heat it. If solder will not stick, add a little flux.' },
+  { id: 'fan', label: 'Fume fan', to: [66.8, 26], say: 'It pulls the smoke away from your face. The smoke comes from the flux, and you should not breathe it.' },
+  { id: 'drivers', label: 'Hex drivers', row: 'bottom', to: [25.5, 79.5], say: 'For the screws. Use good ones that fit exactly: 1.5, 2 and 2.5 mm fit most drone screws.' },
+  { id: 'cutters', label: 'Side cutters', row: 'bottom', to: [50.5, 75], say: 'They cut wires and strip the plastic off thin ones.' },
+  { id: 'glasses', label: 'Safety glasses', row: 'bottom', to: [67.5, 73.5], say: 'Wear them every time. Hot solder can spit, and a cut wire end flies fast.' },
+  { id: 'meter', label: 'Multimeter', row: 'bottom', to: [82, 60.5], say: 'Your eyes for electricity. It shows voltage, and it beeps when two points are joined.' },
 ]
 
 function Bench() {
@@ -33,7 +33,7 @@ function Bench() {
       name="What is on the bench"
       title="Know your tools"
       say={<><b>{t.label}.</b> {t.say}</>}
-      picture={<Labelled src={ART('wb_bench')} width={900} height={BENCH_H} alt="A workbench with a soldering station, solder, flux, a fan, a multimeter, hex drivers, side cutters and safety glasses" labels={TOOLS.map((x) => ({ x: x.x, y: x.y, text: x.label, tone: x.id === id ? 'good' : undefined }))} />}
+      picture={<Labelled src={ART('wb_bench')} width={900} height={BENCH_H} alt="A workbench with a soldering station, solder, flux, a fan, a multimeter, hex drivers, side cutters and safety glasses" labels={TOOLS.map((x) => ({ text: x.label, row: x.row, to: x.to, tone: x.id === id ? 'good' : undefined }))} />}
     >
       <Options label="Tool" value={id} onChange={setId} options={TOOLS} />
     </Scene>

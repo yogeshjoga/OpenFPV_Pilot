@@ -55,7 +55,7 @@ function Computer() {
         name="The whole setup"
         title="Everything on one desk"
         say="No drone, no battery and no propellers yet. A crash here costs one press of the reset button."
-        picture={<Labelled src={ART('sim_setup')} width={900} height={609} alt="A desk with a computer, a screen showing a drone simulator, a keyboard and a radio controller joined by a USB cable" labels={LABELS.sim_setup} />}
+        picture={<Labelled src={ART('sim_setup')} width={900} height={HEIGHTS.sim_setup} alt="A desk with a computer, a screen showing a drone simulator, a keyboard and a radio controller joined by a USB cable" labels={LABELS.sim_setup} />}
       >
         <ul className={styles.list}>
           <li><b>Computer with a graphics card.</b> The picture must stay smooth, or your hands learn the wrong timing.</li>
@@ -159,7 +159,7 @@ function Controller() {
         name="Which controller?"
         title="What will you hold?"
         say={KINDS.find((k) => k.id === kind).says}
-        picture={<Labelled src={ART('radio_top')} width={900} height={591} alt="A radio controller seen from above, with two sticks, switches and a small screen" labels={LABELS.radio_top} />}
+        picture={<Labelled src={ART('radio_top')} width={900} height={HEIGHTS.radio_top} alt="A radio controller seen from above, with two sticks, switches and a small screen" labels={LABELS.radio_top} />}
       >
         <Options label="Controller" options={KINDS} value={kind} onChange={setKind} />
       </Scene>
@@ -202,21 +202,23 @@ const GRIPS = [
   { id: 'grip_pinch', label: 'Pinch', says: 'Thumb and first finger hold each stick from both sides. Finer control for smooth filming and racing lines. A neck strap helps to carry the radio.' },
 ]
 
-// where each label sits on its picture, in percent
+// the names around each picture and what their arrows point at, in percent (see Labelled in Pictures.jsx)
 const LABELS = {
-  sim_setup: [{ x: 20, y: 12, text: 'Computer' }, { x: 62, y: 12, text: 'Screen' }, { x: 78, y: 88, text: 'Radio' }, { x: 84, y: 52, text: 'USB cable' }],
-  radio_top: [{ x: 26, y: 82, text: 'Throttle and yaw' }, { x: 74, y: 82, text: 'Pitch and roll' }, { x: 50, y: 62, text: 'Screen' }, { x: 88, y: 20, text: 'Switches' }],
-  sit_good: [{ x: 47, y: 10, text: 'Eyes level with the screen', tone: 'good' }, { x: 13, y: 24, text: 'Back supported', tone: 'good' }, { x: 13, y: 54, text: 'Elbows bent, close to you', tone: 'good' }, { x: 30, y: 93, text: 'Feet flat', tone: 'good' }],
-  sit_bad: [{ x: 60, y: 12, text: 'Looking down', tone: 'bad' }, { x: 12, y: 24, text: 'Back not supported', tone: 'bad' }, { x: 48, y: 52, text: 'Arms in the air', tone: 'bad' }, { x: 34, y: 95, text: 'Feet tucked in', tone: 'bad' }],
-  grip_thumb: [{ x: 86, y: 9, text: 'Thumb tip on the stick end' }, { x: 16, y: 34, text: 'Fingers hold from below' }],
-  grip_pinch: [{ x: 88, y: 10, text: 'First finger comes over the top' }, { x: 52, y: 52, text: 'Thumb and finger pinch the stick' }],
+  sim_setup: [{ to: [16, 9], text: 'Computer' }, { to: [50, 13.5], text: 'Screen' }, { to: [71.5, 57], text: 'USB cable' }, { row: 'bottom', to: [64.5, 85.5], text: 'Radio' }],
+  radio_top: [{ span: [0, 44], to: [26.5, 18.5], text: 'Throttle and yaw' }, { span: [56, 78], from: 68, to: [71.3, 19.5], text: 'Pitch and roll' }, { span: [78, 100], to: [85.3, 6.5], text: 'Switches' }, { row: 'bottom', to: [50, 66], text: 'Screen' }],
+  sit_good: [{ span: [0, 25], from: 4, to: [5, 29], text: 'Back supported', tone: 'good' }, { span: [26, 57], from: 31, to: [28, 41], text: 'Elbows bent, close to you', tone: 'good' }, { span: [59, 100], from: 64, to: [50, 9], text: 'Eyes level with the screen', tone: 'good' }, { row: 'bottom', to: [47, 89], text: 'Feet flat', tone: 'good' }],
+  sit_bad: [{ span: [0, 28], from: 5, to: [9, 32], text: 'Back not supported', tone: 'bad' }, { span: [30, 60], to: [44.2, 22], text: 'Arms in the air', tone: 'bad' }, { span: [62, 100], from: 68, to: [56.5, 23], text: 'Looking down', tone: 'bad' }, { row: 'bottom', to: [41.5, 88.5], text: 'Feet tucked in', tone: 'bad' }],
+  grip_thumb: [{ span: [55, 100], to: [71.5, 3], text: 'Thumb tip on the stick end' }, { row: 'bottom', to: [40.5, 34], text: 'Fingers hold from below' }],
+  grip_pinch: [{ span: [36, 70], to: [50.5, 7.5], text: 'Thumb and finger pinch the stick' }, { span: [72, 100], to: [79, 4.5], text: 'First finger comes over the top' }],
 }
+// the height of each picture file, all 900 wide
+const HEIGHTS = { sim_setup: 589, radio_top: 623, sit_good: 758, sit_bad: 721, grip_thumb: 696, grip_pinch: 727 }
 
-function Choose({ name, title, options, ask, sizes, children }) {
+function Choose({ name, title, options, ask, children }) {
   const [id, setId] = useState(options[0].id)
   const now = options.find((o) => o.id === id)
   return (
-    <Scene name={name} title={title} say={now.says} picture={<Labelled key={id} src={ART(id)} width={sizes[0]} height={sizes[1]} alt={`${now.label}: ${now.says}`} labels={LABELS[id]} />}>
+    <Scene name={name} title={title} say={now.says} picture={<Labelled key={id} src={ART(id)} width={900} height={HEIGHTS[id]} alt={`${now.label}: ${now.says}`} labels={LABELS[id]} />}>
       <Options label={ask} options={options} value={id} onChange={setId} />
       {children}
     </Scene>
@@ -271,14 +273,14 @@ function Sticks() {
 function Posture() {
   return (
     <Chapter id="posture" kicker="Chapter 4 · Your body and hands" title="Sit well, hold it well" lead="Good flying starts in the chair. If your body is relaxed, your thumbs can make small, calm moves. Get this right on day one, because a habit is hard to change later.">
-      <Choose name="How to sit" title="How do you sit?" ask="Compare" options={SIT} sizes={[900, 720]}>
+      <Choose name="How to sit" title="How do you sit?" ask="Compare" options={SIT}>
         <ul className={styles.list}>
           <li>Rest your forearms on your body or the chair&apos;s arms, not in the air.</li>
           <li>On a laptop? Put it on a few books to bring the screen up.</li>
           <li>Stop for five minutes after every twenty. Tired hands learn mistakes.</li>
         </ul>
       </Choose>
-      <Choose name="How to hold the sticks" title="Thumbs, or pinch?" ask="Grip" options={GRIPS} sizes={[900, 675]}>
+      <Choose name="How to hold the sticks" title="Thumbs, or pinch?" ask="Grip" options={GRIPS}>
         <ul className={styles.list}>
           <li>Neither is wrong. Try each for a day, choose one, and stay with it.</li>
           <li>Hold the radio lightly. If your knuckles are white, breathe out and loosen.</li>

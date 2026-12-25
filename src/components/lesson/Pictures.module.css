@@ -52,33 +52,101 @@
   color: var(--color-text-secondary);
 }
 
+/* the names stand in a row above or below the picture, and arrows run from them to the parts */
 .labelled {
-  position: relative;
   width: 100%;
+  container-type: inline-size;
 }
 
-.labelled img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.names {
+  display: grid;
+  align-items: end;
 }
 
-.labelled span {
-  position: absolute;
+.names[data-row='top'] {
+  margin-bottom: 5%; /* GAP in Pictures.jsx */
+}
+
+.names[data-row='bottom'] {
+  align-items: start;
+  margin-top: 5%;
+}
+
+.names > div {
+  display: flex;
+  grid-area: 1 / 1; /* all in one cell, so the row is as tall as the tallest name */
+  justify-content: center;
+  padding: 0 2px;
+}
+
+.names > div[data-side='start'] {
+  justify-content: flex-start;
+}
+
+.names span {
   max-width: 11rem;
   padding: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
   font-weight: var(--font-semibold);
   line-height: 1.35;
   color: var(--color-text-primary);
+  text-align: center;
   background: var(--color-bg-card);
-  border-left: 4px solid var(--color-accent-primary);
+  border: 2px solid var(--tone, var(--color-accent-primary));
   border-radius: var(--radius-sm);
-  transform: translate(-50%, -50%);
 }
 
-.labelled span[data-tone='good'] { border-left-color: var(--color-success); }
-.labelled span[data-tone='bad'] { border-left-color: var(--color-error); }
+/* a small picture: small names */
+@container (max-width: 440px) {
+  .names span {
+    padding: 2px 3px;
+    font-size: var(--text-xs);
+  }
+}
+
+.labelled [data-tone='good'] { --tone: var(--color-success); }
+.labelled [data-tone='bad'] { --tone: var(--color-error); }
+
+.pointed {
+  position: relative;
+}
+
+.pointed img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pointed svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.halo,
+.line {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* a light edge, so an arrow shows on dark and on bright parts */
+.halo {
+  stroke: var(--color-bg-card);
+  stroke-width: 6px;
+}
+
+.line {
+  stroke: var(--tone, var(--color-accent-primary));
+  stroke-width: 2.5px;
+}
+
+.head {
+  fill: var(--tone, var(--color-accent-primary));
+}
 
 @media (max-width: 760px) {
   .stack img {
@@ -87,12 +155,6 @@
 
   .stack figcaption {
     padding: var(--space-1) var(--space-3);
-    font-size: var(--text-xs);
-  }
-
-  .labelled span {
-    max-width: 7.5rem;
-    padding: 2px var(--space-2);
     font-size: var(--text-xs);
   }
 }
