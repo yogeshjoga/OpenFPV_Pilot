@@ -463,13 +463,13 @@
     display: none;
   }
   .layout {
-    grid-template-columns: 20rem 1fr;
+    grid-template-columns: 20rem minmax(0, 1fr);
   }
 }
 
 @media (max-width: 1024px) {
   .layout {
-    grid-template-columns: 16.25rem 1fr;
+    grid-template-columns: 16.25rem minmax(0, 1fr);
   }
 
   .main {
@@ -479,7 +479,8 @@
 
 @media (max-width: 768px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 0;
   }
   .tocBox {
     display: none;

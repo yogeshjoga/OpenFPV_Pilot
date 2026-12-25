@@ -785,3 +785,14 @@
   border-color: var(--color-accent-primary);
   color: var(--color-accent-primary);
 }
+
+/* phones: a shorter lesson panel, so the bench is in view from the start and fills the screen when scrolled to */
+@media (max-width: 600px) {
+  .sidebar {
+    max-height: 30vh;
+  }
+
+  .benchWrap {
+    height: 76vh;
+  }
+}

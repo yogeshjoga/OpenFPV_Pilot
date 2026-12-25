@@ -4,11 +4,14 @@
 // topics is marked data-slides: the heading is the chapter's title slide and every direct child of the box is one slide. Only the chapter
 // that is open is drawn, and the slides that are not on show are hidden, so a lab keeps its slider settings while you move around.
 // Each slide is sized to the screen (see useFitSlide), and the page has its own bar in place of the site's navigation.
+// The lesson knows its place on the Academy path (config/academy.js): each chapter opens with its picture, finished chapters are ticked,
+// and the end of the lesson leads on to the next step.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, ChevronLeft, GraduationCap, List, Maximize2, Minimize2, Moon, Sun, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, List, Maximize2, Minimize2, Moon, Sun, X } from 'lucide-react'
 import useUIStore from '@store/useUIStore'
-import { NAV_LINKS } from '@config/constants'
+import { ACADEMY_PATH, ART, STEPS, stepAfter, stepBefore, stepByPath } from '@config/academy'
+import { useAcademyStore } from '@store/useAcademyStore'
 import { FoldExplanations, InDeck } from './foldContext.js'
 import { useFitSlide } from './useFitSlide.js'
 import styles from './LessonDeck.module.css'
@@ -27,10 +30,7 @@ const titleOf = (el, i) => {
 }
 
 const NO_SLIDES = []
-// the lessons of the Academy, for moving from one to the next without the site's navigation
-const ACADEMY = NAV_LINKS.find((l) => l.label === 'Academy')?.subLinks ?? []
-const LESSONS = ACADEMY.filter((l) => l.group === 'Learn')
-const PRACTICE = ACADEMY.filter((l) => l.group === 'Practise')
+const NONE = []
 
 const typing = (target) => target instanceof Element && Boolean(target.closest('input, select, textarea, [contenteditable="true"], [role="slider"], [role="tablist"], [role="radiogroup"]'))
 
@@ -50,6 +50,8 @@ export default function LessonDeck({ course, chapters, note }) {
   const asked = at.id === chapter.id ? at.slide : 0
   const slide = list.length ? (asked < 0 ? list.length - 1 : Math.min(asked, list.length - 1)) : 0 // -1 means the last slide
 
+  // the finish screen, after the last slide; moving to any other slide leaves it
+  const [finishedAt, setFinishedAt] = useState('')
   const root = useRef(null)
   const stage = useRef(null)
   const frame = useRef(null)
@@ -93,6 +95,7 @@ export default function LessonDeck({ course, chapters, note }) {
     const target = chapters[index]
     if (!target) return
     setMenu(false)
+    setFinishedAt('')
     setAt({ id: target.id, slide: to })
     if (target.id !== chapter.id) {
       setKept(index)
@@ -102,23 +105,37 @@ export default function LessonDeck({ course, chapters, note }) {
 
   const lastSlide = list.length - 1
   const ready = list.length > 0 // while a chapter is still being drawn, moving on would skip it
-  const lessonIndex = LESSONS.findIndex((l) => l.path === pathname)
-  const nextLesson = LESSONS[lessonIndex + 1]
-  const previousLesson = lessonIndex > 0 ? LESSONS[lessonIndex - 1] : null
+  const step = stepByPath(pathname)
+  const nextStep = step && stepAfter(step)
+  const previousStep = step && stepBefore(step)
   const atEnd = list.length > 0 && slide === lastSlide && chapterIndex === chapters.length - 1
   const atStart = slide === 0 && chapterIndex === 0
   const hasNext = slide < lastSlide || chapterIndex < chapters.length - 1
+
+  // the student's place: this step is the open one, and a chapter is done once its last slide has been reached
+  const seen = useAcademyStore((s) => s.record.chapters[step?.id]) ?? NONE
+  const visit = useAcademyStore((s) => s.visit)
+  const finishChapter = useAcademyStore((s) => s.finishChapter)
+  useEffect(() => { if (step) visit(step.id) }, [step, visit])
+  useEffect(() => {
+    if (step && lastSlide > 0 && slide === lastSlide) finishChapter(step.id, chapter.id)
+  }, [step, chapter.id, slide, lastSlide, finishChapter])
+  const unread = chapters.filter((c) => !seen.includes(c.id))
+  const finished = atEnd && finishedAt === `${chapter.id} ${slide}`
+  const art = step?.chapters?.find((c) => c.id === chapter.id)?.art
   const hasPrevious = slide > 0 || chapterIndex > 0
   const next = useCallback(() => {
     if (!ready) return
     if (slide < lastSlide) setAt({ id: chapter.id, slide: slide + 1 })
-    else show(chapterIndex + 1, 0)
-  }, [ready, slide, lastSlide, chapter.id, chapterIndex, show])
+    else if (chapterIndex < chapters.length - 1) show(chapterIndex + 1, 0)
+    else setFinishedAt(`${chapter.id} ${slide}`)
+  }, [ready, slide, lastSlide, chapter.id, chapterIndex, chapters.length, show])
   const previous = useCallback(() => {
     if (!ready) return
-    if (slide > 0) setAt({ id: chapter.id, slide: slide - 1 })
+    if (finished) setFinishedAt('')
+    else if (slide > 0) setAt({ id: chapter.id, slide: slide - 1 })
     else show(chapterIndex - 1, -1)
-  }, [ready, slide, chapter.id, chapterIndex, show])
+  }, [ready, finished, slide, chapter.id, chapterIndex, show])
 
   // arrow keys and presentation clickers
   useEffect(() => {
@@ -152,31 +169,14 @@ export default function LessonDeck({ course, chapters, note }) {
 
   return (
     <div ref={root} className={styles.deck} data-deck data-pseudo={pseudo || undefined} data-full={full || undefined}>
-      {/* the Academy: every lesson, in order, and the way back to the website */}
-      <nav className={styles.academy} aria-label="Academy lessons">
-        <Link to="/" className={styles.exit}><ChevronLeft size={16} aria-hidden="true" /><span>Website</span></Link>
-        <span className={styles.academyName}><GraduationCap size={16} aria-hidden="true" /> Academy</span>
-        <ol className={styles.lessons}>
-          {LESSONS.map((l, i) => (
-            <li key={l.path}>
-              <Link to={l.path} aria-current={l.path === pathname ? 'page' : undefined}><span>{i + 1}</span>{l.label}</Link>
-            </li>
-          ))}
-        </ol>
-        {PRACTICE.length > 0 && (
-          <div className={styles.practice}>
-            <span>Practise</span>
-            {PRACTICE.map((l) => <Link key={l.path} to={l.path}>{l.label}</Link>)}
-          </div>
-        )}
-      </nav>
       <header className={styles.top}>
+        <Link to={ACADEMY_PATH} className={styles.exit}><ChevronLeft size={18} aria-hidden="true" /><span>Roadmap</span></Link>
         <button type="button" className={styles.listButton} onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-label="Chapters and slides">
           {menu ? <X size={18} aria-hidden="true" /> : <List size={18} aria-hidden="true" />}
         </button>
         <div className={styles.names}>
           <h1 className={styles.course}>{course}</h1>
-          <p className={styles.where}>{lessonIndex >= 0 && `Lesson ${lessonIndex + 1} of ${LESSONS.length} · `}Chapter {chapterIndex + 1} of {chapters.length}: {chapter.title}</p>
+          <p className={styles.where}>{step && <span className={styles.stepOf}>Step {step.number} of {STEPS.length}. </span>}Chapter {chapterIndex + 1} of {chapters.length}: {chapter.title}</p>
         </div>
         <button type="button" className={styles.themeButton} onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
           {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
@@ -196,7 +196,7 @@ export default function LessonDeck({ course, chapters, note }) {
             {chapters.map((c, i) => (
               <li key={c.id}>
                 <button type="button" className={styles.chapterButton} aria-current={i === chapterIndex ? 'true' : undefined} onClick={() => show(i, 0)}>
-                  <span className={styles.num}>{i + 1}</span>
+                  <span className={styles.num}>{seen.includes(c.id) ? <Check size={14} aria-label="Done" /> : i + 1}</span>
                   <span>{c.title}</span>
                 </button>
                 {i === chapterIndex && (
@@ -211,13 +211,7 @@ export default function LessonDeck({ course, chapters, note }) {
               </li>
             ))}
           </ol>
-          {/* on a narrow screen the Academy bar is hidden, so the lessons are listed here */}
-          <div className={styles.more}>
-            <p>All lessons</p>
-            {LESSONS.map((l, i) => <Link key={l.path} to={l.path} aria-current={l.path === pathname ? 'page' : undefined}>{i + 1}. {l.label}</Link>)}
-            {PRACTICE.map((l) => <Link key={l.path} to={l.path}>{l.label}</Link>)}
-            <Link to="/">Back to the website</Link>
-          </div>
+          <Link to={ACADEMY_PATH} className={styles.more}><ChevronLeft size={16} aria-hidden="true" /> All ten steps</Link>
         </nav>
 
         <div className={styles.stage} ref={stage} data-scrolls={scrolls || undefined} data-title-slide={onTitle || undefined} data-ready={list.length > 0 || undefined}>
@@ -229,6 +223,7 @@ export default function LessonDeck({ course, chapters, note }) {
                     <chapter.Body key={chapter.id} />
                   </FoldExplanations.Provider>
                 </InDeck.Provider>
+                {onTitle && art && <img key={art} className={styles.art} src={ART(art)} alt="" />}
                 {onTitle && list.length > 1 && (
                   <div className={styles.agenda} data-long={list.length > 7 || undefined}>
                     <p>In this chapter</p>
@@ -246,15 +241,41 @@ export default function LessonDeck({ course, chapters, note }) {
             </div>
           </div>
         </div>
+
+        {finished && step && (
+          <section className={styles.finish} aria-labelledby="finish-title">
+            <img src={ART(nextStep ? nextStep.art : 'build_lab')} alt="" />
+            <div>
+              {unread.length > 0 ? (
+                <>
+                  <h2 id="finish-title">That was the last chapter</h2>
+                  <p>To finish this step, read what you skipped:</p>
+                  <ul className={styles.unread}>
+                    {unread.map((c) => <li key={c.id}><button type="button" onClick={() => show(chapters.indexOf(c), 0)}>{c.title}</button></li>)}
+                  </ul>
+                </>
+              ) : (
+                <>
+                  <h2 id="finish-title">Step {step.number} done: {step.label}</h2>
+                  <p>{nextStep ? <>Next is step {nextStep.number}, <b>{nextStep.label}</b>. {nextStep.text}</> : 'That was the last step of the path. Now fly with a coach next to you.'}</p>
+                </>
+              )}
+              <div className={styles.finishLinks}>
+                <Link to={nextStep ? nextStep.path : '/workshops'} className={unread.length > 0 ? styles.back : styles.forward}><span>{nextStep ? `Start step ${nextStep.number}` : 'See the workshops'}</span> <ArrowRight size={18} aria-hidden="true" /></Link>
+                <Link to={ACADEMY_PATH} className={styles.back}><span>Back to the roadmap</span></Link>
+              </div>
+            </div>
+          </section>
+        )}
       </div>
 
       <footer className={styles.controls}>
-        {atStart && previousLesson ? (
-          <Link to={previousLesson.path} className={styles.back}>
-            <ArrowLeft size={18} aria-hidden="true" /> <span>{previousLesson.label}</span>
+        {atStart && previousStep ? (
+          <Link to={previousStep.path} className={styles.back}>
+            <ArrowLeft size={18} aria-hidden="true" /> <span>{previousStep.label}</span>
           </Link>
         ) : (
-          <button type="button" className={styles.back} onClick={previous} disabled={!hasPrevious}>
+          <button type="button" className={styles.back} onClick={previous} disabled={!hasPrevious} aria-label="Previous slide">
             <ArrowLeft size={18} aria-hidden="true" /> <span>Previous</span>
           </button>
         )}
@@ -262,14 +283,10 @@ export default function LessonDeck({ course, chapters, note }) {
           <b>Slide {slide + 1} of {Math.max(list.length, 1)}</b>
           <span>{list[slide]?.title}</span>
         </p>
-        {/* the end of a lesson leads on to the next one */}
-        {atEnd ? (
-          <Link to={nextLesson ? nextLesson.path : '/'} className={styles.forward}>
-            <span>{nextLesson ? `Next lesson: ${nextLesson.label}` : 'Finish'}</span> <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        ) : (
-          <button type="button" className={styles.forward} onClick={next} disabled={!hasNext}>
-            <span>{slide < lastSlide ? 'Next' : 'Next chapter'}</span> <ArrowRight size={18} aria-hidden="true" />
+        {/* the end of a lesson opens the finish screen, which leads on to the next step */}
+        {!finished && (
+          <button type="button" className={styles.forward} onClick={next} disabled={!ready}>
+            <span>{slide < lastSlide ? 'Next' : hasNext ? 'Next chapter' : 'Finish'}</span> <ArrowRight size={18} aria-hidden="true" />
           </button>
         )}
       </footer>

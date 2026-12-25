@@ -725,6 +725,10 @@ const ALL_COURSES = [
   },
 ]
 
-export const COURSES = ALL_COURSES.filter((c) => !c.hidden)
+// shown in the order a student would take them: set up the radio, train in the simulator, build, look after the drone, then the theory in depth
+const ORDER = ['radio-settings', 'sim-guide', 'fpv-build', 'fpv-maintenance', 'aero-mastery']
+const place = (c) => (ORDER.includes(c.id) ? ORDER.indexOf(c.id) : ORDER.length)
+
+export const COURSES = ALL_COURSES.filter((c) => !c.hidden).sort((a, b) => place(a) - place(b))
 
 export const getCourseById = (id) => COURSES.find((c) => c.id === id)

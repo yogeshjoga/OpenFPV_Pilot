@@ -132,7 +132,7 @@ export default function PhysicsDetail() {
                     Mastering these concepts is 90% of the battle in achieving a "locked-in" flight feel. 
                     Refer back to the Academy for practical application.
                   </p>
-                  <Link to="/training" className={styles.academyLink}>Visit Academy <ArrowRight size={16} aria-hidden="true" /></Link>
+                  <Link to="/academy" className={styles.academyLink}>Visit Academy <ArrowRight size={16} aria-hidden="true" /></Link>
                 </div>
               </aside>
             </div>

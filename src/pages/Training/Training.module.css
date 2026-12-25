@@ -6,9 +6,8 @@
 
 /* ===== HEADER ===== */
 .header {
-  padding: var(--space-16) 0 var(--space-12);
-  background: var(--color-bg-secondary);
-  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-8) 0;
+  background: var(--color-sky);
   margin-bottom: var(--space-12);
 }
 
@@ -485,4 +484,47 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+.headerInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.headerArt {
+  width: 100%;
+  max-height: 20rem;
+  object-fit: contain;
+}
+
+.header .sub {
+  color: var(--color-text-primary);
+}
+
+.roadmap {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: var(--space-3);
+  font-weight: var(--font-semibold);
+}
+
+@media (max-width: 760px) {
+  .header {
+    padding: var(--space-5) 0;
+    margin-bottom: var(--space-6);
+  }
+
+  .headerInner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .headerArt {
+    order: -1;
+    max-height: 11rem;
+  }
 }

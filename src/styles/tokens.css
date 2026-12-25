@@ -33,6 +33,9 @@
   --color-border-primary: var(--color-border);
   --color-border-hover: #c9bfae;
 
+  --color-sky: #e3ecf6; /* behind the Academy's 3D pictures, which have dark parts */
+  --color-sky-line: #b9cbe0;
+
   --color-success: #2f7d4f;
   --color-warning: #8f5f0f;
   --color-error: #c0392b;
@@ -159,6 +162,9 @@
 
   --color-border: #2b3441;
   --color-border-hover: #3d4858;
+
+  --color-sky: #44566e;
+  --color-sky-line: #5c7190;
 
   --color-success: #5fbf8a;
   --color-warning: #e0a93b;

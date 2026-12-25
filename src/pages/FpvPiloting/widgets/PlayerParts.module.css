@@ -98,3 +98,19 @@
 .dots i[data-on='true'] {
   background: var(--color-accent-primary);
 }
+
+/* phones: the buttons on one line, the time slider on its own line under them */
+@media (max-width: 480px) {
+  .controls {
+    flex-wrap: wrap;
+  }
+
+  .controls .primary {
+    flex: 1;
+  }
+
+  .scrub {
+    flex: 1 0 100%;
+    order: 1;
+  }
+}

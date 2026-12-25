@@ -1,7 +1,8 @@
 import { Navigate, useParams } from 'react-router-dom'
 import { Box, SlidersHorizontal } from 'lucide-react'
 import PageWrapper from '@components/layout/PageWrapper'
-import LabTabs from '@components/common/LabTabs'
+// import LabTabs from '@components/common/LabTabs' // the two tools are now two steps of the Academy path, joined by the step bar
+import { NextStep, StepBar } from '@components/academy/StepBar'
 import useDocumentMeta from '@lib/useDocumentMeta'
 import DroneLesson from '@pages/DroneLesson'
 import DroneConfigurator from '@pages/DroneConfigurator'
@@ -9,6 +10,7 @@ import DroneConfigurator from '@pages/DroneConfigurator'
 // Two tools on one page: learn how a drone works, then build and test your own.
 const TABS = {
   'how-it-works': {
+    step: 'how-it-works',
     to: '/drone-lab/how-it-works',
     text: 'How it works',
     icon: Box,
@@ -17,6 +19,7 @@ const TABS = {
     View: DroneLesson,
   },
   configurator: {
+    step: 'configurator',
     to: '/drone-lab/configurator',
     text: 'Configurator',
     icon: SlidersHorizontal,
@@ -33,9 +36,11 @@ export default function DroneLab() {
   if (!current) return <Navigate to="/drone-lab" replace />
   const { View } = current
   return (
-    <PageWrapper>
-      <LabTabs label="Drone lab" tabs={Object.values(TABS)} />
+    <PageWrapper quiet>
+      {/* <LabTabs label="Drone lab" tabs={Object.values(TABS)} /> */}
+      <StepBar id={current.step} />
       <View embedded />
+      <NextStep id={current.step} />
     </PageWrapper>
   )
 }

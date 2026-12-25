@@ -118,9 +118,9 @@ export default function Navbar() {
             if (link.subLinks) {
               return (
                 <div key={link.label} className={styles.navDropdownGroup}>
-                  <button className={styles.navLink}>
+                  <NavLink to={link.path} className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}>
                     {link.label} <ChevronDown size={14} className={styles.dropdownIcon} aria-hidden="true" />
-                  </button>
+                  </NavLink>
                   <div className={styles.navDropdown}>
                     {groupLinks(link.subLinks).map((group) => (
                       <div key={group.name} className={styles.navDropdownColumn}>
@@ -133,7 +133,7 @@ export default function Navbar() {
                               `${styles.navDropdownItem} ${isActive ? styles.active : ''}`
                             }
                           >
-                            {sub.label}
+                            {sub.number ? `${sub.number}. ${sub.label}` : sub.label}
                             {sub.hint && <span className={styles.navDropdownHint}>{sub.hint}</span>}
                           </NavLink>
                         ))}
@@ -236,9 +236,9 @@ export default function Navbar() {
               if (link.subLinks) {
                 return (
                   <div key={link.label} className={styles.mobileDropdownGroup}>
-                    <div className={styles.mobileDropdownHeader}>{link.label}</div>
+                    <NavLink to={link.path} className={({ isActive }) => `${styles.mobileLink} ${isActive ? styles.active : ''}`}>{link.label} roadmap</NavLink>
                     <div className={styles.mobileDropdownItems}>
-                      {link.subLinks.map((sub) => (
+                      {link.subLinks.filter((sub) => !NAV_LINKS.some((l) => l.path === sub.path)).map((sub) => (
                         <NavLink
                           key={sub.path}
                           to={sub.path}
@@ -247,7 +247,7 @@ export default function Navbar() {
                           }
                           end={sub.path === '/'}
                         >
-                          {sub.label}
+                          {sub.number ? `${sub.number}. ${sub.label}` : sub.label}
                         </NavLink>
                       ))}
                     </div>

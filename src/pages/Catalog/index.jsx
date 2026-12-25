@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PageWrapper from '@components/layout/PageWrapper'
+import { NextStep, StepBar } from '@components/academy/StepBar'
 import SidebarMenu from '@components/common/SidebarMenu'
 import { PART_CATEGORIES } from '@data/parts.jsx'
 import styles from './Catalog.module.css'
@@ -13,6 +14,7 @@ export default function Catalog() {
 
   return (
     <PageWrapper>
+      <StepBar id="catalog" sticky={false} />
       <div className={styles.layout}>
 
         {/* ===== SIDEBAR ===== */}
@@ -171,6 +173,7 @@ export default function Catalog() {
         </aside>
 
       </div>
+      <NextStep id="catalog" />
     </PageWrapper>
   )
 }

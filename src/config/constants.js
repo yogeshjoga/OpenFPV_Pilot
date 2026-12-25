@@ -5,26 +5,26 @@ export const APP_DESCRIPTION =
 
 import navConfig from './navConfig.json'
 import { PROFILES } from './social.js'
+import { ACADEMY_PATH, STEPS } from './academy.js'
 
 
 export const NAV_LINKS = [
   { label: 'Home', path: '/' },
   { label: 'Programs', path: '/workshops' },
-  ...(navConfig.showAcademyNav ? [{ 
-    label: 'Academy', 
-    // grouped, so the menu opens as a few short columns instead of one tall list
+  ...(navConfig.showAcademyNav ? [{
+    label: 'Academy',
+    path: ACADEMY_PATH,
+    // the ten steps of the path in order, one column to a stage (see academy.js), then the ways to learn with a coach
     subLinks: [
-      { group: 'Learn', label: 'Intro to Drones', path: '/intro' },
-      { group: 'Learn', label: 'Physics', path: '/physics', minLevel: 3 },
-      { group: 'Learn', label: 'FPV Piloting', path: '/fpv-piloting' },
-      { group: 'Learn', label: 'PID Tuning', path: '/pid-tuning' },
-      { group: 'Learn', label: 'Drone Hardware', path: '/drone-hardware', hint: 'Frame, vibration, power, radio' },
-      { group: 'Practise', label: 'Drone Lab', path: '/drone-lab', hint: 'How it works, configurator' },
-      { group: 'Practise', label: 'Wiring Lab', path: '/wiring-lab', hint: 'Lessons, practice builder' },
-      { group: 'Explore', label: 'Catalog', path: '/catalog' },
-      { group: 'Explore', label: 'Courses', path: '/training' },
+      ...STEPS.map((s) => ({ group: s.stageTitle, label: s.label, path: s.path, number: s.number })),
+      { group: 'With a coach', label: 'Workshops', path: '/workshops' },
+      { group: 'With a coach', label: 'Courses', path: '/training' },
     ],
-    minLevel: 1 
+    // The earlier menu, kept for reference:
+    // Learn: Intro to Drones, Physics, FPV Piloting, PID Tuning, Drone Hardware (Frame, vibration, power, radio)
+    // Practise: Drone Lab (How it works, configurator), Wiring Lab (Lessons, practice builder)
+    // Explore: Catalog, Courses
+    minLevel: 1,
   }] : []),
   { label: 'Gallery', path: '/gallery' },
   { label: 'FPV Quote', path: '/builder' },

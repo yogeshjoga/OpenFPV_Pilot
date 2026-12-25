@@ -1,10 +1,12 @@
 
 import { useState } from 'react'
-import { CalendarDays, Clock, BarChart3, Calendar, BookOpen, Wrench, Paperclip, ChevronRight, Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { CalendarDays, Clock, BarChart3, Calendar, BookOpen, Wrench, Paperclip, ChevronLeft, ChevronRight, Check } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PageWrapper from '@components/layout/PageWrapper'
 import SidebarMenu from '@components/common/SidebarMenu'
 import { COURSES } from '@data/training.jsx'
+import { ACADEMY_PATH, ART } from '@config/academy'
 import styles from './Training.module.css'
 
 export default function Training() {
@@ -19,7 +21,7 @@ export default function Training() {
 
         {/* ========= HEADER ========= */}
         <section className={styles.header}>
-          <div className="container">
+          <div className={`container ${styles.headerInner}`}>
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
@@ -33,7 +35,9 @@ export default function Training() {
                 Structured day-by-day programs to take you from unboxing to your first
                 freestyle flight — designed by professional FPV pilots.
               </p>
+              <Link to={ACADEMY_PATH} className={styles.roadmap}><ChevronLeft size={16} aria-hidden="true" /> Back to the roadmap</Link>
             </motion.div>
+            <img className={styles.headerArt} src={ART('sim_desk')} width="900" height="601" alt="" />
           </div>
         </section>
 
@@ -216,5 +220,3 @@ function DayCard({ day, index, isOpen, onToggle, color }) {
     </motion.div>
   )
 }
-
-

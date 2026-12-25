@@ -247,3 +247,15 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
+
+/* phones: the moves get a full row to swipe through, under the Stunts and Racing buttons */
+@media (max-width: 480px) {
+  .chooserRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .groups {
+    align-self: flex-start;
+  }
+}

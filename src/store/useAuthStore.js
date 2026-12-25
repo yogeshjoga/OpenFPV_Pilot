@@ -15,7 +15,7 @@ const STAFF = ['instructor', 'coordinator', 'admin', 'super_admin']
 const PROFILE_COLUMNS = 'id, full_name, email, phone, role, status, college_name, member_type, account_kind, is_paid'
 const NEXT_KEY = 'egire-next'
 // Everyone who signs in lands in the Academy. The CRM is a separate place that a member has to ask for.
-export const ACADEMY_HOME = '/intro'
+export const ACADEMY_HOME = '/academy' // the roadmap (was '/intro')
 
 const isComplete = (profile) => Boolean(profile && profile.college_name && profile.full_name)
 

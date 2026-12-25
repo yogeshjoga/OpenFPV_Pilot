@@ -8,6 +8,7 @@
 .left,
 .right {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-width: 0;
 }
@@ -114,7 +115,7 @@
 
 @media (max-width: 980px) {
   .cockpit {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cockpit .stage > :first-child {

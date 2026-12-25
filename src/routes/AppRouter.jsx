@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Suspense, lazy, useEffect } from 'react'
 
+const Academy = lazy(() => import('@pages/Academy'))
 const Home = lazy(() => import('@pages/Home'))
 const Catalog = lazy(() => import('@pages/Catalog'))
 const ProductDetail = lazy(() => import('@pages/ProductDetail'))
@@ -107,6 +108,7 @@ export default function AppRouter() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/academy" element={<Academy />} />
           <Route path="/catalog" element={<RequireMember gate="catalog"><Catalog /></RequireMember>} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/training" element={<RequireMember gate="training"><Training /></RequireMember>} />
