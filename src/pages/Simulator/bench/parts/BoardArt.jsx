@@ -27,7 +27,21 @@ const T = ({ x, y, size = 9, anchor = 'middle', weight = 600, fill = SILK, rotat
 }
 
 // What the tooltip should say about a feature: its kind, and for a chip or a module which one
-const tipKey = (f) => (f.t === 'chip' ? `chip:${f.label === 'IMU' || f.label === 'FLASH' ? f.label : 'MCU'}` : f.t === 'module' ? `module:${f.label}` : f.t)
+const NAMED = ['IMU', 'FLASH', 'OSD', 'BARO', 'REG', 'DRIVER', 'SENSOR']
+const tipKey = (f) => (f.t === 'chip' ? `chip:${f.tip ?? (NAMED.includes(f.label) ? f.label : 'MCU')}` : f.t === 'module' ? `module:${f.label}` : f.t)
+
+/** The name printed on a chip: a long part number is split over two lines, so it can be set large enough to read. */
+const chipLines = (label = '') => (Array.isArray(label) ? label : /^STM32/.test(label) ? ['STM32', label.slice(5)] : label === 'IMU' ? ['GYRO'] : [label])
+
+/** The legs along the four sides of a chip. */
+function Legs({ f }) {
+  const n = Math.max(3, Math.round(f.w / 9))
+  const m = Math.max(3, Math.round(f.h / 9))
+  const col = Array.from({ length: n }, (_, i) => f.x + ((i + 0.5) * (f.w - 6)) / n + 3)
+  const row = Array.from({ length: m }, (_, i) => f.y + ((i + 0.5) * (f.h - 6)) / m + 3)
+  const d = [...col.map((x) => `M${x} ${f.y - 3}V${f.y + f.h + 3}`), ...row.map((y) => `M${f.x - 3} ${y}H${f.x + f.w + 3}`)].join('')
+  return <path d={d} stroke="#9aa0a9" strokeWidth="2.6" fill="none" />
+}
 
 function Feature({ f, front, model }) {
   return (
@@ -39,27 +53,35 @@ function Feature({ f, front, model }) {
 
 function FeatureArt({ f, front, model }) {
   switch (f.t) {
-    case 'chip':
+    case 'chip': {
+      const lines = chipLines(f.label)
+      const longest = Math.max(1, ...lines.map((l) => l.length))
+      const size = Math.min(f.w > 60 ? 15 : 10, (f.w - 6) / (longest * 0.62), (f.h - 4) / (lines.length * 1.15))
       return (
         <g>
+          {!f.flat && <Legs f={f} />}
           <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="3" fill={INK} />
-          {f.die && <rect x={f.x + f.w * 0.28} y={f.y + f.h * 0.22} width={f.w * 0.44} height={f.h * 0.44} rx="2" fill="#3f78c8" />}
-          <circle cx={f.x + 6} cy={f.y + 6} r="1.8" fill="#aab1ba" />
-          {f.label && (
-            <T x={f.x + f.w / 2} y={f.y + f.h - 5} size={f.w > 50 ? 8 : 6} fill="#cfd5de" weight={500}>
-              {f.label}
+          <rect x={f.x + 2} y={f.y + 2} width={f.w - 4} height={f.h - 4} rx="2" fill="#343942" />
+          {f.w > 50 && <circle cx={f.x + 9} cy={f.y + 9} r="2.4" fill="#8d949e" />}
+          {lines.map((line, i) => (
+            <T key={line} x={f.x + f.w / 2} y={f.y + f.h / 2 + size * 0.36 + (i - (lines.length - 1) / 2) * size * 1.2} size={size} fill="#f1f3f6" weight={600}>
+              {line}
             </T>
-          )}
+          ))}
         </g>
       )
+    }
     case 'fet':
       return (
         <g>
+          <path d={[0, 1, 2, 3].map((i) => `M${f.x + 9 + (i * (f.w - 18)) / 3} ${f.y - 3}V${f.y + f.h + 3}`).join('')} stroke="#9aa0a9" strokeWidth="5" fill="none" />
           <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="3" fill={INK} />
-          <rect x={f.x + 6} y={f.y + 6} width={f.w - 12} height={f.h - 12} rx="2" fill="#3a3f47" />
-          {[0, 1, 2].map((i) => (
-            <rect key={i} x={f.x + 12 + i * ((f.w - 30) / 2)} y={f.y + f.h - 5} width="6" height="5" fill="#9aa0a9" />
-          ))}
+          <rect x={f.x + 2} y={f.y + 2} width={f.w - 4} height={f.h - 4} rx="2" fill="#4a505a" />
+          {f.w > 40 && (
+            <T x={f.x + f.w / 2} y={f.y + f.h / 2 + 3} size={8.5} fill="#e3e6ea" weight={600}>
+              MOSFET
+            </T>
+          )}
         </g>
       )
     case 'coil':
@@ -67,6 +89,7 @@ function FeatureArt({ f, front, model }) {
         <g>
           <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="5" fill="#5d636c" />
           <rect x={f.x + 5} y={f.y + 5} width={f.w - 10} height={f.h - 10} rx="3" fill="#8b9099" />
+          <circle cx={f.x + f.w / 2} cy={f.y + f.h / 2} r={f.w * 0.27} fill="none" stroke="#6d737c" strokeWidth="2" />
         </g>
       )
     case 'cap':
@@ -112,6 +135,26 @@ function FeatureArt({ f, front, model }) {
       )
     case 'ghost':
       return <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="4" fill="none" stroke="#c4c8ce" strokeDasharray="4 4" />
+    // the metal shell of a USB-C port, seen from above
+    case 'shell':
+      return (
+        <g>
+          <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="5" fill="url(#bn-tin)" stroke="#8b929c" />
+          <T x={f.x + f.w / 2} y={f.y + f.h / 2 + 4} size={11} weight={700} fill={INK} rotate={-90}>
+            USB-C
+          </T>
+        </g>
+      )
+    // a short name on a white tag, for something on a photo of a board
+    case 'tag':
+      return (
+        <g>
+          <rect x={f.x - f.text.length * 2.7 - 4} y={f.y - 6.5} width={f.text.length * 5.4 + 8} height="13" rx="3" fill="#fff" stroke="#c4c8ce" strokeWidth="0.8" />
+          <T x={f.x} y={f.y + 3} size={8.5} weight={700} fill={INK}>
+            {f.text}
+          </T>
+        </g>
+      )
     case 'title':
       return (
         <g>
@@ -204,14 +247,96 @@ function PadArt({ p }) {
   return (
     <g>
       <rect x={p.x - pw / 2} y={p.y - ph / 2} width={pw} height={ph} rx={p.big ? 7 : 4} fill={p.tin ? 'url(#bn-tin)' : 'url(#bn-gold)'} stroke={p.tin ? '#8b929c' : '#9a7620'} strokeWidth="0.7" />
-      <T x={p.x} y={p.y + (p.big ? 4 : 3)} size={p.big ? 11 : pw < 26 ? 7 : 8} weight={700} fill={p.big && plus ? '#a8281c' : INK}>
+      <T x={p.x} y={p.y + (p.big ? 4 : 3.5)} size={p.big ? 12 : p.motor ? (pw < 26 ? 9.5 : 11) : pw < 26 ? 7.4 : 8} weight={700} fill={p.big && plus ? '#a8281c' : INK}>
         {p.label}
       </T>
     </g>
   )
 }
 
+const WIRE = { vbat: '#d6455d', gnd: INK, '5v': '#d6455d', '10v': '#d6455d' }
+
+/**
+ * A plug of a real board, opened out. The pins of a JST plug are 1 mm apart, too close to point at, so the plug is drawn
+ * again beside the board with room for each name, and a short lead runs from each pin to its place in the real plug.
+ */
+function Breakout({ b, pads }) {
+  const list = pads.filter((p) => p.plug === b.id)
+  const x0 = Math.min(...list.map((p) => p.x)) - 11
+  const x1 = Math.max(...list.map((p) => p.x)) + 11
+  const up = b.edge === 'top'
+  const y0 = up ? b.y : b.y - b.h
+  const inner = up ? b.y + b.h : b.y - b.h
+  return (
+    <g data-tip={`group:${b.id}`}>
+      {list.map((p) => (
+        <path key={p.id} d={`M${p.x} ${inner} C${p.x} ${(inner + p.to.y) / 2} ${p.to.x} ${(inner + p.to.y) / 2} ${p.to.x} ${p.to.y}`} fill="none" stroke={WIRE[p.rail] ?? '#4a86c5'} strokeWidth="3" strokeLinecap="round" />
+      ))}
+      <rect x={x0} y={y0} width={x1 - x0} height={b.h} rx="5" fill="#fff" stroke="#b9bec6" strokeWidth="1.2" />
+      {list.map((p) => (
+        <g key={p.id}>
+          <rect x={p.x - 6} y={p.y - 7} width="12" height="14" rx="2" fill="url(#bn-gold)" stroke="#9a7620" strokeWidth="0.7" />
+          <T x={p.x + 3.4} y={up ? p.y + 12 : p.y - 12} size={9.5} weight={700} anchor={up ? 'start' : 'start'} rotate={up ? 90 : -90}>
+            {p.label}
+          </T>
+        </g>
+      ))}
+    </g>
+  )
+}
+
+/** A pad on the photo of a board: a thin ring round the real copper, and its name on a tag where there is room for it. */
+function PhotoPad({ p }) {
+  const [pw, ph] = p.size
+  const big = p.big || p.motor
+  return (
+    <g>
+      <rect x={p.x - pw / 2} y={p.y - ph / 2} width={pw} height={ph} rx={p.shape === 'round' ? pw / 2 : 2} fill={big ? 'url(#bn-gold)' : 'none'} stroke={big ? '#9a7620' : '#fff'} strokeWidth="1" />
+      {big && (
+        <T x={p.x} y={p.y + (p.big ? 5 : 4)} size={p.big ? 15 : 12} weight={700} fill={p.label.endsWith('+') ? '#a8281c' : INK}>
+          {p.label}
+        </T>
+      )}
+      {p.tag && (
+        <>
+          <path d={`M${p.x} ${p.y}L${p.tag.x} ${p.tag.y}`} stroke="#fff" strokeWidth="1.2" />
+          <g>
+            <rect x={p.tag.x - (p.tag.up ? 6.5 : p.label.length * 2.8 + 4)} y={p.tag.y - (p.tag.up ? p.label.length * 2.8 + 4 : 6.5)} width={p.tag.up ? 13 : p.label.length * 5.6 + 8} height={p.tag.up ? p.label.length * 5.6 + 8 : 13} rx="3" fill="#fff" stroke="#b9bec6" strokeWidth="0.8" />
+            <T x={p.tag.x} y={p.tag.y + 3.2} size={9} weight={700} fill={INK} rotate={p.tag.up ? -90 : undefined}>
+              {p.label}
+            </T>
+          </g>
+        </>
+      )}
+    </g>
+  )
+}
+
+/** One of our own boards: the real picture of it from the design files, with its plugs and pads named. */
+function PhotoBoard({ part, flip }) {
+  const { w, h, art } = part
+  const { box } = art
+  const pads = part.pads.filter((p) => onFace(p, flip))
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
+      {/* the back is given as seen from the front, like every pad, so the picture of the back is mirrored here and the part node turns it round again */}
+      <g transform={flip ? `translate(${2 * box.x + box.w} 0) scale(-1 1)` : undefined}>
+        <image href={flip ? art.photo.back : art.photo.front} x={box.x} y={box.y} width={box.w} height={box.h} preserveAspectRatio="none" />
+      </g>
+      {(flip ? art.backFeatures : art.features).map((f, i) => (
+        <Feature key={i} f={f} front={!flip} model={art.title} />
+      ))}
+      {!flip && art.plugs.map((b) => <Breakout key={b.id} b={b} pads={pads} />)}
+      {pads.filter((p) => !p.plug).map((p) => <PhotoPad key={p.id} p={p} />)}
+    </svg>
+  )
+}
+
 export default function BoardArt({ part, flip = false }) {
+  return part.art.photo ? <PhotoBoard part={part} flip={flip} /> : <DrawnBoard part={part} flip={flip} />
+}
+
+function DrawnBoard({ part, flip }) {
   const { w, h, art } = part
   const front = !flip
   const pads = part.pads.filter((p) => onFace(p, flip))

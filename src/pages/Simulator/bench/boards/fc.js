@@ -20,14 +20,18 @@ export function flightController(o) {
   const cy = h / 2
   const usb = o.usb ?? 'bottom'
   const usbAt = { top: [cx, 20], bottom: [cx, h - 18], left: [18, cy], right: [w - 18, cy] }[usb]
+  const roof = usb === 'top' ? 36 : 14
+  const floor = cy - 62
+  const coil = Math.min(40, Math.round(floor - roof - 10))
+  const rowY = usb === 'top' ? Math.round((roof + floor) / 2) : cy - 88
   const features = [
-    { t: 'chip', x: cx - 41, y: cy - 62, w: 82, h: 82, die: true, label: o.mcu },
-    { t: 'chip', x: cx - 74, y: cy + 36, w: 30, h: 30, label: 'IMU' },
-    { t: 'chip', x: cx + 36, y: cy + 40, w: 40, h: 26, label: 'FLASH' },
+    { t: 'chip', x: cx - 41, y: cy - 62, w: 82, h: 82, label: o.mcu },
+    { t: 'chip', x: cx - 78, y: cy + 36, w: 36, h: 36, label: 'IMU' },
+    { t: 'chip', x: cx + 34, y: cy + 40, w: 46, h: 28, label: 'FLASH' },
     // the power parts sit in a row above the processor, clear of it, with the capacitor in the middle
-    { t: 'coil', x: cx - 62, y: cy - 108, w: 40, h: 40 },
-    o.module ? { t: 'module', x: cx + 22, y: cy - 106, w: 66, h: 36, label: o.module } : { t: 'coil', x: cx + 22, y: cy - 108, w: 40, h: 40 },
-    { t: 'cap', x: cx, y: cy - 88, r: 13 },
+    { t: 'coil', x: cx - 22 - coil, y: rowY - coil / 2, w: coil, h: coil },
+    o.module ? { t: 'module', x: cx + 22, y: rowY - 18, w: 60, h: 36, label: o.module } : { t: 'coil', x: cx + 22, y: rowY - coil / 2, w: coil, h: coil },
+    { t: 'cap', x: cx, y: rowY, r: Math.min(13, Math.round(coil / 3)) },
     { t: 'usb', x: usbAt[0], y: usbAt[1], side: usb },
     { t: 'title', x: cx, y: cy + 80, text: o.title ?? o.brand ?? 'GEPRC', sub: false },
   ]

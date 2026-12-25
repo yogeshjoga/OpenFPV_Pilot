@@ -1,7 +1,7 @@
 import { PART_BY_ID, isKind } from './catalog.js'
 import { buildNets } from './netlist.js'
 
-const RAIL_NAME = { vbat: 'battery voltage (about 16 V)', gnd: 'ground', '5v': '5 V', '9v': '9 V', '12v': '12 V', '3v3': '3.3 V' }
+const RAIL_NAME = { vbat: 'battery voltage (about 16 V)', gnd: 'ground', '5v': '5 V', '9v': '9 V', '10v': '10 V', '12v': '12 V', '3v3': '3.3 V' }
 const railList = (rails) => [...rails].map((r) => RAIL_NAME[r] ?? r).join(' and ')
 
 /** Every check the bench can report. Lessons list the ones that must pass. */

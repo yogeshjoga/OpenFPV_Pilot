@@ -44,7 +44,7 @@ function PartNode({ id, data, selected }) {
   return (
     <div className={`${styles.part} ${selected && !turn ? styles.partSelected : ''} ${data.smoke ? styles.partBurnt : ''}`} style={{ width: part.w, height: part.h }} onMouseDown={hide}>
       {actions && (
-        <NodeToolbar isVisible={selected} position={Position.Top} offset={14}>
+        <NodeToolbar isVisible={selected} position={Position.Top} offset={board ? 46 : 14}>
           <button type="button" className={styles.flipBtn} onClick={() => actions.flip(id)} title="Turn over (F)">
             <FlipHorizontal2 size={15} aria-hidden="true" /> {flip ? 'Show front' : 'Show back'}
           </button>
@@ -74,12 +74,10 @@ function PartNode({ id, data, selected }) {
           />
         )
       })}
-      {(flip || part.brand !== 'Generic') && (
-        <span className={styles.sideTag} aria-hidden="true">
-          {flip ? 'Back' : 'Front'}
-        </span>
-      )}
-      <span className={`${styles.partLabel} ${namePlace}`} style={{ fontSize, ...(turn === 90 || turn === 270 ? { '--half': `${part.h / 2 + 8}px` } : {}) }}>{data.label}</span>
+      <span className={`${styles.partLabel} ${namePlace}`} style={{ fontSize, ...(turn === 90 || turn === 270 ? { '--half': `${part.h / 2 + 8}px` } : {}) }}>
+        {data.label}
+        {(flip || part.brand !== 'Generic') && <span className={styles.sideTag}>{flip ? 'Back' : 'Front'}</span>}
+      </span>
       {data.smoke && (
         <span className={styles.smoke} aria-hidden="true">
           <i />

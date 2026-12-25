@@ -39,7 +39,7 @@ test('every brand part is a complete part', () => {
   for (const p of BRAND_PARTS) {
     for (const key of ['id', 'kind', 'brand', 'model', 'name', 'category', 'blurb', 'source', 'w', 'h']) assert.ok(p[key], `${p.id} has no ${key}`)
     assert.ok(p.specs.length > 0, p.id)
-    assert.equal(p.brand, 'GEPRC')
+    assert.ok(['EGIRE', 'GEPRC'].includes(p.brand), p.id)
     assert.equal(PART_BY_ID[p.id], p)
     // a pad is on a known face, and the part has something to see on each face
     for (const pad of p.pads) assert.ok(['front', 'back', undefined].includes(pad.face), `${p.id}.${pad.id}`)
@@ -62,7 +62,7 @@ test('every part keeps its generic pads and gains a kind, brand and category', (
     assert.equal(p.brand, 'Generic')
     assert.ok(p.kind && p.category, p.id)
   }
-  assert.deepEqual([...new Set(PARTS.map((p) => p.brand))].sort(), ['GEPRC', 'Generic'])
+  assert.deepEqual([...new Set(PARTS.map((p) => p.brand))].sort(), ['EGIRE', 'GEPRC', 'Generic'])
 })
 
 test('a pad swings to the other side when the part is turned over', () => {
@@ -213,8 +213,8 @@ test('wires follow the side a part faces', () => {
 })
 
 test('parts can be found by brand, kind and words', () => {
-  assert.deepEqual(groupByBrand(PARTS).map((g) => g.brand), ['Generic', 'GEPRC'])
-  assert.equal(findParts(PARTS, { brand: 'GEPRC' }).length, BRAND_PARTS.length)
+  assert.deepEqual(groupByBrand(PARTS).map((g) => g.brand), ['Generic', 'EGIRE', 'GEPRC'])
+  assert.equal(findParts(PARTS, { brand: 'GEPRC' }).length, BRAND_PARTS.filter((p) => p.brand === 'GEPRC').length)
   const escs = findParts(PARTS, { brand: 'GEPRC', category: 'ESCs' }).map((p) => p.id)
   assert.ok(escs.includes(ESC) && escs.includes('geprc-taker-h60'))
   assert.ok(findParts(PARTS, { brand: 'GEPRC', category: 'AIO boards' }).length >= 10)
@@ -226,13 +226,13 @@ test('parts can be found by brand, kind and words', () => {
   assert.equal(findParts(PARTS, { query: 'zzzz' }).length, 0)
 })
 
-test('every GEPRC board has the facts a student needs', () => {
+test('every brand board has the facts a student needs', () => {
   const ids = new Set()
   for (const p of BRAND_PARTS) {
     assert.ok(!ids.has(p.id), `duplicate board ${p.id}`)
     ids.add(p.id)
     assert.ok(p.specs.length >= 2, p.id)
-    assert.ok(p.name.startsWith('GEPRC '), p.id)
+    assert.ok(p.name.startsWith(`${p.brand} `), p.id)
     if (p.kind === 'fc') {
       // a flight controller has its power and ground on the ESC link, and the pads a build needs
       for (const signal of ['bat', 'g', 'm1', 'm2', 'm3', 'm4']) assert.ok(p.pads.some((x) => x.signal === signal), `${p.id} has no ${signal} on its ESC link`)
@@ -321,4 +321,63 @@ test('a build saved before the capacitor moved to the battery pads still opens, 
   const old = { nodes: [{ id: 'esc', type: 'esc', x: 0, y: 0 }, { id: 'cap', type: 'capacitor', x: 0, y: 500 }], wires: [{ id: 'a', a: 'cap:cp', b: 'esc:capp' }, { id: 'b', a: 'cap:cn', b: 'esc:capn' }] }
   const clean = cleanWorkspace(old)
   assert.deepEqual(clean.wires.map((w) => w.b), ['esc:batp', 'esc:batn'])
+})
+
+// what a component, a pad or a mounting hole covers, as { x0, y0, x1, y1 }
+const areaOf = (f) => {
+  if (f.t === 'cap') return { x0: f.x - f.r, y0: f.y - f.r, x1: f.x + f.r, y1: f.y + f.r }
+  if (f.t === 'usb') return ['left', 'right'].includes(f.side) ? { x0: f.x - 13, y0: f.y - 33, x1: f.x + 13, y1: f.y + 33 } : { x0: f.x - 33, y0: f.y - 13, x1: f.x + 33, y1: f.y + 13 }
+  if (f.t === 'title') return { x0: f.x - f.text.length * 3.7, y0: f.y - 10, x1: f.x + f.text.length * 3.7, y1: f.y + 2 }
+  return { x0: f.x, y0: f.y, x1: f.x + f.w, y1: f.y + f.h }
+}
+const padArea = (p) => ({ x0: p.x - (p.size?.[0] ?? 8) / 2, y0: p.y - (p.size?.[1] ?? 12) / 2, x1: p.x + (p.size?.[0] ?? 8) / 2, y1: p.y + (p.size?.[1] ?? 12) / 2 })
+const meet = (a, b) => a.x0 < b.x1 - 0.5 && b.x0 < a.x1 - 0.5 && a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5
+
+test('nothing on a board is drawn on top of anything else', () => {
+  for (const p of [PART_BY_ID.fc, PART_BY_ID.esc, ...BRAND_PARTS]) {
+    const pads = p.pads.filter((x) => onFace(x, false) && !x.plug).map((x) => [`pad ${x.id}`, padArea(x)])
+    const holes = p.art.holes.map(([x, y]) => [`hole ${Math.round(x)},${Math.round(y)}`, { x0: x - 9, y0: y - 9, x1: x + 9, y1: y + 9 }])
+    const parts = p.art.features.filter((f) => f.t !== 'tag').map((f, i) => [`${f.t} ${f.label ?? i}`, areaOf(f)])
+    const all = [...pads, ...holes, ...parts]
+    for (let i = 0; i < all.length; i++) {
+      const [name, a] = all[i]
+      assert.ok(a.x0 >= 0 && a.y0 >= 0 && a.x1 <= p.w && a.y1 <= p.h, `${p.id}: ${name} hangs over the edge`)
+      for (let j = i + 1; j < all.length; j++) assert.equal(meet(a, all[j][1]), false, `${p.id}: ${name} and ${all[j][0]} overlap`)
+    }
+  }
+})
+
+// Our own stack: the ER-H7 on the ER60
+const H7 = 'egire-er-h7'
+const ER60 = 'egire-er60'
+const ownStack = () => ({
+  nodes: [node('bat', 'battery'), node('esc', ER60), node('cap', 'capacitor'), node('fc', H7), node('rx', 'receiver'), node('cam', 'camera'), node('vtx', 'vtx'), node('gps', 'gps'), node('m1', 'motor'), node('m2', 'motor'), node('m3', 'motor'), node('m4', 'motor')],
+  wires: [
+    wire('bat.pos', 'esc.batp'), wire('bat.neg', 'esc.batn'), wire('cap.cp', 'esc.capp'), wire('cap.cn', 'esc.capn'),
+    ...['m1', 'm2', 'm3', 'm4'].flatMap((m) => motorWires(m, m)),
+    ...['GND', 'VBAT', 'M1', 'M2', 'M3', 'M4', 'CURR'].map((n) => wire(`fc.ESC.${n}`, `esc.ESC.${n}`)), wire('fc.ESC.RX4', 'esc.ESC.TLM'),
+    wire('rx.r5', 'fc.B.5V'), wire('rx.rg', 'fc.B.GND'), wire('rx.rt', 'fc.B.RX6'), wire('rx.rr', 'fc.B.TX6'),
+    wire('cam.cpw', 'fc.B.5V-2'), wire('cam.cg', 'fc.B.GND-2'), wire('cam.cv', 'fc.B.CAM'),
+    wire('vtx.vp', 'fc.B.5V-2'), wire('vtx.vg', 'fc.B.GND-2'), wire('vtx.vv', 'fc.B.VTX'),
+    wire('gps.g5', 'fc.GPS.5V'), wire('gps.gg', 'fc.GPS.GND'), wire('gps.gt', 'fc.GPS.RX3'), wire('gps.gr', 'fc.GPS.TX3'),
+  ],
+})
+
+test('our own stack wired as its design says passes every check', () => {
+  const b = ownStack()
+  for (const w of b.wires) for (const end of [w.a, w.b]) {
+    const [n, ...pad] = end.split(':')
+    assert.ok(PART_BY_ID[b.nodes.find((x) => x.id === n).type].pads.some((p) => p.id === pad.join(':')), `no pad ${end}`)
+  }
+  const r = runChecks(b.nodes, b.wires)
+  assert.equal(r.faults, false, JSON.stringify(r.items.filter((i) => i.level === 'critical')))
+  assert.deepEqual(titles(r, 'warn'), [])
+  for (const [goal, ok] of Object.entries(r.goals)) assert.ok(ok, `goal ${goal}`)
+  assert.equal(Object.keys(r.spins).length, 4)
+})
+
+test('the ER-H7 and the ER60 share the pin order of their plug, pin for pin', () => {
+  const order = (id) => PART_BY_ID[id].pads.filter((p) => p.plug === 'ESC').map((p) => p.signal)
+  assert.deepEqual(order(H7), ['g', 'bat', 'm1', 'm2', 'm3', 'm4', 'cur', 'tlm'])
+  assert.deepEqual(order(ER60), order(H7))
 })

@@ -24,6 +24,7 @@ const RAIL = {
   },
   '5v': { badge: '5 V', tone: 'power', carries: '5 volts, regulated.', wire: 'Red wire, 26 to 30 AWG is enough for a small part.' },
   '9v': { badge: '9 V', tone: 'power', carries: '9 volts, regulated, for a video transmitter or camera. Check what the part accepts before joining it.', wire: 'Red wire, 24 to 28 AWG.' },
+  '10v': { badge: '10 V', tone: 'power', carries: '10 volts, regulated, for a digital video unit. Check what the part accepts before joining it.', wire: 'Red wire, 24 to 28 AWG.' },
   '12v': { badge: '12 V', tone: 'power', carries: '12 volts, regulated, for a digital video unit. Check what the part accepts before joining it.', wire: 'Red wire, 24 to 28 AWG.' },
   '3v3': { badge: '3.3 V', tone: 'power', carries: '3.3 volts for the processor and small sensors. Only a tiny load can run from it.', wire: 'Thin wire, 28 to 30 AWG.' },
 }
@@ -73,6 +74,11 @@ const LABELS = {
     wire: 'Thin wire, 26 to 30 AWG.',
     to: 'The negative leg of a 5 V buzzer.',
   },
+  'BZ+': { badge: 'Buzzer positive', tone: 'power', what: 'The 5 V side of the buzzer. The flight controller sounds it by switching the other side, BZ-, to ground.', wire: 'Thin wire, 26 to 30 AWG.', to: 'The positive leg of a 5 V buzzer.' },
+  CAMPWR: { badge: 'Camera power', tone: 'power', what: 'Power for the FPV camera. A solder bridge on the front of the board (CAM PWR) chooses 5 V or 10 V. Until it is bridged, this pad is off.', wire: 'Red wire, 26 to 30 AWG.', to: 'The power wire of the camera, once the bridge matches the voltage the camera takes.' },
+  CAMCTL: { badge: 'Camera menu control', tone: 'signal', what: 'Lets you move through the menu of the camera with the sticks of the radio.', wire: 'Thin signal wire, 28 to 30 AWG.', to: 'The OSD or menu wire of the camera, if it has one.' },
+  PINIO2: { badge: 'Switch output', tone: 'signal', what: 'An output you can turn on and off from a switch on the radio, for example to change between two cameras.', wire: 'Thin signal wire, 28 to 30 AWG.', to: 'The control input of a camera switcher.' },
+  M5: { badge: 'Spare motor signal', tone: 'signal', what: 'A motor signal for a drone with more than four motors, or for a servo.', wire: 'Thin signal wire, 26 to 30 AWG.', to: 'The signal input of the ESC for that motor.' },
   SBUS: {
     badge: 'SBUS receiver input',
     tone: 'data',
@@ -342,7 +348,7 @@ function boardPad(part, pad) {
       ],
     }
   }
-  const info = LABELS[L]
+  const info = LABELS[L] ?? (/^M[5-8]$/.test(L) ? LABELS.M5 : null)
   if (info) {
     return { badge: info.badge, tone: info.tone, title: pad.label, rows: [['What it is', info.what], ['Carries', info.tone === 'data' || info.tone === 'signal' ? 'A small signal, no power.' : 'See the line above.'], ['Wire', info.wire], ['Connect to', info.to]] }
   }
@@ -371,9 +377,15 @@ export function padTip(part, pad) {
 const FC_CHIP = {
   MCU: ['Processor (MCU)', 'The brain of the flight controller. It runs Betaflight: it reads the gyro and the receiver, works out what each motor should do hundreds of times a second and sends that to the ESC.'],
   IMU: ['Gyro (IMU)', 'Measures how fast the drone is turning (and how it is accelerating). The processor corrects the motors against this thousands of times a second to keep the drone steady. It is why the flight controller must be mounted flat and soft.'],
+  OSD: ['On-screen display chip', 'Writes the battery voltage, flight time and warnings on top of the camera picture, so the pilot sees them in the goggles.'],
+  BARO: ['Barometer', 'Measures air pressure. The pressure falls as the drone climbs, so the flight controller can work out its height.'],
+  REG: ['Voltage regulator', 'Turns the battery voltage down to a steady lower one. This board has one for 10 V (the video unit) and one for 5 V (the receiver, the GPS and the processor side).'],
   FLASH: ['Blackbox flash memory', 'Stores the flight log (blackbox) so you can tune the drone afterwards. Nothing to wire.'],
 }
 const ESC_CHIP = ['Processor (MCU)', 'The brain of the ESC. It runs the ESC firmware (BLHeli or AM32): it reads the four motor signals from the flight controller and switches the power stages at the right moment for each motor.']
+
+const DRIVER_CHIP = ['Gate driver', 'One for each motor. The processor gives a tiny signal; the gate driver turns it into the strong, quick push that switches the big power transistors on and off.']
+const SENSOR_CHIP = ['Current sensor', 'Measures the tiny voltage across the shunt, the thick metal strip beside it, and turns it into the current reading on the CURR pin.']
 
 const FEATURES = {
   fet: ['Power stage (MOSFETs)', 'Each motor has its own set of power transistors. They switch the battery current to the three motor pads thousands of times a second, which is what makes the motor spin. They carry the motor current and get warm, so give the ESC airflow.'],
@@ -392,6 +404,7 @@ const GROUPS = {
   CAM: ['Camera group', 'Three pads for the analog FPV camera: video, ground and 5 V power.'],
   VTX: ['Video transmitter group', 'Pads for the video transmitter: the picture out, ground, and the supply voltage for it.'],
   DJI: ['Digital video unit port', 'The plug for a digital video unit: power, ground and its serial data, plus an SBUS input where the board has one.'],
+  HD: ['Digital video unit port', 'The plug for a digital video unit: 10 V, ground, its serial data, and an SBUS input on RX5.'],
   LED: ['LED group', 'Ground, 5 V and the data line for an addressable LED strip.'],
   BUZZER: ['Buzzer group', 'Ground, 5 V and the negative side of a buzzer.'],
   GPS: ['GPS group', 'Power, ground, serial data and the I2C lines for a GPS and compass module.'],
@@ -404,6 +417,8 @@ export function featureTip(key, part) {
   let found = null
   if (type === 'chip') {
     if (part.kind === 'esc' && name === 'MCU') found = ESC_CHIP
+    else if (name === 'DRIVER') found = DRIVER_CHIP
+    else if (name === 'SENSOR') found = SENSOR_CHIP
     else if (FC_CHIP[name]) found = FC_CHIP[name]
   } else if (type === 'group') {
     const g = GROUPS[name] ?? GROUPS[name.replace(/\d+$/, '')]

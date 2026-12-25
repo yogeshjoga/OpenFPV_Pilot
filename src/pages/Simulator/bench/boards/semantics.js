@@ -11,7 +11,7 @@
 /** The same pad is printed in different ways on different boards. This is the name every other rule uses. */
 export function canon(label) {
   const L = label.toUpperCase().replace(/\s+/g, '')
-  const alias = { G: 'GND', '4V5': '5V', '3.3V': '3V3', VBAT: 'BAT', VSW: 'BAT', 'BAT+': 'BAT', 'BAT-': 'GND', CR: 'CUR', 'S.B': 'SBUS', VI: 'CAM', VO: 'VTX' }
+  const alias = { G: 'GND', '4V5': '5V', '3.3V': '3V3', VBAT: 'BAT', VSW: 'BAT', 'BAT+': 'BAT', 'BAT-': 'GND', CR: 'CUR', CURR: 'CUR', 'S.B': 'SBUS', VI: 'CAM', VO: 'VTX' }
   if (alias[L]) return alias[L]
   const uart = /^([TR])X(\d)$/.exec(L)
   return uart ? `${uart[1]}${uart[2]}` : L
@@ -25,6 +25,7 @@ export function semantics(label, { kind, group }) {
   else if (L === 'BAT') out.rail = 'vbat'
   else if (L === '5V') Object.assign(out, { rail: '5v' }, source ? { source: true } : {})
   else if (L === '9V') Object.assign(out, { rail: '9v' }, source ? { source: true } : {})
+  else if (L === '10V') Object.assign(out, { rail: '10v' }, source ? { source: true } : {})
   else if (L === '12V') Object.assign(out, { rail: '12v' }, source ? { source: true } : {})
   else if (L === '3V3') Object.assign(out, { rail: '3v3' }, source ? { source: true } : {})
   else if (L === 'CAM') out.video = 'cam-in'

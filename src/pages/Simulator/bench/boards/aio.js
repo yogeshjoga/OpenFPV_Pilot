@@ -1,6 +1,6 @@
-// An all-in-one board: flight controller and 4-in-1 ESC on one board. Its pads are given in millimetres from the top left
-// corner of the board as the manual draws it, so they are easy to read off the picture.
-import { joinByLabel, mm, part } from './build.js'
+// An all-in-one board: flight controller and 4-in-1 ESC on one board. Its pads are given edge by edge, in
+// the order the manual shows them.
+import { joinByLabel, part } from './build.js'
 import { semantics } from './semantics.js'
 
 const dedupe = () => {
@@ -12,74 +12,64 @@ const dedupe = () => {
   }
 }
 
-/** A row of signal pads: P('R4 T4 5V G', x, y, dx, dy) puts the first at (x, y) and each next one (dx, dy) further on. */
-export const P = (labels, x, y, dx = 2, dy = 0) => labels.trim().split(/\s+/).map((label, i) => ({ t: 'signal', label, x: x + i * dx, y: y + i * dy, pitch: Math.hypot(dx, dy) }))
+/**
+ * All-in-one boards are drawn a little larger than the stack boards (12 pixels to the millimetre instead of 9): they carry the
+ * pads of two boards on one, and at this size every pad has room for its name and none has to sit on a mounting hole.
+ */
+export const AIO_MM = 12
+const px = (v) => Math.round(v * AIO_MM)
 
-/** The three pads of one motor output. `dir` is 'h' for a row of pads along the top or bottom, 'v' for a column down a side. */
-export const M = (name, x, y, step, dir = 'h') => [0, 1, 2].map((i) => ({ t: 'motor', label: name, index: i, x: dir === 'h' ? x + i * step : x, y: dir === 'h' ? y : y + i * step, dir }))
-
-/** The same pads on a board of a different size: positions are stretched, so one layout serves boards of one family. */
-export const scaled = (pads, sx, sy = sx) => pads.flat().map((p) => ({ ...p, x: p.x * sx, y: p.y * sy, pitch: p.pitch ? p.pitch * Math.min(sx, sy) : p.pitch }))
-
-/** The two big battery pads. */
-export const BAT = (plus, minus) => [
-  { t: 'bat', id: 'batp', label: 'BAT+', x: plus[0], y: plus[1] },
-  { t: 'bat', id: 'batn', label: 'BAT-', x: minus[0], y: minus[1] },
-]
-
+const MOTOR = 34 // along the edge, for each of the three pads of a motor output
+const ROW = 20 // along the edge, for each row of signal pads
+const BATTERY = 44 // along the edge, for each battery pad
+const USB = 72
+const DEPTH = [12, 32] // how far in from the edge the outer and the inner signal pad sit
 
 /**
  * Pads laid out along the four edges of the board, in the order a clock goes round it: along the top from left to right, down
- * the right edge, along the bottom from right to left, up the left edge. Each edge lists what sits along it:
+ * the right edge, along the bottom from right to left, up the left edge. An edge starts and ends clear of the mounting holes.
+ * Each edge lists what sits along it:
  *   { motor: 'M3' }                three pads of one motor output
  *   { pads: ['5V G', 'R2 T2'] }    rows of signal pads, one or two to a row (outer first, '-' for an empty place)
- *   { bat: true }                  the two big battery pads
- *   { usb: 9 }                     room for the USB port (the length it takes, in mm)
- *   { gap: 3 } or { grow: true }   empty space, a fixed length or whatever is left
+ *   { bat: '+-' }                  the two big battery pads, in the order they come ('+-' or '-+')
+ *   { usb: true }                  the USB port
+ *   { grow: true }                 empty space: whatever is left
  */
-export function onEdges(edges, wmm, hmm) {
-  const MARGIN = 2
-  const MOTOR = 3.6
-  const ROW = 2.1
-  const DEPTH = [1.8, 4.3]
+export function onEdges(edges, w, h, corner) {
   const out = []
   let usb = null
   for (const edge of ['top', 'right', 'bottom', 'left']) {
     const items = edges[edge] ?? []
-    const len = edge === 'top' || edge === 'bottom' ? wmm : hmm
-    const size = (it) => (it.motor ? 3 * MOTOR : it.pads ? it.pads.length * ROW : it.bat ? 8.8 : it.usb ?? it.gap ?? 0)
-    const fixed = items.reduce((n, it) => n + (it.grow ? 0 : size(it)), 0)
+    const flat = edge === 'top' || edge === 'bottom'
+    const len = flat ? w : h
+    const size = (it) => (it.motor ? 3 * MOTOR : it.pads ? it.pads.length * ROW : it.bat ? 2 * BATTERY : it.usb ? USB : 0)
+    const fixed = items.reduce((n, it) => n + size(it), 0)
     const grows = items.filter((it) => it.grow).length
-    const share = grows ? Math.max(0, (len - 2 * MARGIN - fixed) / grows) : 0
-    const at = (s, depth) => ({ top: [s, depth], right: [wmm - depth, s], bottom: [wmm - s, hmm - depth], left: [depth, hmm - s] })[edge]
-    let c = MARGIN
+    const share = grows ? Math.max(0, (len - 2 * corner - fixed) / grows) : 0
+    const at = (s, depth) => ({ top: [s, depth], right: [w - depth, s], bottom: [w - s, h - depth], left: [depth, h - s] })[edge].map(Math.round)
+    let c = corner
     for (const it of items) {
       if (it.grow) c += share
       else if (it.motor) {
         for (let i = 0; i < 3; i++) {
-          const [x, y] = at(c + MOTOR / 2 + i * MOTOR, 0.7)
-          out.push({ t: 'motor', label: it.motor, index: i, x, y, dir: edge === 'top' || edge === 'bottom' ? 'h' : 'v' })
+          const [x, y] = at(c + MOTOR / 2 + i * MOTOR, 13)
+          out.push({ t: 'motor', label: it.motor, index: i, x, y, dir: flat ? 'h' : 'v' })
         }
-        c += 3 * MOTOR
       } else if (it.pads) {
         it.pads.forEach((row, r) => {
           row.trim().split(/\s+/).forEach((label, k) => {
             if (label === '-') return
             const [x, y] = at(c + ROW / 2 + r * ROW, DEPTH[k])
-            out.push({ t: 'signal', label, x, y, pitch: ROW })
+            out.push({ t: 'signal', label, x, y })
           })
         })
-        c += it.pads.length * ROW
       } else if (it.bat) {
-        ;[['batp', 'BAT+'], ['batn', 'BAT-']].forEach(([id, label], i) => {
-          const [x, y] = at(c + 2.2 + i * 4.4, 2.4)
-          out.push({ t: 'bat', id, label, x, y })
+        ;[...it.bat].forEach((sign, i) => {
+          const [x, y] = at(c + BATTERY / 2 + i * BATTERY, 25)
+          out.push({ t: 'bat', id: sign === '+' ? 'batp' : 'batn', label: `BAT${sign}`, x, y, dir: flat ? 'h' : 'v' })
         })
-        c += 8.8
-      } else if (it.usb) {
-        usb = [edge, edge === 'top' ? c + it.usb / 2 : edge === 'bottom' ? wmm - c - it.usb / 2 : edge === 'right' ? c + it.usb / 2 : hmm - c - it.usb / 2]
-        c += it.usb
-      } else c += it.gap ?? 0
+      } else if (it.usb) usb = { side: edge, at: at(c + USB / 2, 17) }
+      c += size(it)
     }
   }
   return { pads: out, usb }
@@ -89,20 +79,20 @@ export function onEdges(edges, wmm, hmm) {
  * spec: {
  *   id, brand, model, blurb, specs: [], source,
  *   mm: [35, 34.3], mount: 25.5, mcu: 'STM32F722',
- *   usb: [side, along in mm],           'top' | 'bottom' | 'left' | 'right'
- *   pads: [...P(...), ...M(...), ...BAT(...)]
+ *   edges: { top, right, bottom, left }                what sits along each edge, see onEdges
  * }
  */
 export function aioBoard(o) {
-  const [wmm, hmm] = o.mm
-  const w = mm(wmm)
-  const h = mm(hmm)
-  const laid = o.edges ? onEdges(o.edges, wmm, hmm) : null
+  const w = px(o.mm[0])
+  const h = px(o.mm[1])
+  const hx = Math.round((w - px(o.mount)) / 2)
+  const hy = Math.round((h - px(o.mount)) / 2)
+  const corner = Math.max(hx, hy) + 12
+  const laid = onEdges(o.edges, w, h, corner)
   const id = dedupe()
-  const pads = (laid ? laid.pads : o.pads).flat().map((p) => {
-    const x = mm(p.x)
-    const y = mm(p.y)
-    if (p.t === 'bat') return { id: p.id, label: p.label, x, y, shape: 'pad', size: [46, 32], big: true, tin: true, hit: 30, ...semantics(p.label, { kind: 'aio', group: 'BAT' }) }
+  const pads = laid.pads.map((p) => {
+    const { x, y } = p
+    if (p.t === 'bat') return { id: p.id, label: p.label, x, y, shape: 'pad', size: p.dir === 'h' ? [40, 40] : [42, 40], big: true, tin: true, hit: 30, ...semantics(p.label, { kind: 'aio', group: 'BAT' }) }
     if (p.t === 'motor') {
       return {
         id: `${p.label.toLowerCase()}${'abc'[p.index]}`,
@@ -110,21 +100,31 @@ export function aioBoard(o) {
         x,
         y,
         shape: 'pad',
-        size: p.dir === 'h' ? [30, 17] : [17, 30],
-        hit: 17,
+        size: p.dir === 'h' ? [30, 20] : [20, 30],
+        hit: 18,
         motor: { group: p.label, index: p.index },
       }
     }
-    const size = Math.max(14, Math.min(18, Math.floor(p.pitch * 9 - 2)))
-    return { id: id(p.label), label: p.label, x, y, shape: 'pad', size: [size, size], hit: 15, group: 'PADS', ...semantics(p.label, { kind: 'aio', group: 'PADS' }) }
+    return { id: id(p.label), label: p.label, x, y, shape: 'pad', size: [17, 17], hit: 15, group: 'PADS', ...semantics(p.label, { kind: 'aio', group: 'PADS' }) }
   })
-  const hx = (w - mm(o.mount)) / 2
-  const hy = (h - mm(o.mount)) / 2
-  const [usbSide, usbAt] = o.usb ?? laid?.usb ?? ['top', wmm / 2]
-  const along = mm(usbAt)
-  const usbXY = { top: [along, 18], bottom: [along, h - 18], left: [18, along], right: [w - 18, along] }[usbSide]
-  const cx = w * 0.45
-  const cy = h * 0.44
+
+  // The components fill what the pads, the USB port and the mounting holes leave free: the processor in the middle, a power
+  // stage towards each corner (one for each motor), and the smaller parts between them in line with the processor.
+  const usb = laid.usb
+  const deep = (side) => {
+    const reach = pads.map((p) => ({ left: p.x < 60 && p.x + p.size[0] / 2, right: p.x > w - 60 && w - p.x + p.size[0] / 2, top: p.y < 60 && p.y + p.size[1] / 2, bottom: p.y > h - 60 && h - p.y + p.size[1] / 2 })[side] || 0)
+    return Math.max(corner - 2, usb?.side === side ? 34 : 0, ...reach) + 8
+  }
+  const x0 = Math.max(deep('left'), deep('right'))
+  const y0 = Math.max(deep('top'), deep('bottom'))
+  const cx = w / 2
+  const cy = h / 2
+  const x1 = w - x0
+  const y1 = h - y0
+  const fet = { w: 64, h: 44 }
+  const chip = 84
+  const side = (x0 + cx - chip / 2) / 2 // the middle of the gap between the pads and the processor
+  const row = y0 + fet.h / 2
   return part({
     id: o.id,
     kind: 'aio',
@@ -146,20 +146,22 @@ export function aioBoard(o) {
       kind: 'aio',
       title: o.model,
       holes: [[hx, hy], [w - hx, hy], [hx, h - hy], [w - hx, h - hy]],
-      radius: 14,
+      radius: 16,
       features: [
-        { t: 'chip', x: cx - 34, y: cy - 34, w: 68, h: 68, die: true, label: o.mcu },
-        { t: 'coil', x: cx - 70, y: cy + 52, w: 44, h: 44 },
-        { t: 'cap', x: cx + 40, y: cy + 74, r: 12 },
-        { t: 'fet', x: w * 0.3, y: 44, w: 60, h: 40 },
-        { t: 'fet', x: w * 0.3, y: h - 84, w: 60, h: 40 },
-        { t: 'fet', x: w - 110, y: cy - 50, w: 40, h: 60 },
-        { t: 'usb', x: usbXY[0], y: usbXY[1], side: usbSide },
-        { t: 'title', x: cx, y: cy + 78, text: 'GEPRC', sub: false },
+        { t: 'chip', x: cx - chip / 2, y: cy - chip / 2, w: chip, h: chip, label: o.mcu },
+        { t: 'fet', x: x0, y: y0, ...fet },
+        { t: 'fet', x: x1 - fet.w, y: y0, ...fet },
+        { t: 'fet', x: x0, y: y1 - fet.h, ...fet },
+        { t: 'fet', x: x1 - fet.w, y: y1 - fet.h, ...fet },
+        { t: 'chip', x: side - 18, y: cy - 18, w: 36, h: 36, label: 'IMU' },
+        { t: 'coil', x: w - side - 19, y: cy - 19, w: 38, h: 38 },
+        { t: 'chip', x: cx - 23, y: row - 14, w: 46, h: 28, label: o.specs.some((s) => /blackbox/.test(s)) ? 'FLASH' : 'OSD' },
+        ...(usb ? [{ t: 'usb', x: usb.at[0], y: usb.at[1], side: usb.side }] : []),
+        { t: 'title', x: cx, y: h - row + 4, text: o.brand ?? 'GEPRC', sub: false },
       ],
       backFeatures: [
-        { t: 'ghost', x: cx - 34, y: cy - 34, w: 68, h: 68 },
-        { t: 'title', x: cx, y: cy + 78, text: 'BOTTOM', sub: false },
+        { t: 'ghost', x: cx - chip / 2, y: cy - chip / 2, w: chip, h: chip },
+        { t: 'title', x: cx, y: h - row + 4, text: 'BOTTOM', sub: false },
       ],
     },
   })

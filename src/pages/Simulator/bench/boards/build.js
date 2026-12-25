@@ -39,7 +39,7 @@ export function frontPins(front, { w, h, kind }) {
     const groups = (front[edge] ?? []).map(([group, labels]) => [group, names(labels)])
     if (!groups.length) continue
     const count = groups.reduce((n, [, l]) => n + l.length, 0)
-    const room = spec.len - 88 - (groups.length - 1) * GAP
+    const room = spec.len - (count > 12 ? 92 : 88) - (groups.length - 1) * GAP
     const pitch = Math.max(14, Math.min(PITCH, room / Math.max(1, count - 1)))
     const span = (count - 1) * pitch + (groups.length - 1) * GAP
     let c = (spec.len - span) / 2
