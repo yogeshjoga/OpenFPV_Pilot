@@ -327,7 +327,7 @@
   align-content: start;
   padding: var(--space-5);
   line-height: 1.6;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
   background: var(--color-sky);
   border-radius: var(--radius-lg);
 }
