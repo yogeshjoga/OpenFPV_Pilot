@@ -43,5 +43,6 @@ test('every page is sent with the protection headers', () => {
     assert.match(h['Content-Security-Policy'], /object-src 'none'/, path)
   }
   const scripts = sent('/')['Content-Security-Policy'].match(/script-src ([^;]*)/)[1]
+  assert.ok(scripts.includes('https://static.cloudflareinsights.com'), 'the visitor counter Cloudflare adds to the live pages')
   assert.ok(!scripts.includes("'unsafe-inline'") && !scripts.includes("'unsafe-eval'"), 'pages run only our own script files')
 })
