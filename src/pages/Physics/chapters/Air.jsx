@@ -166,7 +166,7 @@ function PropWashLab() {
     <Lab
       title="Prop wash: falling into your own air"
       clock={clock}
-      everyday={{ art: 'ev_sand', alt: 'A person walks up a sand dune while the sand slides down under the feet', title: 'Walking up loose sand', text: 'You push your foot down, but the sand is already sliding away under it. You work hard and hardly climb.', drone: 'A propeller pushes on air. Drop straight down and the drone falls into air it has just thrown down. That air is already moving away, so the propellers lose their grip.' }}
+      everyday={{ art: 'ev_dune', alt: 'A person walks up a sand dune while the sand slides down under the feet', title: 'Walking up loose sand', text: 'You push your foot down, but the sand is already sliding away under it. You work hard and hardly climb.', drone: 'A propeller pushes on air. Drop straight down and the drone falls into air it has just thrown down. That air is already moving away, so the propellers lose their grip.' }}
       guide={[
         { do: 'Hover', see: 'Calm air comes in at the top and a clean stream leaves at the bottom. The drone is steady.', run: () => { setDescent(0); setForward(0); setGrams(700) } },
         { do: 'Come down gently: 2 m/s', see: 'The stream still gets away below. This is how to land.', run: () => { setDescent(2); setForward(0) } },
