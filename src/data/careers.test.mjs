@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, statSync } from 'node:fs'
 import { AREAS, FIELDS, NEWS, PATH } from './careers.js'
+import { PHOTOS } from './photos.js'
 import { BROCHURES, GRADE_BROCHURES } from './brochures.js'
 
 const inPublic = (path) => new URL(`../../public${path}`, import.meta.url)
@@ -20,6 +21,17 @@ test('every news item names its paper, a real date and a secure link, and is in 
   }
   assert.equal(new Set(NEWS.map((n) => n.url)).size, NEWS.length)
   for (const [id] of AREAS.slice(1)) assert.ok(NEWS.some((n) => n.area === id), `${id} has news`)
+})
+
+test('every news item has its own picture, with a description and a credit', () => {
+  for (const n of NEWS) {
+    const p = PHOTOS[n.pic]
+    assert.ok(p, `${n.title}: ${n.pic}`)
+    assert.ok(existsSync(inPublic(p.src)), p.src)
+    assert.ok(n.alt, n.title)
+    assert.ok(p.by && (p.model || (p.licence && p.page)), `credit for ${n.pic}`)
+  }
+  assert.equal(new Set(NEWS.map((n) => n.pic)).size, NEWS.length)
 })
 
 test('every brochure can be downloaded, and its size is written correctly', () => {

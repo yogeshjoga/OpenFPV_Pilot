@@ -175,10 +175,46 @@
 .cuttings li {
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 4;
+  grid-row: span 5;
   gap: var(--space-2);
-  padding-top: var(--space-4);
-  border-top: 2px solid var(--color-text-primary);
+}
+
+.thumb {
+  margin: 0 0 var(--space-2);
+}
+
+.thumb a {
+  display: block;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--color-sky);
+  border-radius: var(--radius-md);
+}
+
+/* faces sit near the top of a photo */
+.thumb img[data-at='top'] {
+  object-position: 50% 15%;
+}
+
+.thumb img[data-model] {
+  padding: var(--space-3);
+  object-fit: contain;
+}
+
+.thumb figcaption {
+  margin-top: var(--space-1);
+  line-height: 1.4;
+}
+
+.thumb figcaption a {
+  font-weight: var(--font-normal);
+  color: var(--color-text-secondary);
 }
 
 .paper {
@@ -204,7 +240,7 @@
   color: var(--color-text-secondary);
 }
 
-.cuttings a {
+.report {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);

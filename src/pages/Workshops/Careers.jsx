@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { AREAS, FIELDS, NEWS, PATH } from '@data/careers'
+import { PHOTOS } from '@data/photos'
+import { Credit } from '@components/lesson/Photo'
 import styles from './Careers.module.css'
 
 const picture = (name) => `/academy/${name}.webp`
@@ -52,14 +54,20 @@ export function News() {
         <ul className={styles.cuttings}>
           {items.map((n) => (
             <li key={n.url}>
+              <figure className={styles.thumb}>
+                <a href={n.url} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
+                  <img src={PHOTOS[n.pic].src} width={PHOTOS[n.pic].w} height={PHOTOS[n.pic].h} alt={n.alt} data-at={n.at} data-model={PHOTOS[n.pic].model} loading="lazy" decoding="async" />
+                </a>
+                <figcaption><Credit id={n.pic} /></figcaption>
+              </figure>
               <p className={styles.paper}><b>{n.paper}</b><time dateTime={n.date}>{day(n.date)}</time></p>
               <h3>{n.title}</h3>
               <p>{n.text}</p>
-              <a href={n.url} target="_blank" rel="noopener noreferrer" aria-label={`Read the report in ${n.paper}: ${n.title}`}>Read the report <ExternalLink size={15} aria-hidden="true" /></a>
+              <a className={styles.report} href={n.url} target="_blank" rel="noopener noreferrer" aria-label={`Read the report in ${n.paper}: ${n.title}`}>Read the report <ExternalLink size={15} aria-hidden="true" /></a>
             </li>
           ))}
         </ul>
-        <p className={styles.note}>These are short summaries in our own words. Investment and job numbers are goals and estimates from the reports, not promises. The people and organisations named here have no connection with EGIRE Robotics.</p>
+        <p className={styles.note}>These are short summaries in our own words. The photos show the person, place or subject and are not from the reports. Investment and job numbers are goals and estimates from the reports, not promises. The people and organisations named here have no connection with EGIRE Robotics.</p>
       </div>
     </section>
   )

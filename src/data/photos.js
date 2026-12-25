@@ -1,5 +1,5 @@
 // Real photos used in the Academy lessons, all free to reuse. Who took each one, its licence and the page it came from.
-// Most are from Wikimedia Commons, checked on 25 December 2026. They were made smaller and saved as WebP; nothing else was changed.
+// Most are from Wikimedia Commons, checked on 25 December 2026. They were made smaller and saved as WebP; the ones marked "cropped" were also cut to size.
 // Add a photo only when its licence allows it, and always with its credit: makers' own product photos are not free to use.
 export const PHOTOS = {
   agri: { src: '/academy/photos/agri.webp', w: 1200, h: 800, by: 'Governo do Estado de São Paulo', licence: 'CC BY 2.0', page: 'https://commons.wikimedia.org/wiki/File:Agrishow_(52865510874).jpg' },
@@ -44,8 +44,20 @@ export const PHOTOS = {
   milkingRobot: { src: '/academy/photos/milkingRobot.webp', w: 1200, h: 800, by: 'Anoek2012', licence: 'CC BY-SA 3.0', page: 'https://commons.wikimedia.org/wiki/File:Melkrobot2.JPG' },
   robotTractors: { src: '/academy/photos/robotTractors.webp', w: 1200, h: 800, by: 'ASIrobots', licence: 'CC BY-SA 3.0', page: 'https://commons.wikimedia.org/wiki/File:Autonomous_compact_tractors_in_a_Texas_vineyard,_Nov_2012.jpg' },
   turtlebot: { src: '/academy/photos/turtlebot.webp', w: 1200, h: 900, by: 'Raymond "Peaceray" Leonard', licence: 'CC BY 3.0', page: 'https://commons.wikimedia.org/wiki/File:XBox_Kinect_robot_that_follows_people_2011_SM_Maker_Faire.JPG' },
+  // used with the news on the Programs page. The newspapers' own photos are not free to use, so these show the same people, places or subjects.
+  civilAviation: { src: '/academy/photos/civilAviation.webp', w: 960, h: 789, by: 'Ministry of Civil Aviation, Government of India', licence: 'GODL-India', page: 'https://commons.wikimedia.org/wiki/File:The_Union_Minister_for_Civil_Aviation,_Shri_Kinjarapu_Ram_Mohan_Naidu_addressing_at_the_WINGS_INDIA_2025_A_Curtain_Raiser,_on_May_23,_2025.jpg' },
+  chiefMinister: { src: '/academy/photos/chiefMinister.webp', w: 960, h: 540, by: 'Jimmyreditfine', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Chief_minister_Chandrababu_Naidu_with_Navy_officers_at_Visakhapatnam.jpg' },
+  lokesh: { src: '/academy/photos/lokesh.webp', w: 960, h: 640, by: 'Saiphani02', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Session_on_Transforming_Ideas_into_Global_Impact_at_CII_30th_Partnership_Summit,_Visakhapatnam_11.jpg' },
+  quantum: { src: '/academy/photos/quantum.webp', w: 960, h: 720, by: 'RuinDig/Yuki Uchida', licence: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Japan-Mobility-Show-2025-RuinDig_0573.jpg' },
+  elephants: { src: '/academy/photos/elephants.webp', w: 960, h: 540, by: 'Sam88552', licence: 'CC BY-SA 4.0, cropped', page: 'https://commons.wikimedia.org/wiki/File:Group_of_Indian_elephants.jpg' },
+  mantralaya: { src: '/academy/photos/mantralaya.webp', w: 960, h: 720, by: 'Karthik Nadar', licence: 'CC BY-SA 3.0', page: 'https://commons.wikimedia.org/wiki/File:Mantralaya,_Mumbai1.JPG' },
+  droneTest: { src: '/academy/photos/droneTest.webp', w: 960, h: 448, by: 'Nambi2015', licence: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:MedCOPTER_X4.jpg' },
+  soldiersNano: { src: '/academy/photos/soldiersNano.webp', w: 960, h: 640, by: 'Ministry of Defence (Army), Government of India', licence: 'GODL-India', page: 'https://commons.wikimedia.org/wiki/File:Troops_of_the_Indian_Army_and_the_Australian_Army_exchanged_their_expertise_in_the_employment_of_cutting_edge_drone_technology_including_nanodrones_in_combat_during_AustraHind_2022_01.jpg' },
+  soldiersDrone: { src: '/academy/photos/soldiersDrone.webp', w: 960, h: 640, by: 'Ministry of Defence (Army), Government of India', licence: 'GODL-India', page: 'https://commons.wikimedia.org/wiki/File:Troops_of_the_Indian_Army_and_the_Australian_Army_exchanged_their_expertise_in_the_employment_of_cutting_edge_drone_technology_including_nanodrones_in_combat_during_AustraHind_2022_03.jpg' },
+  paddySprayClose: { src: '/academy/photos/paddySprayClose.webp', w: 960, h: 540, by: 'Shreesha Sharma', licence: 'CC BY-SA 4.0, cropped', page: 'https://commons.wikimedia.org/wiki/File:Agricultural_drone_spraying_on_paddy_field.jpg' },
   // our own
   tinywhoop: { src: '/academy/photos/tinywhoop.webp', w: 1000, h: 750, by: 'EGIRE Robotics' },
   quad: { src: '/academy/hero_quad.webp', w: 1400, h: 729, by: 'EGIRE Robotics', model: true },
+  airAmbulance: { src: '/academy/job_air.webp', w: 900, h: 616, by: 'EGIRE Robotics', model: true },
   longRange: { src: '/academy/long_range.webp', w: 900, h: 600, by: 'EGIRE Robotics', model: true },
 }
