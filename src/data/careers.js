@@ -321,6 +321,31 @@ export const NEWS = [
 ]
 export const AREAS = [['all', 'All news'], ['ap', 'Andhra Pradesh'], ['states', 'Other states'], ['forces', 'Army and police'], ['farm', 'Farming'], ['air', 'Air taxis']]
 
+// What is planned for the coming years. Each fact and number was read at its source; `by` names it and `url` opens it.
+const AP_POLICY = 'https://apdti.in/wp-content/uploads/2024/11/AP-Drone-Policy-4.0-2024-29-G.O.Ms_.-No.-18-dt.-19-11-2024.pdf'
+const PIB = 'https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/feb/doc2026217793801.pdf'
+export const COMING = [
+  { id: 'centres', picture: 'build_lab', title: 'Centres to invent and test', work: 'Work for researchers, engineers, test pilots and trainers', facts: [
+    { text: 'A military drone technology hub opened at IIT Kanpur, with ₹500 crore to begin.', by: 'Daily Pioneer', url: 'https://dailypioneer.com/uttar-pradesh/rajnath-singh-inaugurates-national-military-drone-hub-iit-kanpur' },
+    { text: 'Andhra Pradesh plans 50 drone centres in engineering colleges, ITIs and polytechnics.', by: 'Andhra Pradesh Drone Policy', url: AP_POLICY },
+  ] },
+  { id: 'factories', picture: 'wb_bench', title: 'Factories to build', work: 'Work for assembly, electronics, quality and design teams', facts: [
+    { text: 'A drone factory opened in Noida. The region expects over 5,000 job opportunities.', by: 'News On AIR', url: 'https://www.newsonair.gov.in/up-drone-manufacturing-company-inaugurated-in-noida/' },
+    { text: 'A Bengaluru maker wants to go from about 25 drones a month to 500 within a year.', by: 'Defence Star', url: 'https://www.defencestar.in/military/army/gopalan-aerospace-opens-new-manufacturing-line-in-bengaluru-targets-20-fold-increase-in-drone-output/13075/' },
+  ] },
+  { id: 'users', picture: 'job_farm', title: 'People who use them', work: 'Work for pilots, map makers, repair shops and service owners', facts: [
+    { text: 'India had 38,575 registered drones and 39,890 certified pilots in February 2026.', by: 'Press Information Bureau', url: PIB },
+    { text: 'Drones have mapped 3.28 lakh villages, and the tax on drones is down to 5%.', by: 'Press Information Bureau', url: PIB },
+  ] },
+]
+// In order of time. The groups overlap, so nothing on the page adds them up.
+export const FORECASTS = [
+  { when: 'By 2027', jobs: '25,000', who: 'Gujarat', what: 'The goal of its five-year drone policy from 2022', by: 'The News Mill (ANI)', url: 'https://thenewsmill.com/2026/12/indias-global-drone-summit-2027-focuses-on-indigenous-innovation/' },
+  { when: 'By 2029', jobs: '40,000', who: 'Andhra Pradesh', what: 'Its policy goal: 15,000 direct jobs and 25,000 around them, such as repair', by: 'Andhra Pradesh Drone Policy', url: AP_POLICY },
+  { when: 'By 2033', jobs: '2 lakh+', who: 'Adecco India', what: 'A forecast for drones, aircraft and space companies together', by: 'The Hans India', url: 'https://www.thehansindia.com/business/indias-space-tech-industry-to-add-over-2l-jobs-by-2033-report-1030828' },
+  { when: 'Coming years', jobs: '5 lakh', who: 'World Economic Forum', what: 'A 2022 estimate, if drones become normal in Indian farming', by: 'Daily Excelsior (PTI)', url: 'https://www.dailyexcelsior.com/drones-can-help-create-usd-100-bn-gdp-boost-lakhs-of-jobs-in-india-wef-report/' },
+]
+
 // From the first day to the first job application. `where` is the program that teaches it.
 export const PATH = [
   { id: 'understand', picture: 'four_forces', title: 'Understand it', text: 'What keeps a drone in the air, what each part does and where you may fly.', where: 'In all three grades' },

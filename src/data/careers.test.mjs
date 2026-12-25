@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, statSync } from 'node:fs'
-import { AREAS, FIELDS, GOALS, GROUPS, NEWS, PATH, RUSH, SHOWN_JOBS } from './careers.js'
+import { AREAS, COMING, FIELDS, FORECASTS, GOALS, GROUPS, NEWS, PATH, RUSH, SHOWN_JOBS } from './careers.js'
 import { PHOTOS } from './photos.js'
 import { BROCHURES, GRADE_BROCHURES } from './brochures.js'
 
@@ -36,6 +36,14 @@ test('each goal in the highlight comes from a news item, with the same number in
     assert.ok(`${item.title} ${item.text}`.replace('one lakh', '1 lakh').includes(number), g.number)
   }
   assert.equal(RUSH.flatMap((r) => r.steps).filter((s) => s.here).length, 1)
+})
+
+test('every plan and forecast names its source and links to it', () => {
+  for (const c of COMING) assert.ok(existsSync(inPublic(`/academy/${c.picture}.webp`)), c.picture)
+  for (const x of [...COMING.flatMap((c) => c.facts), ...FORECASTS]) {
+    assert.ok(x.by && /^https:\/\//.test(x.url), x.text ?? x.who)
+    assert.ok(!x.what?.endsWith('.'), `${x.who}: the page adds the full stop`)
+  }
 })
 
 test('every news item names its paper, a real date and a secure link, and is in a list', () => {

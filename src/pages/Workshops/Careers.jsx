@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ExternalLink, Pause, Play } from 'lucide-react'
-import { AREAS, FIELDS, GOALS, GROUPS, NEWS, PATH, RUSH, SHOWN_JOBS } from '@data/careers'
+import { AREAS, COMING, FIELDS, FORECASTS, GOALS, GROUPS, NEWS, PATH, RUSH, SHOWN_JOBS } from '@data/careers'
 import { PHOTOS } from '@data/photos'
 import { Credit } from '@components/lesson/Photo'
 import styles from './Careers.module.css'
@@ -163,6 +163,40 @@ export function Early() {
   )
 }
 
+function Source({ by, url }) {
+  return <a href={url} target="_blank" rel="noopener noreferrer">{by} <ExternalLink size={13} aria-hidden="true" /></a>
+}
+
+// Centres, factories and users: where the next jobs come from, and what governments and reports expect.
+function Coming() {
+  return (
+    <div className={styles.coming}>
+      <h3 className={styles.comingTitle}>Where the next jobs come from</h3>
+      <ul className={styles.sources}>
+        {COMING.map((c) => (
+          <li key={c.id}>
+            <img src={picture(c.picture)} alt="" loading="lazy" decoding="async" />
+            <h4>{c.title}</h4>
+            {c.facts.map((x) => <p key={x.text}>{x.text} <Source {...x} /></p>)}
+            <p className={styles.workFor}>{c.work}</p>
+          </li>
+        ))}
+      </ul>
+      <h3 className={styles.comingTitle}>Jobs they expect, year by year</h3>
+      <ol className={styles.years}>
+        {FORECASTS.map((x) => (
+          <li key={x.who}>
+            <span>{x.when}</span>
+            <b>{x.jobs} <small>jobs</small></b>
+            <p><strong>{x.who}.</strong> {x.what}. <Source {...x} /></p>
+          </li>
+        ))}
+      </ol>
+      <p className={styles.note}>These are goals and forecasts, not job offers, and some count the same jobs, so please do not add them up. A course takes months. These plans take years. That is why now is a good time to begin.</p>
+    </div>
+  )
+}
+
 export function News() {
   const [area, setArea] = useState('all')
   const items = NEWS.filter((n) => area === 'all' || n.area === area)
@@ -170,7 +204,10 @@ export function News() {
     <section id="news" className={`section ${styles.news}`} aria-labelledby="news-title">
       <div className="container">
         <h2 id="news-title" className={styles.title}>It is already happening in India</h2>
-        <p className={styles.lead}>Andhra Pradesh and other states are investing in drones, AI and quantum computing. Read the reports yourself: each one opens at the newspaper or news site.</p>
+        <p className={styles.lead}>Governments are opening drone centres, companies are opening factories, and more people use drones each year. New kinds of work are planned for the next few years.</p>
+        <Coming />
+        <h3 className={styles.comingTitle}>Read the news yourself</h3>
+        <p className={styles.lead}>Andhra Pradesh and other states are investing in drones, AI and quantum computing. Each report opens at the newspaper or news site.</p>
         <div className={styles.filter} role="group" aria-label="Choose the news">
           {AREAS.map(([id, name]) => <button key={id} type="button" aria-pressed={id === area} onClick={() => setArea(id)}>{name}</button>)}
         </div>
@@ -184,7 +221,7 @@ export function News() {
                 <figcaption><Credit id={n.pic} /></figcaption>
               </figure>
               <p className={styles.paper}><b>{n.paper}</b><time dateTime={n.date}>{day(n.date)}</time></p>
-              <h3>{n.title}</h3>
+              <h4>{n.title}</h4>
               <p>{n.text}</p>
               <a className={styles.report} href={n.url} target="_blank" rel="noopener noreferrer" aria-label={`Read the report in ${n.paper}: ${n.title}`}>Read the report <ExternalLink size={15} aria-hidden="true" /></a>
             </li>
