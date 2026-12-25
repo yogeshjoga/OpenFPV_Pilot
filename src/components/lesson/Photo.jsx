@@ -3,8 +3,8 @@ import styles from './Photo.module.css'
 
 // Real photos, free to reuse. Who took each one and its licence are in data/photos.js, and are shown with the photo.
 
-export function Credit({ id }) {
-  const p = PHOTOS[id]
+export function Credit({ id, file }) {
+  const p = file ?? PHOTOS[id]
   // our own pictures have no page to link to
   if (!p.page) return <span className={styles.credit}>{p.model ? '3D model' : 'Photo'}: {p.by}</span>
   return <a className={styles.credit} href={p.page} target="_blank" rel="noreferrer">Photo: {p.by}, {p.licence}</a>

@@ -1,5 +1,5 @@
 // What search engines are told about the site and each public page. Plain data, so the build step (Node) and the site share it.
-import { POSTS } from '../data/posts.js'
+import { POSTS, relatedPosts } from '../data/posts.js'
 import { PROFILES } from '../config/social.js'
 
 export const SITE = {
@@ -25,6 +25,7 @@ const postRoutes = POSTS.map((p) => ({
   priority: 0.8,
   type: 'article',
   post: p,
+  links: ['/blog', ...relatedPosts(p).map((r) => `/blog/${r.slug}`), '/workshops'],
 }))
 
 // Every public page. `body` is the text a crawler reads before the page's own scripts run.
@@ -94,12 +95,12 @@ export const ROUTES = [
   },
   {
     path: '/blog',
-    title: 'FPV Drone, DJI and Robotics Blog India | EGIRE Robotics',
-    description: 'Guides and articles on FPV drones, DJI vs FPV, drone rules in India, building a drone, simulators, drone pilot training and robotics from EGIRE Robotics.',
+    title: 'Learn FPV Drones, Agri Robotics and AI: Guides with Pictures | EGIRE Robotics',
+    description: 'Learn to fly, design, build and debug FPV drones, with pictures. Guides on drone rules in India, DJI drones, agriculture drones, robotics and careers.',
     keywords: ['FPV drone blog India', 'drone guides India', 'drone rules India', 'build FPV drone', 'DJI vs FPV', 'drone pilot training', 'EGIRE Robotics'],
-    h1: 'FPV drone guides and articles for India',
+    h1: 'Learn drones and robotics, one clear guide at a time',
     priority: 0.9,
-    body: ['Guides and articles on FPV drones, the difference between DJI-style camera drones and FPV drones, the drone rules in India, building an FPV drone, simulators and drone pilot training, from the EGIRE Robotics team.'],
+    body: ['How to learn FPV piloting, design, solder, build, tune and debug a drone, how agriculture drones and farm robots work in India, how to learn robotics with ROS 2, and which drone and robotics careers are growing.', 'Guides and articles on FPV drones, the difference between DJI-style camera drones and FPV drones, the drone rules in India, building an FPV drone, simulators and drone pilot training, from the EGIRE Robotics team.'],
     links: POSTS.map((p) => `/blog/${p.slug}`),
     type: 'collection',
   },
