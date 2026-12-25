@@ -1,6 +1,8 @@
 // The 3D scenes for the hardware lessons. Each `create...` takes { THREE, scene, camera, controls } and returns { update(state, seconds, dt), dispose() }.
 // Units are about a millimetre. x runs along the part, y is up.
 
+import { label } from './label.js'
+
 const TAU = Math.PI * 2
 
 // a woven carbon pattern: bars going one way over bars going the other
@@ -26,29 +28,6 @@ function weaveTexture(THREE, repeat = [6, 2]) {
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = 4
   return t
-}
-
-// a text label that always faces the viewer
-function makeLabel(THREE, text, { color = '#f2f4f7', width = 56 } = {}) {
-  const c = document.createElement('canvas')
-  c.width = 512
-  c.height = 96
-  const g = c.getContext('2d')
-  g.fillStyle = 'rgba(14, 17, 22, 0.72)'
-  g.beginPath()
-  g.roundRect(4, 8, 504, 80, 18)
-  g.fill()
-  g.fillStyle = color
-  g.font = '600 38px system-ui, sans-serif'
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  g.fillText(text, 256, 49)
-  const map = new THREE.CanvasTexture(c)
-  map.colorSpace = THREE.SRGBColorSpace
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false }))
-  sprite.scale.set(width, width * (96 / 512), 1)
-  sprite.renderOrder = 10
-  return sprite
 }
 
 // an arrow whose tip is at the origin and which points down the -y axis
@@ -97,8 +76,9 @@ export function createBeams({ THREE, scene }) {
     mesh.position.z = z
     const arrow = makeArrow(THREE, 0xe5484d)
     arrow.position.z = z
-    const tag = makeLabel(THREE, spec.name, { width: 64 })
-    tag.position.set(L * 0.42, 52, z)
+    const tag = label(THREE, spec.name)
+    // one strip: its name above it. Two strips: the far one's name above and the near one's below, both near the wall, where a strip hardly moves
+    tag.position.set(z ? 26 : L * 0.42, z > 0 ? -17 : 17, z)
     scene.add(mesh, arrow, tag)
     return { mesh, arrow, tag, base: geo.attributes.position.array.slice(), key: `${spec.material}|${spec.thick}|${spec.name}` }
   }
@@ -169,8 +149,7 @@ export function createPlate({ THREE, scene }) {
   arrowR.rotation.z = Math.PI / 2 // points to +x
   arrowL.position.y = arrowR.position.y = 12
   scene.add(arrowL, arrowR)
-  const tag = makeLabel(THREE, 'pull', { width: 30 })
-  tag.position.set(0, 50, 0)
+  const tags = [-1, 1].map((side) => { const s = label(THREE, 'pull'); s.position.set(side * 62, 28, 0); scene.add(s); return s })
 
   return {
     update(state, seconds) {
@@ -181,10 +160,12 @@ export function createPlate({ THREE, scene }) {
       const half = 40 * k
       left.position.x = -half - 4
       right.position.x = half + 4
-      arrowL.position.x = -half - 10 - 8 * pulse
-      arrowR.position.x = half + 10 + 8 * pulse
+      arrowL.position.x = -half - 34 - 8 * pulse // the whole arrow stands clear of the clamp
+      arrowR.position.x = half + 34 + 8 * pulse
+      tags[0].position.x = -half - 22
+      tags[1].position.x = half + 22
     },
-    dispose() { weave.dispose(); clampMat.dispose() },
+    dispose() { weave.dispose(); clampMat.dispose(); tags.forEach((s) => { s.material.map.dispose(); s.material.dispose() }) },
   }
 }
 
@@ -220,12 +201,12 @@ export function createThread({ THREE, scene }) {
   fibre.position.set(-14, 15, 58)
   scene.add(hair, fibre)
   const tags = [
-    ['plastic thread', -80, 10, 0, 40],
-    ['carbon thread', 90, 10, 0, 40],
-    ['over 1000 °C, no oxygen', 0, 38, 0, 62],
-    ['human hair, about 70 µm', -78, 40, 58, 58],
-    ['carbon fibre, about 7 µm', 8, 22, 58, 58],
-  ].map(([text, x, y, z, w]) => { const s = makeLabel(THREE, text, { width: w }); s.position.set(x, y, z); scene.add(s); return s })
+    ['plastic thread', -110, 20, 0],
+    ['carbon thread', 90, 16, 0],
+    ['over 1000 °C, no oxygen', 0, 34, 0],
+    ['human hair, about 70 µm', -50, -14, 58],
+    ['carbon fibre, about 7 µm', 18, -14, 58],
+  ].map(([text, x, y, z]) => { const s = label(THREE, text); s.position.set(x, y, z); scene.add(s); return s })
 
   return {
     update(state, seconds) {
@@ -262,7 +243,7 @@ export function createWave({ THREE, scene }) {
   const dish = mast.clone()
   dish.position.x = 172
   scene.add(mast, dish)
-  const tags = [['transmitter', -172, 46], ['receiver', 172, 46]].map(([text, x, y]) => { const s = makeLabel(THREE, text, { width: 44 }); s.position.set(x, y, 0); scene.add(s); return s })
+  const tags = [['transmitter', -172, 46], ['receiver', 172, 46]].map(([text, x, y]) => { const s = label(THREE, text); s.position.set(x, y, 0); scene.add(s); return s })
   const m = new THREE.Matrix4()
   const q = new THREE.Quaternion()
   const one = new THREE.Vector3(1, 1, 1)
@@ -340,10 +321,10 @@ export function createBoard({ THREE, scene }) {
   const out = Array.from({ length: N }, () => { const b = new THREE.Mesh(ballGeo, blue); scene.add(b); return b })
   const back = Array.from({ length: N }, () => { const b = new THREE.Mesh(ballGeo, orange); scene.add(b); return b })
   const tags = [
-    ['signal trace', 0, 14, -14, 40],
-    ['ground layer, underneath', 0, -14, 58, 50],
-    ['cut in the ground', 0, 14, 12, 40],
-  ].map(([text, x, y, z, w]) => { const s = makeLabel(THREE, text, { width: w }); s.position.set(x, y, z); scene.add(s); return s })
+    ['signal trace', 0, 14, -14],
+    ['ground layer, underneath', 0, -14, 58],
+    ['cut in the ground', 0, 4, 18],
+  ].map(([text, x, y, z]) => { const s = label(THREE, text); s.position.set(x, y, z); scene.add(s); return s })
   const cutTag = tags[2]
 
   return {
@@ -431,7 +412,7 @@ export function createArm({ THREE, scene }) {
 
   const { motor, prop, bellMat } = makeMotor(THREE)
   scene.add(motor)
-  const tags = [['frame arm', 38, 24, 0], ['motor', L + 4, 62, 0]].map(([text, x, y, z]) => { const s = makeLabel(THREE, text, { width: 30 }); s.position.set(x, y, z); scene.add(s); return s })
+  const tags = [['frame arm', 38, 24, 0], ['motor', L + 4, 46, 0]].map(([text, x, y, z]) => { const s = label(THREE, text); s.position.set(x, y, z); scene.add(s); return s })
 
   return {
     update(state, seconds, dt) {
@@ -448,7 +429,7 @@ export function createArm({ THREE, scene }) {
       motor.rotation.z = Math.atan((-1.5 * tip) / L)
       prop.rotation.y += (state.paused ? 0 : dt) * state.spin
       bellMat.emissiveIntensity = state.glow * 0.9
-      tags[1].position.y = 62 - tip
+      tags[1].position.y = 46 - tip
     },
     dispose() {
       weave.dispose()
@@ -481,7 +462,7 @@ export function createPowerChain({ THREE, scene }) {
     plug.position.set(-150 + cells * (w + 1.5) + 2, 0, 0)
     batteryGroup.add(plug)
     scene.add(batteryGroup)
-    batteryTag = makeLabel(THREE, `Battery: ${cells}S, ${(cells * 3.7).toFixed(1)} V`, { width: 58 })
+    batteryTag = label(THREE, `Battery: ${cells}S, ${(cells * 3.7).toFixed(1)} V`)
     batteryTag.position.set(-150 + (cells * (w + 1.5)) / 2, 34, 0)
     scene.add(batteryTag)
     cellsNow = cells
@@ -503,7 +484,7 @@ export function createPowerChain({ THREE, scene }) {
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 14, 20), new THREE.MeshStandardMaterial({ color: 0x23272e, metalness: 0.6, roughness: 0.35 }))
   cap.position.set(-22, 9, 0)
   scene.add(cap)
-  const escTag = makeLabel(THREE, 'ESC (speed controller)', { width: 58 })
+  const escTag = label(THREE, 'ESC (speed controller)')
   escTag.position.set(-6, 34, 0)
   scene.add(escTag)
 
@@ -514,8 +495,8 @@ export function createPowerChain({ THREE, scene }) {
   const { motor, prop, bellMat } = makeMotor(THREE)
   motor.position.set(120, 0, 0)
   scene.add(motor)
-  const motorTag = makeLabel(THREE, 'Motor', { width: 34 })
-  motorTag.position.set(120, 58, 0)
+  const motorTag = label(THREE, 'Motor')
+  motorTag.position.set(120, 50, 0)
   scene.add(motorTag)
 
   // wires: two fat power wires battery to ESC, three thin phase wires ESC to motor
@@ -548,7 +529,7 @@ export function createPowerChain({ THREE, scene }) {
   addBeads(() => powerGroup[0].curve, 8)
   addBeads(() => powerGroup[1].curve, 8)
   phase.forEach((w, i) => addBeads(() => w.curve, 7, i))
-  const wireTags = ['A', 'B', 'C'].map((t, i) => { const s = makeLabel(THREE, `wire ${t}`, { width: 20 }); s.position.set(100, 20 + i * 9, (i - 1) * 16); scene.add(s); return s })
+  const wireTags = ['A', 'B', 'C'].map((t, i) => { const s = label(THREE, `wire ${t}`, { color: ['#ffc46b', '#8cc0ff', '#ff9ea1'][i] }); s.position.set(38 + i * 29, -20, 14); scene.add(s); return s })
   let flow = 0
 
   return {

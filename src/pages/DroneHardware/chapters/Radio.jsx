@@ -42,7 +42,7 @@ function WaveLab() {
       clock={clock}
       idea={<>Radio and light are the same kind of wave. The difference is size. A 2.4 GHz wave is about <b>{(wavelengthM(2.4e9) * 100).toFixed(1)} cm</b> long. Visible light is about 500 nanometres, roughly <b>250,000 times shorter</b>. A wall is made of atoms that happen to soak up and block light, but they barely interact with the long radio wave, so most of it carries on. Not all of it: every wall costs some strength. And a sheet of <b>metal</b> reflects radio waves, which is why a metal case kills your signal.</>}
       figure={(
-        <Scene3D create={createWave} stateRef={stateRef} view={[90, 100, 270]} target={[0, 14, 0]} floorY={-26} minDistance={120} maxDistance={600} label={`A ${kind === 'radio' ? 'radio' : 'light'} wave meeting a wall of ${wall.label}, and what comes out the other side`} />
+        <Scene3D create={createWave} stateRef={stateRef} view={[90, 140, 430]} target={[0, 14, 0]} floorY={-26} minDistance={120} maxDistance={600} label={`A ${kind === 'radio' ? 'radio' : 'light'} wave meeting a wall of ${wall.label}, and what comes out the other side`} />
       )}
       caption={kind === 'radio' ? `The wave comes in from the left and meets the wall. How tall it is on the right is how much is left. A real ${(wavelengthM(mhz * 1e6) * 100).toFixed(1)} cm wave is drawn at its true size.` : 'Light is drawn about 250,000 times longer than real so you can see it. A solid wall absorbs or reflects all of it.'}
       controls={(
@@ -275,7 +275,7 @@ function ReturnLab() {
       clock={clock}
       idea={<>Current cannot just go somewhere and stay there. It has to <b>come back</b>. On a circuit board a fast signal runs along a copper trace, and its return current flows in the ground layer right <b>underneath</b> the trace, taking the shortest path back. That keeps the loop tiny, so little energy escapes as noise. Cut the ground under the trace and the current must detour round the cut, the loop gets large, and the board becomes an antenna.</>}
       figure={(
-        <Scene3D create={createBoard} stateRef={stateRef} view={[45, 88, 170]} target={[0, 0, 6]} floorY={-14} minDistance={90} maxDistance={420} label="A circuit board with a signal trace on top and the return current flowing in the ground layer beneath, or detouring round a cut in it" />
+        <Scene3D create={createBoard} stateRef={stateRef} view={[48, 100, 196]} target={[0, 0, 6]} floorY={-14} minDistance={90} maxDistance={420} label="A circuit board with a signal trace on top and the return current flowing in the ground layer beneath, or detouring round a cut in it" />
       )}
       caption="Blue is the signal going out along the trace. Orange is the same current coming back in the ground layer under the board. Press the button to cut the ground under the trace."
       controls={(

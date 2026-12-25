@@ -1,5 +1,6 @@
 // The 3D of this lesson: the drone behind a radio whose sticks move, and the small flying field.
-import { loadModel, makeSign } from '../DroneHardware/widgets/cadScenes.js'
+import { loadModel } from '../DroneHardware/widgets/cadScenes.js'
+import { label } from '../DroneHardware/widgets/label.js'
 import { createRealQuad } from '../DroneHardware/widgets/realQuad.js'
 import { FIELD } from './flight.js'
 
@@ -46,8 +47,8 @@ export function createSticks({ THREE, scene }) {
   const quad = createRealQuad(THREE, { arm: 96 })
   scene.add(quad.group)
   const setSticks = addRadio(THREE, scene, { at: [-215, 0, 0], scale: 92, tip: 0.5 })
-  const front = makeSign(THREE, 'front', { width: 62 })
-  front.position.set(150, 0, 0)
+  const front = label(THREE, 'front')
+  front.position.set(150, 62, 0)
   quad.group.add(front)
   return {
     update({ drone, sticks, offset }, _, dt) {
@@ -80,8 +81,8 @@ export function createField({ THREE, scene, camera, controls }) {
   }
   ring(42, 0, 0, 0xf2f4f7)
   ring(42, 2 * M, 0, 0xf08028)
-  const goal = makeSign(THREE, 'orange pad', { width: 74, color: '#ffb26b' })
-  goal.position.set(2 * M, 22, 0)
+  const goal = label(THREE, 'orange pad', { color: '#ffb26b' })
+  goal.position.set(2 * M, 50, 0)
   scene.add(goal)
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(46, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false }))
   shadow.rotation.x = -Math.PI / 2

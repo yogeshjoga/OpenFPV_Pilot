@@ -4,6 +4,7 @@
 //
 // The models are in millimetres with Z up, as drawn in Fusion. The stage has Y up, so every model sits in a group turned a
 // quarter turn about X. Moves below are written in the model's own frame (Z up).
+import { label } from './label.js'
 import { COMMUTATION, commutationStep } from '../hardware.js'
 
 const TAU = Math.PI * 2
@@ -97,29 +98,6 @@ export function clickToPick(THREE, camera, dom, parts, pick) {
     dom.removeEventListener('pointerdown', onDown)
     dom.removeEventListener('pointerup', onUp)
   }
-}
-
-// A small sign that always faces the viewer.
-export function makeSign(THREE, text, { color = '#f2f4f7', width = 26 } = {}) {
-  const c = document.createElement('canvas')
-  c.width = 256
-  c.height = 64
-  const g = c.getContext('2d')
-  g.fillStyle = 'rgba(14, 17, 22, 0.78)'
-  g.beginPath()
-  g.roundRect(2, 4, 252, 56, 14)
-  g.fill()
-  g.fillStyle = color
-  g.font = '700 30px system-ui, sans-serif'
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  g.fillText(text, 128, 33)
-  const map = new THREE.CanvasTexture(c)
-  map.colorSpace = THREE.SRGBColorSpace
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false }))
-  sprite.scale.set(width, width / 4, 1)
-  sprite.renderOrder = 10
-  return sprite
 }
 
 // Gently keeps the model in view as it grows and shrinks: the point the camera turns about follows the model, and after a
@@ -472,7 +450,7 @@ export function createQuadCad({ THREE, scene, camera, controls }) {
       p.userData.spinDir = dir
       holder.add(p)
       addPart(p)
-      const s = makeSign(THREE, dir > 0 ? '↺ CCW' : '↻ CW', { color: dir > 0 ? '#7cc4ff' : '#ffb26b', width: 34 })
+      const s = label(THREE, dir > 0 ? '↺ CCW' : '↻ CW', { color: dir > 0 ? '#7cc4ff' : '#ffb26b' })
       s.position.set(at.x, at.y, 64)
       s.visible = false
       holder.add(s)
@@ -570,7 +548,7 @@ export function createPropsCad({ THREE, scene, camera, controls }) {
   const m4 = new THREE.Matrix4()
 
   for (const [text, x, colour] of [['↻ CW', -SPACING, '#ffb26b'], ['↺ CCW', SPACING, '#7cc4ff']]) {
-    const s = makeSign(THREE, text, { color: colour, width: 30 })
+    const s = label(THREE, text, { color: colour })
     s.position.set(x, 0, 26)
     holder.add(s)
   }

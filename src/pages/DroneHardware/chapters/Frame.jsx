@@ -126,7 +126,7 @@ function FibreLab() {
       idea={<>Carbon plate is made of fibres, and the fibres do the work. A woven plate has fibres running in two directions, side by side and crossed. Pull <b>along</b> the fibres and it is as stiff as aluminium (70 GPa). Turn the plate <b>45°</b> off the pull and the weak epoxy between the fibres has to carry it, and the stiffness falls to about <b>19 GPa</b>, a loss of roughly 70 %.</>}
       figure={(
         <div className={styles.stackTight}>
-          <Scene3D create={createPlate} stateRef={stateRef} view={[0, 120, 130]} target={[0, 6, 0]} floorY={0} minDistance={80} maxDistance={420} label={`A woven carbon plate with its fibres turned ${angle} degrees to the pull`} />
+          <Scene3D create={createPlate} stateRef={stateRef} view={[0, 155, 175]} target={[0, 6, 0]} floorY={0} minDistance={80} maxDistance={420} label={`A woven carbon plate with its fibres turned ${angle} degrees to the pull`} />
           <Plot width={600} height={170} top={12} bottom={36} x={x} y={y} xTicks={[0, 45, 90]} yTicks={[0, 35, 70]} xLabel="angle between fibres and pull (degrees)" yLabel="GPa" label="Stiffness of the plate at each angle">
             <polyline points={polyline(curve.map(([a, e]) => [x(a), y(e)]))} className={styles.accentLine} />
             <line x1={x(angle)} x2={x(angle)} y1="134" y2={y(E)} className={styles.mutedLine} strokeDasharray="4 4" />
@@ -214,7 +214,7 @@ function MakingLab() {
       title="Making carbon fibre"
       clock={clock}
       idea={<>Carbon fibre starts as a <b>plastic thread</b>. It is heated in an oven past <b>1000 °C with no oxygen</b>, so it cannot burn. Everything except the carbon atoms is driven off, and what is left is a thread of almost pure carbon, about <b>a tenth as thick as a human hair</b>. Thousands of threads are bundled into a tow, woven into cloth, then soaked in epoxy and baked flat into a plate.</>}
-      figure={<Scene3D create={createThread} stateRef={stateRef} view={[40, 70, 190]} target={[0, 8, 20]} floorY={-2} minDistance={90} maxDistance={460} label="A plastic thread goes through an oven and comes out as a black carbon thread, next to a hair ten times thicker" />}
+      figure={<Scene3D create={createThread} stateRef={stateRef} view={[40, 95, 270]} target={[-4, 6, 20]} floorY={-2} minDistance={90} maxDistance={460} label="A plastic thread goes through an oven and comes out as a black carbon thread, next to a hair ten times thicker" />}
       caption="The white thread enters the oven and a black one leaves. The hair and the single fibre are drawn to the same scale."
       notice={[
         <><b>1.</b> A polymer thread is stretched and stabilised.</>,

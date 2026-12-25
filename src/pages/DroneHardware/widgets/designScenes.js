@@ -182,7 +182,7 @@ function makeViewer({ url, only, fill = 1.8, min = 60, lift = 20 }) {
   }
 }
 
-export const createPropDesign = makeViewer({ url: MODELS.props, only: ['Prop 5143 CW'], fill: 1.5, min: 90, lift: 30 })
+export const createPropDesign = makeViewer({ url: MODELS.props, only: ['Prop 5143 CW'], fill: 1.8, min: 90, lift: 30 })
 export const createMotorDesign = makeViewer({ url: MODELS.motor, fill: 2.6, min: 55, lift: 20 })
 // boards are flat, so they need a bigger fill than the tall motor to fit the whole board in view
 export const createEscDesign = makeViewer({ url: MODELS.esc, fill: 2.3, min: 60, lift: 25 })

@@ -24,7 +24,7 @@ function VoltageLab() {
       idea={<>Put 50 % more voltage on a motor and it spins about <b>50 % faster</b>. That sounds mild. But a propeller is hungry: the power it takes grows with the <b>cube</b> of its speed. So the current goes up with the <b>square</b> of the voltage, and the heat in the windings goes with the square of the current. Going from 4S to 6S is <b>1.5×</b> the speed, <b>2.25×</b> the current and about <b>5×</b> the heat.</>}
       figure={(
         <div className={styles.stackTight}>
-          <Scene3D create={createPowerChain} stateRef={chainRef} view={[10, 120, 310]} target={[-5, 10, 0]} floorY={-12} minDistance={140} maxDistance={520} label={`A ${cells}S battery, an ESC and one motor joined by wires, with current flowing and the parts glowing as they heat up`} />
+          <Scene3D create={createPowerChain} stateRef={chainRef} view={[10, 150, 400]} target={[-4, 14, 0]} floorY={-12} minDistance={140} maxDistance={520} label={`A ${cells}S battery, an ESC and one motor joined by wires, with current flowing and the parts glowing as they heat up`} />
           <svg viewBox="0 0 520 230" className={styles.svg} role="img" aria-label={`Relative speed, power, current and heat on ${cells} cells compared with 4 cells`}>
             {BARS.map((b, i) => {
               const v = m[b.key]

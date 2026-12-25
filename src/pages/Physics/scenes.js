@@ -1,6 +1,7 @@
 // The 3D scenes for the Physics page. Each `create...` takes { THREE, scene } and returns { update(state, seconds, dt), dispose() }.
 // Units are millimetres. x points forward (the nose), y up, z to the right of the drone. Angles in the state are in degrees.
 
+import { label } from '../DroneHardware/widgets/label.js'
 import { createRealQuad } from '../DroneHardware/widgets/realQuad.js'
 // import { buildDroneModel, carbonTexture, MOTORS } from '../../components/three/droneModel.js'
 // import { DEFAULT_BUILD, resolveBuild } from '../DroneConfigurator/catalog.js'
@@ -16,40 +17,7 @@ const TAU = Math.PI * 2
 
 export const COLORS = { thrust: 0x30a46c, weight: 0xe5484d, drag: 0xf5a524, lift: 0x3e8ef7, wind: 0x14b8a6, track: 0xf5c518, air: 0x3e8ef7 }
 
-// A name in the scene. It keeps the same size on the screen however near or far the camera is, so it can always be read, and
-// tags.js keeps it inside the picture and clear of the other names. label.write(text) changes what it says.
-export function label(THREE, first) {
-  const FONT = '600 54px system-ui, sans-serif'
-  const c = document.createElement('canvas')
-  const g = c.getContext('2d')
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, sizeAttenuation: false, toneMapped: false }))
-  sprite.renderOrder = 10
-  sprite.userData.tag = true
-  let said = null
-  sprite.write = (text) => {
-    if (text === said) return
-    said = text
-    g.font = FONT
-    c.width = Math.ceil(g.measureText(text).width) + 56
-    c.height = 88
-    g.fillStyle = 'rgba(14, 17, 22, 0.86)'
-    g.beginPath()
-    g.roundRect(2, 2, c.width - 4, 84, 20)
-    g.fill()
-    g.fillStyle = '#f2f4f7'
-    g.font = FONT // changing the size of the canvas clears it
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.fillText(text, c.width / 2, 46)
-    sprite.material.map?.dispose()
-    sprite.material.map = new THREE.CanvasTexture(c)
-    sprite.material.map.colorSpace = THREE.SRGBColorSpace
-    sprite.userData.aspect = c.width / c.height
-    sprite.scale.set(0.042 * sprite.userData.aspect, 0.042, 1)
-  }
-  sprite.write(first)
-  return sprite
-}
+export { label }
 
 // A solid arrow, thick enough to be seen from the back of a room and always drawn over the drone.
 export function arrow(THREE, scene, color, { opacity = 1 } = {}) {
