@@ -103,6 +103,18 @@
   border-radius: var(--radius-md);
 }
 
+.track {
+  margin: var(--space-5) 0 var(--space-1);
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-accent-secondary);
+}
+
+li:first-child > .track {
+  margin-top: 0;
+}
+
 .chapter:hover,
 .topics a:hover {
   color: var(--color-text-primary);

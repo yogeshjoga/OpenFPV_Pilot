@@ -37,8 +37,8 @@ export const GATES = {
   },
   workbench: {
     title: 'the workbench',
-    blurb: 'The hand skills behind every drone: measure, solder and build a battery.',
-    bullets: ['A multimeter you can practise with', 'Soldering, from a motor wire to an XT60 plug', 'How a 6S lithium-ion pack is built, step by step'],
+    blurb: 'The hand skills behind every drone: measure, solder, build a battery and build the drone itself.',
+    bullets: ['A multimeter you can practise with', 'Build a drone: motors, ESC, ELRS, DJI or analog video, GPS', 'Build a battery: an XT60 plug and a 6S lithium-ion pack'],
   },
   wiringLab: {
     title: 'Wiring Lab',

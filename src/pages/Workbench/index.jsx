@@ -8,6 +8,7 @@ import { Chapter } from '../DroneHardware/parts.jsx'
 import useDocumentMeta from '@lib/useDocumentMeta'
 import Multimeter from './Multimeter.jsx'
 import SolderLab from './SolderLab.jsx'
+import { GpsChapter, IronChapter, MatchChapter, MotorsChapter, PowerChapter, ReceiverChapter, SheetsChapter, StackChapter, TwoTracks, VideoChapter } from './DroneBuild.jsx'
 import { PackMaker, PackStory, Xt60Story } from './Stories.jsx'
 import styles from './Workbench.module.css'
 
@@ -59,7 +60,8 @@ function Safety() {
 
 function ToolsChapter() {
   return (
-    <Chapter id="tools" kicker="Chapter 1 · The bench" title="Your workbench" lead="You will do three jobs here: measure, solder and build. First meet the tools.">
+    <Chapter id="tools" kicker="Start here · 1" title="Your workbench" lead="You will do three jobs here: measure, solder and build. First meet the tools.">
+      <TwoTracks />
       <Bench />
       <Safety />
     </Chapter>
@@ -70,7 +72,7 @@ function ToolsChapter() {
 
 function MeterChapter() {
   return (
-    <Chapter id="meter" kicker="Chapter 2 · Measure" title="The multimeter" lead="You cannot see electricity, but you can measure it. This meter behaves like a real one, and here a mistake costs nothing.">
+    <Chapter id="meter" kicker="Start here · 2" title="The multimeter" lead="You cannot see electricity, but you can measure it. This meter behaves like a real one, and here a mistake costs nothing.">
       <Multimeter />
       <Check
         questions={[
@@ -86,7 +88,7 @@ function MeterChapter() {
 
 function SolderChapter() {
   return (
-    <Chapter id="soldering" kicker="Chapter 3 · Solder" title="The soldering station" lead="Soldering is not glueing. You heat both parts, and then the solder runs to the heat by itself.">
+    <Chapter id="soldering" kicker="Start here · 3" title="The soldering station" lead="Soldering is not glueing. You heat both parts, and then the solder runs to the heat by itself.">
       <SolderLab />
       <Check
         questions={[
@@ -101,7 +103,7 @@ function SolderChapter() {
 
 function Xt60Chapter() {
   return (
-    <Chapter id="xt60" kicker="Chapter 4 · The battery plug" title="Solder an XT60" lead="Six steps, always in this order. It is the joint with the most current in the whole drone.">
+    <Chapter id="xt60" kicker="Build a battery · 1" title="Solder an XT60" lead="Six steps, always in this order. It is the joint with the most current in the whole drone.">
       <Xt60Story />
     </Chapter>
   )
@@ -109,7 +111,7 @@ function Xt60Chapter() {
 
 function PackChapter() {
   return (
-    <Chapter id="battery" kicker="Chapter 5 · The battery" title="Build a lithium-ion battery" lead="How six cells become one 6S battery. Learn it here first, and build it only with a trainer. A mistake with these cells can start a fire that water does not stop quickly.">
+    <Chapter id="battery" kicker="Build a battery · 2" title="Build a lithium-ion battery" lead="How six cells become one 6S battery. Learn it here first, and build it only with a trainer. A mistake with these cells can start a fire that water does not stop quickly.">
       <PackStory />
       <PackMaker />
       <Check
@@ -124,15 +126,24 @@ function PackChapter() {
 }
 
 const CHAPTERS = [
-  { id: 'tools', title: 'Your workbench', Body: ToolsChapter },
-  { id: 'meter', title: 'The multimeter', Body: MeterChapter },
-  { id: 'soldering', title: 'The soldering station', Body: SolderChapter },
-  { id: 'xt60', title: 'Solder an XT60', Body: Xt60Chapter },
-  { id: 'battery', title: 'Build a battery', Body: PackChapter },
+  { id: 'tools', title: 'Your workbench', Body: ToolsChapter, track: 'Start here' },
+  { id: 'meter', title: 'The multimeter', Body: MeterChapter, track: 'Start here' },
+  { id: 'soldering', title: 'The soldering station', Body: SolderChapter, track: 'Start here' },
+  { id: 'xt60', title: 'Solder an XT60', Body: Xt60Chapter, track: 'Build a battery' },
+  { id: 'battery', title: 'Build a battery', Body: PackChapter, track: 'Build a battery' },
+  { id: 'iron', title: 'The right iron and heat', Body: IronChapter, track: 'Build a drone' },
+  { id: 'sheets', title: 'Read the data sheet', Body: SheetsChapter, track: 'Build a drone' },
+  { id: 'match', title: 'Match the battery', Body: MatchChapter, track: 'Build a drone' },
+  { id: 'motors', title: 'Solder the motors', Body: MotorsChapter, track: 'Build a drone' },
+  { id: 'stack', title: 'Power, ESC and FC', Body: StackChapter, track: 'Build a drone' },
+  { id: 'receiver', title: 'Solder the ELRS receiver', Body: ReceiverChapter, track: 'Build a drone' },
+  { id: 'video', title: 'Solder DJI or analog video', Body: VideoChapter, track: 'Build a drone' },
+  { id: 'gps', title: 'Solder the GPS', Body: GpsChapter, track: 'Build a drone' },
+  { id: 'power-up', title: 'First power and rules', Body: PowerChapter, track: 'Build a drone' },
 ]
 
 export default function Workbench() {
-  useDocumentMeta('Drone Workbench: Multimeter, Soldering, XT60 and Battery Packs | EGIRE Robotics', 'Learn the bench skills behind every drone: use a multimeter, solder a clean joint, fit an XT60 plug and see how a 6S lithium-ion pack is built, step by step in 3D.')
+  useDocumentMeta('FPV Drone Soldering and Building Guide: Motors, ESC, ELRS, VTX, GPS | EGIRE Robotics', 'Learn to build an FPV drone: soldering temperature, ESC and flight controller data sheets, motors, ELRS receiver, DJI or analog VTX, GPS and battery packs, step by step in 3D.')
   return (
     <PageWrapper quiet>
       <LessonPage course="The workbench" chapters={CHAPTERS} note="The meter and the soldering station on this page are teaching models. Real tools, cells and plugs differ, so follow the maker's instructions and the data sheet, and work with a trainer until you are sure." />

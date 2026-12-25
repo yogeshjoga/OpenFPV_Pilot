@@ -8,7 +8,7 @@ import styles from './Workbench.module.css'
 
 const Steps = ({ items }) => <ol className={styles.steps}>{items.map((x) => <li key={x}>{x}</li>)}</ol>
 
-function PictureStory({ steps }) {
+export function PictureStory({ steps }) {
   const [at, setAt] = useState(0)
   return (
     <Story

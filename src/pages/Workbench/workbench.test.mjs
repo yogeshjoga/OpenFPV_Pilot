@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { CELLS as VOLTS, THINGS, read } from './meter.js'
 import { COLD, heat, judge, PADS } from './solder.js'
 import { pack } from './pack.js'
+import { BOARDS, ESCS, JOBS, JOINTS, LINK, match, spot, straight, TOO_HOT } from './build.js'
 
 test('the meter reads the whole pack, and a minus sign when the probes are swapped', () => {
   assert.equal(read({ dial: 'dcv', thing: 'battery', black: 'minus', red: 'plus' }).text, VOLTS.reduce((a, b) => a + b, 0).toFixed(2))
@@ -58,4 +59,50 @@ test('a 6S pack', () => {
   assert.equal(p.wires, 7)
   assert.equal(pack('power', 6, 2).amps, 60)
   assert.equal(pack('energy', 6, 2).mah, 10000)
+})
+
+test('every wire of the drone track ends on a real pad, on the side of the board that is shown', () => {
+  for (const [job, { face, wires }] of Object.entries(JOBS)) for (const [pin, pad] of wires) {
+    const p = BOARDS.fc.pads.find((x) => x.id === pad)
+    assert.equal(p?.face, face, `${job} ${pin} ${pad}`)
+    const { x, y } = spot('fc', pad, face)
+    assert.ok(x > 0 && x < 1 && y > 0 && y < 1, pad)
+  }
+})
+test('power goes to power, ground to ground, and TX and RX cross on the same UART', () => {
+  const label = (id) => BOARDS.fc.pads.find((x) => x.id === id).label
+  for (const [job, { wires }] of Object.entries(JOBS)) {
+    for (const [pin, pad, colour] of wires) {
+      if (colour === 'minus' || pin.startsWith('GND')) assert.equal(label(pad), 'GND', `${job} ${pin}`)
+      if (colour === 'plus') assert.match(label(pad), /^(5V|10V|CAMPWR)$/, `${job} ${pin}`)
+      if (pin === 'TX') assert.match(label(pad), /^RX\d$/, job)
+      if (pin === 'RX') assert.match(label(pad), /^TX\d$/, job)
+    }
+    const [tx, rx] = ['TX', 'RX'].map((n) => wires.find(([pin]) => pin === n)?.[1])
+    if (tx && rx) assert.equal(label(tx).slice(2), label(rx).slice(2), `${job}: one UART`)
+  }
+})
+test('our two boards match pin by pin, and the example of another brand would burn', () => {
+  assert.equal(LINK.fc.length, 8)
+  assert.ok(straight(LINK.fc, LINK.esc).every((p) => p.state === 'good'))
+  assert.ok(straight(LINK.fc, LINK.other).some((p) => p.state === 'burn'))
+  assert.deepEqual([...LINK.other].sort(), [...LINK.esc].sort())
+})
+test('motors stand where Betaflight wants them: 1 rear right, 2 front right, 3 rear left, 4 front left', () => {
+  const at = (m) => spot('esc', `${m}b`)
+  assert.ok(at('m1').x > 0.5 && at('m2').x > 0.5 && at('m3').x < 0.5 && at('m4').x < 0.5)
+  assert.ok(at('m1').y > at('m2').y && at('m3').y > at('m4').y)
+})
+test('the battery, ESC and motor match', () => {
+  const good = { esc: 'er60', cells: 6, kv: 1950, pack: 'race' }
+  assert.equal(match(good).tone, 'good')
+  assert.equal(match({ ...good, cells: 8 }).tone, 'bad')
+  assert.equal(match({ ...good, kv: 2700 }).tone, 'bad')
+  assert.equal(match({ ...good, esc: 'small' }).tone, 'bad')
+  assert.equal(match({ esc: 'small', cells: 4, kv: 2600, pack: 'race' }).tone, 'good')
+  assert.equal(match({ ...good, pack: 'ion' }).tone, 'bad')
+  assert.deepEqual(ESCS.er60.cells, [3, 6])
+})
+test('bigger joints get more heat, and none gets too much', () => {
+  JOINTS.forEach((j, i) => { assert.ok(j.heat[0] < j.heat[1] && j.heat[1] < TOO_HOT); if (i) assert.ok(j.heat[0] > JOINTS[i - 1].heat[0]) })
 })

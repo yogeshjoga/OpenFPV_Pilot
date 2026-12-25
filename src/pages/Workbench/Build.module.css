@@ -1,0 +1,441 @@
+/* ---- the "Build a drone" track of the workbench lesson ---- */
+
+.big,
+.small {
+  font-weight: var(--font-semibold);
+  text-anchor: middle;
+  fill: var(--color-text-primary);
+}
+
+.big {
+  font-size: var(--text-3xl);
+}
+
+.small {
+  font-size: var(--text-xl);
+}
+
+.small[data-start] {
+  text-anchor: start;
+}
+
+/* how hot */
+.heat,
+.sheet {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.track {
+  fill: var(--color-sky-line);
+}
+
+.right {
+  fill: var(--art-green);
+}
+
+.tooHot {
+  fill: var(--art-red);
+}
+
+.mark {
+  stroke: var(--color-text-primary);
+  stroke-width: 4;
+}
+
+.heat dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.heat dl > div {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+}
+
+.heat dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.heat dd {
+  margin: 0;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+/* the data sheet */
+.sheet {
+  padding: var(--space-5);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+}
+
+.sheet h4 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.sheet p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.sheet ul,
+.verdicts,
+.twoLists ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet button {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  text-align: left;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.sheet button span {
+  color: var(--color-text-secondary);
+}
+
+.sheet button:hover {
+  background: var(--color-bg-secondary);
+}
+
+.sheet button[aria-pressed='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-sm);
+}
+
+.sheet button[aria-pressed='true'] span {
+  color: inherit;
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-4);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+}
+
+/* the cable between the boards */
+.pins {
+  width: 100%;
+  overflow: hidden;
+  font-size: var(--text-base);
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border-collapse: collapse;
+  border-radius: var(--radius-md);
+}
+
+.pins th,
+.pins td {
+  padding: var(--space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pins th {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.pins td:nth-child(2),
+.pins td:nth-child(3) {
+  font-family: var(--font-mono);
+  font-weight: var(--font-semibold);
+}
+
+.pins td:last-child {
+  font-weight: var(--font-semibold);
+  color: var(--color-success);
+}
+
+.pins [data-state='wrong'] td:last-child {
+  color: var(--color-warning);
+}
+
+.pins [data-state='burn'] td:last-child {
+  color: var(--color-error);
+}
+
+/* does it fit */
+.verdicts {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.verdicts li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+}
+
+.verdicts b {
+  color: var(--color-success);
+}
+
+.verdicts [data-tone='warn'] b {
+  color: var(--color-warning);
+}
+
+.verdicts [data-tone='bad'] b {
+  color: var(--color-error);
+}
+
+/* motors around the ESC */
+.front {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.motor {
+  cursor: pointer;
+}
+
+.motor path {
+  fill: none;
+  stroke: var(--art-steel);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.motor circle {
+  fill: var(--art-carbon);
+  stroke: var(--art-steel);
+  stroke-width: 6;
+}
+
+.motor text {
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  text-anchor: middle;
+  fill: var(--color-logo-surface);
+}
+
+.motor[data-on] path,
+.motor[data-on] circle {
+  stroke: var(--art-orange);
+}
+
+/* a part and its wires */
+.part {
+  fill: var(--art-carbon);
+}
+
+.wire {
+  cursor: pointer;
+}
+
+.wire path {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.wire path[data-edge] {
+  stroke: var(--color-logo-surface);
+  stroke-width: 13;
+  opacity: 0;
+}
+
+.wire[data-on] path {
+  stroke-width: 9;
+  opacity: 1;
+}
+
+.wire circle {
+  fill: var(--wire);
+  stroke: var(--color-logo-surface);
+  stroke-width: 3;
+}
+
+.wire text {
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  text-anchor: end;
+  fill: var(--color-logo-surface);
+}
+
+.wire[data-on] text {
+  fill: var(--art-digits);
+}
+
+.wire[data-colour='plus'] {
+  --wire: var(--art-red);
+}
+
+.wire[data-colour='minus'] {
+  --wire: var(--art-slot);
+}
+
+.wire[data-colour='signal'] {
+  --wire: var(--art-orange);
+}
+
+.wire[data-colour='signal2'] {
+  --wire: var(--art-green);
+}
+
+.wire[data-colour='signal3'] {
+  --wire: var(--art-air);
+}
+
+/* two ways through the lesson, and the do's and don'ts */
+.ways,
+.twoLists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-5);
+}
+
+.ways a {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-5);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  background: var(--color-sky);
+  border-radius: var(--radius-lg);
+}
+
+.ways a:hover,
+.ways a:focus-visible {
+  outline: 3px solid var(--color-accent-primary);
+}
+
+.ways img {
+  width: 100%;
+  height: 12rem;
+  object-fit: contain;
+}
+
+.ways b {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  color: var(--color-text-primary);
+}
+
+.ways,
+.twoLists h3 {
+  margin: 0;
+}
+
+.twoLists h4 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xl);
+}
+
+.twoLists li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  border-top: 1px solid var(--color-border);
+}
+
+.twoLists svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-success);
+}
+
+.twoLists [data-tone='bad'] svg {
+  color: var(--color-error);
+}
+
+.block {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.block h3 {
+  margin: 0;
+  font-size: var(--text-3xl);
+}
+
+.block p {
+  margin: 0;
+  max-width: 50rem;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+.sources {
+  font-size: var(--text-sm);
+}
+
+.sources a,
+.block p a {
+  color: var(--color-accent-primary);
+  text-decoration: underline;
+}
+
+.go {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-self: start;
+  min-height: 3rem;
+  padding: 0 var(--space-6);
+  font-weight: var(--font-semibold);
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 760px) {
+  .sheet button {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+
+  .pins th,
+  .pins td {
+    padding: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .small,
+  .wire text {
+    font-size: var(--text-3xl);
+  }
+
+  .big {
+    font-size: var(--text-4xl);
+  }
+}

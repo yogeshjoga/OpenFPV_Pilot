@@ -2,6 +2,7 @@
 //
 // The chapters mark their own parts: the heading is data-chapter-head, and every child of the data-topics box is a topic (see Topics.jsx),
 // named by its first heading. A child that holds data-lesson names gives one topic for each of them.
+// Chapters with the same `track` stand under one heading in the menu.
 // The lesson knows its place on the Academy path (config/academy.js), and a chapter is ticked once its end has been on the screen.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -144,6 +145,7 @@ export default function LessonPage({ course, chapters, note }) {
           <ol>
             {chapters.map((c, i) => (
               <li key={c.id}>
+                {c.track && c.track !== chapters[i - 1]?.track && <p className={styles.track}>{c.track}</p>}
                 <Link to={`#${c.id}`} className={styles.chapter} aria-current={i === index ? 'true' : undefined} data-here={(i === index && !at.topic) || undefined} onClick={() => setMenu(false)}>
                   <span className={styles.num}>{seen.includes(c.id) ? <Check size={14} aria-label="Read" /> : i + 1}</span>
                   {c.title}
