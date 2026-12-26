@@ -93,8 +93,9 @@ export const PRODUCTS = [
     badge: 'Sale',
     inStock: true,
     modelPath: '/models/fc_alpha.glb',
-    thumbnail: '/textures/fc_alpha_thumb.jpg',
-    images: [],
+    thumbnail: '/images/shop/fc-1.webp',
+    images: ['/images/shop/fc-1.webp', '/images/shop/fc-2.webp'],
+    picture3d: true, // made from our 3D model, not a photo
     specs: {
       'MCU': 'STM32F745',
       'Gyro': 'ICM-42688P',
@@ -123,8 +124,9 @@ export const PRODUCTS = [
     badge: null,
     inStock: true,
     modelPath: '/models/camera_raptor.glb',
-    thumbnail: '/textures/cam_raptor_thumb.jpg',
-    images: [],
+    thumbnail: '/images/shop/cam-1.webp',
+    images: ['/images/shop/cam-1.webp', '/images/shop/cam-2.webp'],
+    picture3d: true, // made from our 3D model, not a photo
     specs: {
       'Sensor': '1/2" CMOS',
       'Resolution': '1200TVL',
@@ -153,8 +155,9 @@ export const PRODUCTS = [
     badge: 'Top Rated',
     inStock: false,
     modelPath: '/models/goggles_helix.glb',
-    thumbnail: '/textures/goggles_helix_thumb.jpg',
-    images: [],
+    thumbnail: '/images/shop/goggles-1.webp',
+    images: ['/images/shop/goggles-1.webp', '/images/shop/goggles-2.webp'],
+    picture3d: true, // made from our 3D model, not a photo
     specs: {
       'Display': 'Dual 1080p OLED',
       'FOV': '46°',
@@ -183,8 +186,9 @@ export const PRODUCTS = [
     badge: null,
     inStock: true,
     modelPath: '/models/props_storm.glb',
-    thumbnail: '/textures/props_storm_thumb.jpg',
-    images: [],
+    thumbnail: '/images/shop/props-1.webp',
+    images: ['/images/shop/props-1.webp', '/images/shop/props-2.webp'],
+    picture3d: true, // made from our 3D model, not a photo
     specs: {
       'Size': '5 inch',
       'Pitch': '4.5',

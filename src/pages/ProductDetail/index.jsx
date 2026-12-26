@@ -29,7 +29,7 @@ export default function ProductDetail() {
   }
 
   const { name, /* category, */ price, originalPrice, rating, reviews, inStock,
-    description, specs, aboutThisItem, reviewsList, thumbnail, images } = product
+    description, specs, aboutThisItem, reviewsList, thumbnail, images, picture3d } = product
 
   const galleryImages = images && images.length > 0 ? images : [thumbnail]
 
@@ -60,6 +60,7 @@ export default function ProductDetail() {
                   </button>
                 ))}
               </div>
+              {picture3d && <p className={styles.pictureNote}>3D picture. The real part may look a little different.</p>}
             </div>
 
             {/* Center: Product Details */}

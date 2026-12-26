@@ -211,9 +211,9 @@ export const PICTURE_LABELS = {
     { text: '4 wires to the flight controller', to: [55.9, 77.4], row: 'bottom' },
   ],
   'vtx-camera': [
-    { text: 'FPV camera lens', to: [21.5, 83.1], row: 'top' },
-    { text: 'Antenna', to: [78.9, 13.0], row: 'top' },
-    { text: 'VTX sends video to the goggles', to: [60.5, 63.8], row: 'bottom' },
+    { text: 'FPV camera lens', to: [21.8, 82.5], row: 'top' },
+    { text: 'Antenna', to: [78.8, 13.0], row: 'top' },
+    { text: 'VTX sends video to the goggles', to: [60.5, 63.4], row: 'bottom' },
   ],
   'heat-shrink': [
     { text: 'Tube before heating', to: [20.3, 38.1], row: 'top' },

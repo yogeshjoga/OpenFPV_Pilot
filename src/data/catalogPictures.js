@@ -77,12 +77,12 @@ export const CATALOG_PICTURES = {
   },
   cat_video: {
     width: 1200,
-    height: 612,
+    height: 613,
     labels: [
-      { text: 'Analog camera', to: [9.3, 67.2], row: 'top' },
-      { text: 'Analog transmitter', to: [32.1, 56.2], row: 'top' },
-      { text: 'Digital air unit, with recording', to: [84.0, 46.1], row: 'top' },
-      { text: 'Digital camera', to: [60.2, 70.6], row: 'bottom' },
+      { text: 'Analog camera', to: [9.4, 66.8], row: 'top' },
+      { text: 'Analog transmitter', to: [32.1, 55.8], row: 'top' },
+      { text: 'Digital air unit, with recording', to: [84.0, 45.7], row: 'top' },
+      { text: 'Digital camera', to: [60.2, 70.1], row: 'bottom' },
     ],
   },
   cat_radio: {

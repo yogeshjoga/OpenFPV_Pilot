@@ -90,6 +90,11 @@
   object-fit: cover;
 }
 
+.pictureNote {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
 /* DETAILS */
 .productDetails {
   display: flex;

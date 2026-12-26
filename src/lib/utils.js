@@ -4,11 +4,11 @@
  * @param {number} price
  * @param {string} currency
  */
-export function formatPrice(price, currency = 'USD') {
-  return new Intl.NumberFormat('en-US', {
+export function formatPrice(price, currency = 'INR') {
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
-    minimumFractionDigits: 2,
+    maximumFractionDigits: 0,
   }).format(price)
 }
 
