@@ -9,6 +9,8 @@ import {
   GraduationCap,
   Hand,
   Maximize,
+  Maximize2,
+  Minimize2,
   MousePointer2,
   Package,
   PanelLeftClose,
@@ -27,6 +29,7 @@ import {
 import { Background, BackgroundVariant, ConnectionMode, ReactFlow, ReactFlowProvider, useReactFlow, useViewport } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import useDocumentMeta from '@lib/useDocumentMeta'
+import useFullScreen from '@hooks/useFullScreen'
 import { PART_BY_ID, PARTS } from '../Simulator/bench/catalog.js'
 import { groupByBrand, groupByCategory } from '../Simulator/bench/browse.js'
 import { freeSpot } from '../Simulator/bench/placement.js'
@@ -75,6 +78,13 @@ function Builder({ embedded }) {
   const [menu, setMenu] = useState(null) // 'insert' | 'mode' | null
   const closeMenu = useCallback(() => setMenu(null), [])
   const menuRef = useDismiss(!!menu, closeMenu)
+  const [full, toggleFull] = useFullScreen()
+
+  // the canvas gets another size: bring the whole build into view again
+  useEffect(() => {
+    const t = setTimeout(() => fitView({ padding: FIT, duration: 250 }), 350)
+    return () => clearTimeout(t)
+  }, [full, fitView])
 
   const place = (type, point) => {
     const part = PART_BY_ID[type]
@@ -152,7 +162,7 @@ function Builder({ embedded }) {
   const actions = useMemo(() => ({ flip: builder.flip }), [builder.flip])
 
   return (
-    <div className={`${styles.app} ${embedded ? styles.embedded : ''}`}>
+    <div className={`${styles.app} ${embedded ? styles.embedded : ''} ${full ? styles.full : ''}`}>
       <PartDefs />
       <header className={styles.header}>
         {!embedded && (
@@ -178,6 +188,9 @@ function Builder({ embedded }) {
           )}
           <button type="button" className={styles.ghost} onClick={share}>
             <Share2 size={16} aria-hidden="true" /> <span className={styles.label}>Share</span>
+          </button>
+          <button type="button" className={styles.ghost} onClick={toggleFull} aria-pressed={full} aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Back to the page (Esc)' : 'Use the whole screen for the build'}>
+            {full ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />} <span className={styles.label}>{full ? 'Exit full screen' : 'Full screen'}</span>
           </button>
           <button type="button" className={styles.primary} onClick={builder.powerUp} disabled={!builder.nodes.length}>
             <Zap size={16} aria-hidden="true" /> <span className={styles.label}>Power up</span>

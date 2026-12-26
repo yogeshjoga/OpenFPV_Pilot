@@ -809,3 +809,11 @@
 .soldering * {
   cursor: var(--cursor-iron) !important;
 }
+
+/* the whole screen for the build */
+.full {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  height: auto;
+}

@@ -1,9 +1,10 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
-import { Maximize2, Share2, Trash2, Wand2, Zap } from 'lucide-react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen, Scan, Share2, Trash2, Wand2, Zap } from 'lucide-react'
 import { Background, BackgroundVariant, Controls, ConnectionMode, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import PageWrapper from '@components/layout/PageWrapper'
 import useDocumentMeta from '@lib/useDocumentMeta'
+import useFullScreen from '@hooks/useFullScreen'
 import { PART_BY_ID } from './bench/catalog.js'
 import { freeSpot } from './bench/placement.js'
 import { PartDefs } from './bench/parts/art.jsx'
@@ -16,12 +17,22 @@ import styles from './Simulator.module.css'
 
 const nodeTypes = { part: PartNode }
 const edgeTypes = { wire: WireEdge }
+const isSmall = () => window.matchMedia('(max-width: 900px)').matches
 
 function Bench() {
   const bench = useBench()
   const { screenToFlowPosition, fitView } = useReactFlow()
   const wrap = useRef(null)
   const free = bench.mode.kind === 'free'
+  const [full, toggleFull] = useFullScreen()
+  const [panel, setPanel] = useState(true) // the list of parts or the lesson beside the bench
+  const panelName = free ? 'parts' : 'lesson'
+
+  // on a small screen the panel lies over the bench in full screen, so it starts closed there
+  const switchFull = () => {
+    if (isSmall()) setPanel(full)
+    toggleFull()
+  }
   const actions = useMemo(() => (free ? { flip: bench.flip } : null), [free, bench.flip])
 
   // F turns the selected parts over (free build only)
@@ -48,6 +59,7 @@ function Bench() {
     const box = wrap.current.getBoundingClientRect()
     const centre = screenToFlowPosition({ x: box.left + box.width / 2, y: box.top + box.height / 2 })
     bench.addPart(type, freeSpot(centre, PART_BY_ID[type], bench.nodes))
+    if (full && isSmall()) setPanel(false)
   }
 
   const onDrop = (e) => {
@@ -56,7 +68,7 @@ function Bench() {
     if (type) place(type, { x: e.clientX, y: e.clientY })
   }
 
-  // Frame the lesson once its parts are drawn, and again when the report opens or closes and the bench gets another height
+  // Frame the lesson once its parts are drawn, and again when the bench gets another size: the report opens or closes, or full screen
   const drawn = useNodesInitialized()
   const reported = !!bench.report
   const focus = bench.lesson?.focus
@@ -64,7 +76,7 @@ function Bench() {
     if (!drawn) return undefined
     const t = setTimeout(() => fitView({ padding: 0.18, duration: 250, ...(focus ? { nodes: focus.map((id) => ({ id })) } : {}) }), 220)
     return () => clearTimeout(t)
-  }, [bench.mode.id, focus, fitView, drawn, reported])
+  }, [bench.mode.id, focus, fitView, drawn, reported, full])
 
   // Arrange everything like a wiring diagram, then bring it all into view
   const align = () => {
@@ -90,7 +102,7 @@ function Bench() {
   }
 
   return (
-    <div className={styles.layout}>
+    <div className={`${styles.layout} ${full ? styles.full : ''}`}>
       <PartDefs />
       <header className={styles.header}>
         <div>
@@ -106,10 +118,13 @@ function Bench() {
         </div>
         <div className={styles.actions}>
           <button type="button" className={styles.btnGhost} onClick={align} disabled={!bench.nodes.length} title="Arrange the parts like a wiring diagram, with the wires running clear of each other">
-            <Wand2 size={16} aria-hidden="true" /> Align
+            <Wand2 size={16} aria-hidden="true" /> <span>Align</span>
           </button>
           <button type="button" className={styles.btnGhost} onClick={share}>
-            <Share2 size={16} aria-hidden="true" /> Share
+            <Share2 size={16} aria-hidden="true" /> <span>Share</span>
+          </button>
+          <button type="button" className={styles.btnGhost} onClick={switchFull} aria-pressed={full} title={full ? 'Back to the page (Esc)' : 'Use the whole screen for the bench'}>
+            {full ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />} <span>{full ? 'Exit full screen' : 'Full screen'}</span>
           </button>
           <button type="button" className={styles.btnPrimary} onClick={bench.powerUp} disabled={!bench.nodes.length}>
             <Zap size={16} aria-hidden="true" /> Power up
@@ -123,8 +138,8 @@ function Bench() {
         </p>
       )}
 
-      <div className={styles.workspace}>
-        <aside className={styles.sidebar} aria-label={bench.mode.kind === 'lesson' ? 'Lessons' : 'Parts and workspaces'}>
+      <div className={`${styles.workspace} ${panel ? '' : styles.noPanel}`}>
+        <aside hidden={!panel} className={styles.sidebar} aria-label={bench.mode.kind === 'lesson' ? 'Lessons' : 'Parts and workspaces'}>
           {bench.mode.kind === 'lesson' ? <LessonPanel bench={bench} /> : <FreePanel bench={bench} onAdd={addAtCentre} />}
         </aside>
 
@@ -157,15 +172,18 @@ function Bench() {
               <Controls showInteractive={false} />
             </ReactFlow>
             </PartActions.Provider>
+            <button type="button" className={`${styles.btnGhost} ${styles.panelBtn}`} onClick={() => setPanel(!panel)} aria-expanded={panel}>
+              {panel ? <PanelLeftClose size={16} aria-hidden="true" /> : <PanelLeftOpen size={16} aria-hidden="true" />} {panel ? 'Hide' : 'Show'} {panelName}
+            </button>
             <div className={styles.benchTools}>
               <button type="button" className={styles.iconBtn} onClick={() => fitView({ padding: 0.12, duration: 300 })} title="Fit everything in view" aria-label="Fit everything in view">
-                <Maximize2 size={16} aria-hidden="true" />
+                <Scan size={16} aria-hidden="true" />
               </button>
               <button type="button" className={styles.iconBtn} onClick={bench.removeSelected} title="Delete the selected wire or part" aria-label="Delete the selected wire or part">
                 <Trash2 size={16} aria-hidden="true" />
               </button>
             </div>
-            {!bench.nodes.length && bench.mode.kind === 'free' && <p className={styles.benchEmpty}>The bench is empty. Add a part from the list on the left.</p>}
+            {!bench.nodes.length && bench.mode.kind === 'free' && <p className={styles.benchEmpty}>The bench is empty. {panel ? 'Add a part from the list.' : 'Press Show parts to add one.'}</p>}
           </div>
           <ReportPanel bench={bench} />
         </div>

@@ -251,7 +251,7 @@ export function ReportPanel({ bench }) {
     return (
       <div className={styles.report}>
         <p className={styles.reportEmpty}>
-          <Zap size={16} aria-hidden="true" /> Solder your wires, then press <strong>Power up</strong>. The report tells you what is right and what is wrong.
+          <Zap size={16} aria-hidden="true" /> <span>Solder your wires, then press <strong>Power up</strong>. The report tells you what is right and what is wrong.</span>
         </p>
       </div>
     )
