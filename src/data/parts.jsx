@@ -56,12 +56,12 @@ export const PART_CATEGORIES = [
         table: {
           headers: ['KV Range', 'Best For', 'Typical Battery', 'Prop Size'],
           rows: [
-            ['1400–1900 KV', 'Long range / 7" builds', '4S / 6S', '6"–7"'],
-            ['1700–2100 KV', 'Cinematic 5" builds', '4S', '5"'],
-            ['2200–2600 KV', 'Freestyle 5"', '4S', '5"'],
-            ['2500–3000 KV', 'Racing 5"', '4S', '5" tri-blade'],
-            ['3500–4500 KV', 'Micro / 3" builds', '3S–4S', '3"'],
-            ['8000–25000 KV', 'Tiny whoop / 2"', '1S–2S', '31–40mm'],
+            ['980–1300 KV', 'Long range / 7" builds', '6S', '7"'],
+            ['1700–2100 KV', 'Freestyle and racing 5"', '6S', '5"'],
+            ['2300–2700 KV', 'Freestyle 5"', '4S', '5"'],
+            ['2500–3000 KV', '4" long range', '4S', '4"'],
+            ['3000–4200 KV', '3" builds', '4S', '3"'],
+            ['20000–30000 KV', 'Tiny whoop', '1S', '31–40mm'],
           ],
         },
       },
@@ -69,7 +69,7 @@ export const PART_CATEGORIES = [
         title: 'Stator Size Explained',
         type: 'explainer',
         content:
-          'Motor stator size is written as XXYY — where XX is the stator diameter and YY is the stator height in mm. Wider stators = more torque, taller stators = more RPM.',
+          'Motor stator size is written as XXYY — where XX is the stator diameter and YY is the stator height in mm. More iron and copper means more torque. Wider stators pull harder from low speed and shed heat well, taller stators keep their strength at high speed.',
         table: {
           headers: ['Stator Size', 'Class', 'Typical Use'],
           rows: [
@@ -87,7 +87,7 @@ export const PART_CATEGORIES = [
         type: 'tips',
         items: [
           { icon: <Ruler size={20} />, tip: 'Match motor size to frame: 5" frame → 2206–2308 stator' },
-          { icon: <Battery size={20} />, tip: 'Match KV to battery: 4S → 2300–2500 KV, 6S → 1700–1900 KV' },
+          { icon: <Battery size={20} />, tip: 'Match KV to battery: 4S → 2300–2700 KV, 6S → 1700–2100 KV' },
           { icon: <Scale size={20} />, tip: 'Freestyle: prioritize torque (lower KV, taller stator). Racing: prioritize speed (higher KV).' },
           { icon: <Flag size={20} />, tip: 'Check motor weight — target 28–35g per motor for 5" freestyle' },
           { icon: <Lightbulb size={20} />, tip: 'Trusted brands: T-Motor, Brotherhobby, Xing, Emax, iFlight Xing-E' },
@@ -234,7 +234,7 @@ export const PART_CATEGORIES = [
             badge: 'Performance',
             badgeColor: '#2f8f89',
             icon: <Zap size={20} />,
-            desc: 'Charges to 4.35V per cell instead of 4.2V — gives ~5–8% more capacity and slightly better punch. Requires a LiHV-compatible charger.',
+            desc: 'Charges to 4.35V per cell instead of 4.2V — gives ~4–10% more energy and slightly better punch. Requires a LiHV-compatible charger.',
             specs: ['Charged: 4.35V/cell', 'Extra capacity burst', 'Needs LiHV charger', 'Same discharge as LiPo'],
             use: 'Racing and freestyle where every second of flight matters.',
           },
@@ -243,7 +243,7 @@ export const PART_CATEGORIES = [
             badge: 'Long Range',
             badgeColor: '#8a5a9e',
             icon: <Circle size={20} />,
-            desc: '2–3x the energy density of LiPo by weight. Much longer flight times but low discharge rate — can\'t handle the power spikes of freestyle. Perfect for slow efficient long-range flights.',
+            desc: 'Up to about 260 Wh/kg, against about 185 Wh/kg for a very good LiPo. Much longer flight times but low discharge rate — can\'t handle the power spikes of freestyle. Perfect for slow efficient long-range flights.',
             specs: ['Nominal: 3.6V/cell', 'Very high capacity', 'Low C-rating (5–10C)', '18650 / 21700 cells'],
             use: 'Long-range cruising (5+ km). NOT for racing/freestyle.',
           },
@@ -379,10 +379,10 @@ export const PART_CATEGORIES = [
         type: 'tips',
         items: [
           { icon: <BarChart2 size={20} />, tip: 'A 5" freestyle motor can pull 40–60A peak. Choose ESC rated 45A+.' },
-          { icon: <Hash size={20} />, tip: 'Rule of thumb: ESC current = motor stall current × 1.3 safety margin.' },
+          { icon: <Hash size={20} />, tip: 'Rule of thumb: ESC steady current = highest motor current × 1.2 or more.' },
           { icon: <Flag size={20} />, tip: 'Racing: 35–45A per motor ESC is usually enough on 4S.' },
           { icon: <Film size={20} />, tip: '6S builds: choose 50–60A ESC minimum per motor.' },
-          { icon: <Lightbulb size={20} />, tip: 'Trusted ESC brands: BLHeli_32, AM32, Aikon, Hobbywing, Spedix.' },
+          { icon: <Lightbulb size={20} />, tip: 'Look for AM32 or Bluejay firmware, which still gets updates. BLHeli_32 is no longer developed.' },
         ],
       },
       {

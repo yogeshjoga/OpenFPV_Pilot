@@ -132,12 +132,24 @@ export const STAGES = [
       },
       {
         id: 'catalog',
-        kind: 'lab',
+        kind: 'lesson', // was a 'lab': the older catalog is now its last chapter
         path: '/catalog',
         label: 'Parts Catalog',
-        text: 'Compare motors, frames, cameras and more, with real specifications.',
+        text: 'Which motor, propeller, ESC and battery, and when? From a tiny whoop to a VTOL that carries 2 kg.',
         art: 'preflight',
-        inside: ['Motors, propellers, ESCs and batteries', 'Frames and flight controllers', 'Video systems and radio control'],
+        chapters: [
+          { id: 'pick', title: 'Pick your aircraft', art: 'hero_quad' },
+          { id: 'motors', title: 'Motors', art: 'motor_exploded' },
+          { id: 'propellers', title: 'Propellers', art: 'prop_pitch' },
+          { id: 'esc', title: 'ESC', art: 'esc_board' },
+          { id: 'batteries', title: 'Batteries', art: 'pk_6' },
+          { id: 'flight-controller', title: 'Flight controller', art: 'fc_board' },
+          { id: 'frame', title: 'Frame', art: 'frame_assembly' },
+          { id: 'video', title: 'Video', art: 'video_wiring' },
+          { id: 'radio', title: 'Radio and GPS', art: 'radio_link' },
+          { id: 'vtol', title: 'VTOL with cargo', art: 'heavy_lift' },
+          { id: 'look-up', title: 'Look it up', art: 'far_parts' },
+        ],
       },
       {
         id: 'configurator',

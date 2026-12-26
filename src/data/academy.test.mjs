@@ -22,7 +22,7 @@ test('every step is a page of the site', () => {
 })
 
 test('the chapters listed are the chapters in the lesson, in the same order', () => {
-  const pages = { prerequisites: 'Prerequisites', 'sim-setup': 'SimulatorSetup', 'sim-training': 'SimulatorTraining', intro: 'IntroToDrones', 'how-it-works': 'HowItWorks', physics: 'Physics', hardware: 'DroneHardware', workbench: 'Workbench', piloting: 'FpvPiloting', pid: 'PidTuning' }
+  const pages = { prerequisites: 'Prerequisites', 'sim-setup': 'SimulatorSetup', 'sim-training': 'SimulatorTraining', intro: 'IntroToDrones', 'how-it-works': 'HowItWorks', physics: 'Physics', hardware: 'DroneHardware', workbench: 'Workbench', catalog: 'Catalog', piloting: 'FpvPiloting', pid: 'PidTuning' }
   for (const [id, name] of Object.entries(pages)) {
     const found = [...page(name).matchAll(/\{ id: '([\w-]+)', (?:title|label): '([^']+)', (?:Body|View)/g)].map((m) => ({ id: m[1], title: m[2] }))
     assert.deepEqual(stepById(id).chapters.map((c) => ({ id: c.id, title: c.title })), found, name)

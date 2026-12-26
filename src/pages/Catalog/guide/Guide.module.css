@@ -1,0 +1,292 @@
+/* ---- the pieces of the Parts Catalog lesson ---- */
+
+/* the shopping list of one aircraft */
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-8) 0 0;
+}
+
+.list > div {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.list dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.list dd {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.list dd b {
+  display: block;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  color: var(--color-text-primary);
+}
+
+.wide {
+  margin-top: var(--space-16);
+}
+
+.wide > h3 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+
+.wide > p {
+  max-width: 60ch;
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+/* ---- a picture over the whole width ---- */
+
+.shelf {
+  padding: var(--space-5);
+  background: var(--color-sky);
+  border-radius: var(--radius-lg);
+}
+
+.full {
+  width: 100%;
+}
+
+/* ---- tables ---- */
+
+.table {
+  overflow-x: auto;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.table table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table thead th {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-secondary);
+}
+
+.table tbody th {
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.table td {
+  color: var(--color-text-secondary);
+}
+
+/* ---- the answer of a calculator ---- */
+
+.verdict {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-left: 5px solid var(--tone, var(--color-accent-primary));
+  border-radius: var(--radius-sm);
+}
+
+.verdict[data-tone='good'],
+.jobs [data-ok='true'] { --tone: var(--color-success); }
+.verdict[data-tone='warn'] { --tone: var(--color-warning); }
+.verdict[data-tone='bad'],
+.jobs [data-ok='false'] { --tone: var(--color-error); }
+
+.jobs {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.jobs svg {
+  margin-top: 2px;
+  color: var(--tone);
+}
+
+.jobs b {
+  color: var(--color-text-primary);
+}
+
+.controls {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* ---- drawings ---- */
+
+.draw {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.draw text {
+  font-family: var(--font-body);
+  font-weight: var(--font-semibold);
+  fill: var(--color-text-primary);
+}
+
+.draw .big {
+  font-family: var(--font-mono);
+}
+
+.draw .onBar {
+  fill: var(--color-on-accent);
+}
+
+.draw .soft {
+  font-weight: var(--font-normal);
+  fill: var(--color-text-secondary);
+}
+
+.size { fill: none; stroke: var(--color-accent-secondary); stroke-width: 3; }
+.draw .sizeName { fill: var(--color-accent-secondary); }
+.steel { fill: var(--art-steel); stroke: var(--art-carbon); stroke-width: 1.5; }
+.tooth { fill: color-mix(in srgb, var(--art-steel) 70%, var(--art-carbon)); }
+.copper { fill: var(--art-orange); stroke: var(--art-carbon); stroke-width: 1; }
+.bell { fill: var(--color-accent-primary); opacity: 0.14; stroke: var(--color-accent-primary); stroke-width: 2; }
+.carbon { fill: var(--art-carbon); }
+.plus { fill: none; stroke: var(--art-red); stroke-width: 9; }
+.minus { fill: none; stroke: var(--art-carbon); stroke-width: 9; }
+.plug { fill: var(--art-orange); stroke: var(--art-carbon); stroke-width: 1.5; }
+.battery { fill: var(--art-battery); }
+.lens { fill: var(--art-lens); }
+.board { fill: var(--art-board); }
+.blade { fill: var(--art-orange); stroke: var(--color-bg-card); stroke-width: 1.5; }
+.hub { fill: var(--art-carbon); }
+.duct { fill: none; stroke: var(--art-air); stroke-width: 7; }
+.wash { fill: var(--art-orange); opacity: 0.13; }
+.view { fill: var(--art-lens); opacity: 0.35; }
+.air { fill: none; stroke: var(--art-air); stroke-width: 3; }
+.trail { fill: none; stroke: var(--art-air); stroke-width: 2.5; stroke-dasharray: 2 6; }
+.paper { fill: var(--color-bg-card); }
+.rule { stroke: var(--color-border-hover); stroke-width: 2; }
+.good { fill: var(--color-success); }
+.warn { fill: var(--color-warning); }
+.bad { fill: var(--color-error); }
+.goodSoft { fill: var(--color-success); opacity: 0.2; }
+.badSoft { fill: var(--color-error); opacity: 0.14; }
+.limit { stroke: var(--color-error); stroke-width: 3; stroke-dasharray: 10 6; }
+.amps { fill: none; stroke: var(--color-accent-primary); stroke-width: 4; stroke-linejoin: round; }
+.lipo { fill: none; stroke: var(--color-accent-primary); stroke-width: 5; stroke-linecap: round; }
+.lihv { fill: none; stroke: var(--color-success); stroke-width: 5; stroke-linecap: round; }
+.liion { fill: none; stroke: var(--color-accent-secondary); stroke-width: 5; stroke-linecap: round; }
+.lipoDot { fill: var(--color-accent-primary); }
+.lihvDot { fill: var(--color-success); }
+.liionDot { fill: var(--color-accent-secondary); }
+
+/* ---- the VTOL in flight ---- */
+
+.flight {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.flight > div:first-child {
+  height: clamp(21rem, min(42vw, 58vh), 40rem); /* the buttons below stay on the screen */
+  border-radius: var(--radius-lg);
+}
+
+.colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  list-style: none;
+}
+
+.colours li::before {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: var(--space-2);
+  content: '';
+  background: var(--of);
+  border-radius: 50%;
+}
+
+.sources {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.pickRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+@media (max-width: 760px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shelf {
+    padding: var(--space-3);
+  }
+
+  .table th,
+  .table td {
+    padding: var(--space-2) var(--space-3);
+  }
+}

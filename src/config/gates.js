@@ -52,8 +52,8 @@ export const GATES = {
   },
   catalog: {
     title: 'Parts Catalog',
-    blurb: 'Compare motors, frames, cameras and more, with real specifications.',
-    bullets: ['Real part specifications', 'Filter by category', 'Compatibility at a glance'],
+    blurb: 'Which motor, propeller, ESC and battery, and when? From a tiny whoop to a VTOL that carries 2 kg.',
+    bullets: ['Pick an aircraft, get its whole parts list', 'Calculators for KV, amps, volts and flight time', 'A cargo VTOL in 3D'],
   },
   training: {
     title: 'Programs',
