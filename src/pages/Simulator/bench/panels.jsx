@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, BookOpen, CheckCircle2, Circle, Copy, Flame, Info, Lightbulb, Pencil, Plus, RotateCcw, Star, Trash2, XCircle, Zap } from 'lucide-react'
+import { AlertTriangle, BookOpen, CheckCircle2, ChevronDown, ChevronUp, Circle, Copy, Flame, Info, Lightbulb, Pencil, Plus, RotateCcw, Star, Trash2, XCircle, Zap } from 'lucide-react'
 import { brandsOf, categoriesOf, findParts } from './browse.js'
 import { PARTS } from './catalog.js'
 import { LESSONS } from './lessons.js'
@@ -23,8 +23,8 @@ const formatTime = (ms) => {
 
 /** The line above the bench: the next joint to make, in words, while its two pads pulse on the bench. */
 export function GuideBar({ bench }) {
-  const { joint, nodes, labels, guide } = bench
-  if (!guide) return null
+  const { joint, nodes, labels, guide, outcome } = bench
+  if (!guide || (!joint && outcome?.passed)) return null // the lesson is done: the report below says so
   if (!nodes.length) return <p className={styles.guide}>Laying out the parts</p>
   if (!joint) {
     return (
@@ -245,8 +245,10 @@ export function FreePanel({ bench, onAdd }) {
 const ICON = { critical: Flame, warn: AlertTriangle, info: Info, ok: CheckCircle2 }
 const LEVEL = { critical: 'reportCritical', warn: 'reportWarn', info: 'reportInfo', ok: 'reportOk' }
 
+// The report stays one line high, with the first thing to fix under it, so the bench keeps its room. The button opens the rest.
 export function ReportPanel({ bench }) {
   const { report, outcome, lesson } = bench
+  const [open, setOpen] = useState(false)
   if (!report) {
     return (
       <div className={styles.report}>
@@ -258,9 +260,11 @@ export function ReportPanel({ bench }) {
   }
   const problems = report.items.filter((i) => i.level === 'critical' || i.level === 'warn').length
   const spinning = Object.keys(report.spins).length
+  const first = report.items.find((i) => i.level === 'critical') ?? report.items.find((i) => i.level === 'warn')
+  const items = open ? report.items : first ? [first] : []
   return (
-    <div className={styles.report} role="status">
-      <div className={styles.reportHead}>
+    <div className={styles.report}>
+      <div className={styles.reportHead} role="status">
         {report.faults ? (
           <strong className={styles.reportBad}>
             <Flame size={18} aria-hidden="true" /> Magic smoke. Something burnt.
@@ -280,9 +284,14 @@ export function ReportPanel({ bench }) {
             {outcome.ms ? `, ${formatTime(outcome.ms)}` : ''}
           </span>
         )}
+        {report.items.length > (first ? 1 : 0) && (
+          <button type="button" className={`${styles.btnGhost} ${styles.reportToggle}`} onClick={() => setOpen(!open)} aria-expanded={open}>
+            {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />} {open ? 'Hide details' : `Details (${report.items.length})`}
+          </button>
+        )}
       </div>
-      <ul className={styles.reportList}>
-        {report.items.map((item, i) => {
+      <ul className={`${styles.reportList} ${open ? '' : styles.reportShort}`}>
+        {items.map((item, i) => {
           const Icon = ICON[item.level]
           return (
             <li key={i} className={`${styles.reportItem} ${styles[LEVEL[item.level]]}`}>

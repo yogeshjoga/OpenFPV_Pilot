@@ -17,6 +17,8 @@ import styles from './Simulator.module.css'
 
 const nodeTypes = { part: PartNode }
 const edgeTypes = { wire: WireEdge }
+// room at the top for the buttons that float over the bench
+const FIT = { top: '64px', right: 0.24, bottom: 0.15, left: 0.24 }
 const isSmall = () => window.matchMedia('(max-width: 900px)').matches
 
 function Bench() {
@@ -74,14 +76,14 @@ function Bench() {
   const focus = bench.lesson?.focus
   useEffect(() => {
     if (!drawn) return undefined
-    const t = setTimeout(() => fitView({ padding: 0.18, duration: 250, ...(focus ? { nodes: focus.map((id) => ({ id })) } : {}) }), 220)
+    const t = setTimeout(() => fitView({ padding: FIT, duration: 250, ...(focus ? { nodes: focus.map((id) => ({ id })) } : {}) }), 220)
     return () => clearTimeout(t)
   }, [bench.mode.id, focus, fitView, drawn, reported, full])
 
   // Arrange everything like a wiring diagram, then bring it all into view
   const align = () => {
     bench.align()
-    setTimeout(() => fitView({ padding: 0.12, duration: 350 }), 60)
+    setTimeout(() => fitView({ padding: FIT, duration: 350 }), 60)
   }
 
   const share = async () => {
@@ -165,7 +167,7 @@ function Bench() {
               maxZoom={2}
               fitView
               // a lesson opens close up on the parts it is about; the button at the top right shows the whole bench
-              fitViewOptions={{ padding: 0.18, ...(bench.lesson?.focus ? { nodes: bench.lesson.focus.map((id) => ({ id })) } : {}) }}
+              fitViewOptions={{ padding: FIT, ...(bench.lesson?.focus ? { nodes: bench.lesson.focus.map((id) => ({ id })) } : {}) }}
               proOptions={{ hideAttribution: true }}
             >
               <Background variant={BackgroundVariant.Lines} gap={32} lineWidth={1} color="rgba(255,255,255,0.05)" />
@@ -176,7 +178,7 @@ function Bench() {
               {panel ? <PanelLeftClose size={16} aria-hidden="true" /> : <PanelLeftOpen size={16} aria-hidden="true" />} {panel ? 'Hide' : 'Show'} {panelName}
             </button>
             <div className={styles.benchTools}>
-              <button type="button" className={styles.iconBtn} onClick={() => fitView({ padding: 0.12, duration: 300 })} title="Fit everything in view" aria-label="Fit everything in view">
+              <button type="button" className={styles.iconBtn} onClick={() => fitView({ padding: FIT, duration: 300 })} title="Fit everything in view" aria-label="Fit everything in view">
                 <Scan size={16} aria-hidden="true" />
               </button>
               <button type="button" className={styles.iconBtn} onClick={bench.removeSelected} title="Delete the selected wire or part" aria-label="Delete the selected wire or part">

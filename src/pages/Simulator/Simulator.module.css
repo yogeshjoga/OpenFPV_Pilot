@@ -639,8 +639,12 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
+  gap: var(--space-2) var(--space-4);
+}
+
+.reportToggle {
+  margin-left: auto;
+  padding-block: var(--space-1);
 }
 
 .reportHead strong {
@@ -667,8 +671,9 @@
 
 .reportList {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: var(--space-2);
-  margin: 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -683,6 +688,16 @@
   border-left: 3px solid var(--color-border-hover);
   font-size: var(--text-sm);
   line-height: 1.45;
+}
+
+.reportList:empty {
+  display: none;
+}
+
+/* folded: the first thing to fix, on one line where there is room */
+.reportShort .reportItem div {
+  flex-flow: row wrap;
+  column-gap: var(--space-2);
 }
 
 .reportItem svg {
@@ -1006,5 +1021,19 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+/* phones: the button of the report is plain text, so it fits beside the result */
+@media (max-width: 600px) {
+  .reportHead {
+    column-gap: var(--space-2);
+  }
+
+  .reportToggle {
+    padding-inline: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-accent-primary);
   }
 }
