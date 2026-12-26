@@ -9,32 +9,55 @@ const SAYS = {
   long: 'Too long. The tip touches the copper windings. The motor shorts, and it can burn the ESC with it.',
   good: 'This one fits. It holds firmly and stays clear of the windings.',
 }
-const MM = 22 // one millimetre in the drawing
+const MM = 20 // one millimetre in the drawing, up and down. Sideways it is only a sketch
 
-// a cut through the arm and the motor, drawn to scale
+// A cut through the arm and the motor. The heights of the arm, the motor base and the screws are to scale.
+const MID = 225 // the shaft
+const BASE = 292 // underside of the motor
+const HOLE = BASE - 4 * MM // where the threaded holes end, just under the windings
+const SCREWS = [MID - 82, MID + 82]
+
+function Half({ side }) { // what is on both sides of the shaft: a coil round its steel tooth, a magnet and the wall of the bell
+  const x = (a, b) => (side > 0 ? MID + a : MID - b)
+  const wires = [46, 60, 74, 88, 102, 116].flatMap((a) => [[a, 0], [a, 14]])
+  return (
+    <g>
+      <rect x={x(26, 136)} y="104" width="110" height="42" className={styles.tooth} />
+      {wires.map(([a, y]) => <circle key={`${a}-${y}`} cx={MID + side * a} cy={80 + y} r="6.6" className={styles.wire} />)}
+      {wires.map(([a, y]) => <circle key={`${a}+${y}`} cx={MID + side * a} cy={156 + y} r="6.6" className={styles.wire} />)}
+      <rect x={x(142, 154)} y="88" width="12" height="84" className={styles.magnet} />
+      <rect x={x(155, 168)} y="52" width="13" height="136" className={styles.bell} />
+    </g>
+  )
+}
+
 function Cut({ arm, length }) {
   const { inside, verdict } = reach(arm, length)
-  const base = 300 // underside of the motor
-  const top = base - 4 * MM // where the threaded hole ends
-  const tip = base - inside * MM
-  const head = base + arm * MM
+  const tip = BASE - inside * MM
+  const head = BASE + arm * MM
   return (
     <svg viewBox="0 0 700 520" role="img" aria-label={`A ${length} millimetre screw through a ${arm} millimetre arm goes ${inside} millimetres into the motor: ${SAYS[verdict]}`}>
-      <rect x="90" y={base} width="380" height={arm * MM} rx="4" className={styles.carbon} />
-      <rect x="120" y={top} width="320" height={4 * MM} rx="4" className={styles.metal} />
-      {[0, 1, 2, 3].map((i) => <ellipse key={i} cx="280" cy={top - 20 - i * 24} rx="112" ry="11" className={styles.copper} />)}
-      <rect x="262" y={top - 116} width="36" height="112" rx="5" className={styles.metal} />
-      <g className={styles.screw} data-verdict={verdict}>
-        <rect x="258" y={head} width="44" height="34" rx="6" />
-        <rect x="267" y={tip} width="26" height={head - tip} />
-        {Array.from({ length: Math.round((head - tip) / 11) }, (_, i) => <line key={i} x1="263" x2="297" y1={tip + 6 + i * 11} y2={tip + 1 + i * 11} />)}
-      </g>
-      {verdict === 'long' && <path className={styles.spark} d={`M280 ${tip - 34}l8 20 22-6-13 18 17 14-22 1-4 22-12-19-19 11 7-21-20-10 22-5z`} />}
+      <rect x="20" y={BASE} width="410" height={arm * MM} rx="4" className={styles.carbon} />
+      {Array.from({ length: arm }, (_, i) => <line key={i} x1="20" x2="430" y1={BASE + (i + 0.5) * MM} y2={BASE + (i + 0.5) * MM} className={styles.layer} />)}
+      <Half side={-1} />
+      <Half side={1} />
+      <rect x={MID - 168} y="40" width="336" height="16" rx="6" className={styles.bell} />
+      <path d={`M${MID - 128} ${BASE}V${HOLE}H${MID - 26}V70H${MID + 26}V${HOLE}H${MID + 128}V${BASE}Z`} className={styles.metal} />
+      <rect x={MID - 11} y="8" width="22" height="272" rx="4" className={styles.shaft} />
+      {SCREWS.map((x) => (
+        <g key={x} className={styles.screw} data-verdict={verdict}>
+          <rect x={x - 22} y={head} width="44" height="26" rx="6" />
+          <rect x={x - 12} y={tip} width="24" height={head - tip} />
+          {Array.from({ length: Math.round((head - tip) / 10) }, (_, i) => <line key={i} x1={x - 12} x2={x + 12} y1={tip + 7 + i * 10} y2={tip + 3 + i * 10} />)}
+        </g>
+      ))}
+      {verdict === 'long' && SCREWS.map((x) => <path key={x} className={styles.spark} d={`M${x} ${tip - 24}l8 16 20-7-10 17 16 12-20 3-2 20-12-15-15 12 4-20-20-6 18-10-9-18 17 8z`} />)}
       <g className={styles.names}>
-        <line x1="405" x2="500" y1={top - 56} y2={top - 56} /><text x="510" y={top - 50}>copper windings</text>
-        <line x1="440" x2="500" y1={top + 44} y2={top + 44} /><text x="510" y={top + 50}>motor base</text>
-        <line x1="470" x2="500" y1={base + (arm * MM) / 2} y2={base + (arm * MM) / 2} /><text x="510" y={base + (arm * MM) / 2 + 6}>carbon arm, {arm} mm</text>
-        <text x="280" y={head + 66} textAnchor="middle">{inside} mm goes into the motor</text>
+        <line x1="393" x2="458" y1="66" y2="66" /><text x="466" y="74">spinning bell</text>
+        <line x1="350" x2="458" y1="163" y2="163" /><text x="466" y="171">copper windings</text>
+        <line x1="353" x2="458" y1="246" y2="246" /><text x="466" y="254">motor base</text>
+        <line x1="430" x2="458" y1={BASE + (arm * MM) / 2} y2={BASE + (arm * MM) / 2} /><text x="466" y={BASE + (arm * MM) / 2 + 8}>carbon arm, {arm} mm</text>
+        <text x={MID} y={head + 62} textAnchor="middle">{length} − {arm} = {inside} mm into the motor</text>
       </g>
     </svg>
   )

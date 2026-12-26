@@ -32,6 +32,23 @@ html {
   }
 }
 
+/*
+ * Words inside a drawing. A drawing with a viewBox already grows with the screen, so its text must not grow a second time with the root
+ * size above: on a big screen the words ran out of the picture. In here every text size is a fixed number of the drawing's own units.
+ */
+svg[viewBox] {
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --text-4xl: 40px;
+  --text-5xl: 56px;
+}
+
 body {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);

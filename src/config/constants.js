@@ -27,7 +27,8 @@ export const NAV_LINKS = [
     minLevel: 1,
   }] : []),
   { label: 'Gallery', path: '/gallery' },
-  { label: 'FPV Quote', path: '/builder' },
+  // Hidden for now: students do not need it. The page still works at /builder and will get a link from another place later.
+  // { label: 'FPV Quote', path: '/builder' },
   { label: 'Blog', path: '/blog' },
   { label: 'Research', path: '/research' },
   { label: 'About', path: '/about' },

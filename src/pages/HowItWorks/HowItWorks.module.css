@@ -139,7 +139,7 @@
   border-radius: var(--radius-full);
 }
 
-/* ---- the cut through a motor and its arm ---- */
+/* ---- the cut through a motor and its arm (Screws.jsx) ---- */
 
 .photo {
   width: 100%;
@@ -155,10 +155,34 @@
   fill: var(--art-steel);
 }
 
-.copper {
-  fill: none;
-  stroke: var(--art-orange);
-  stroke-width: 13;
+.wire {
+  fill: var(--art-orange);
+  stroke: var(--art-carbon);
+  stroke-width: 1;
+}
+
+.tooth {
+  fill: var(--color-text-muted);
+}
+
+.magnet {
+  fill: var(--art-battery);
+}
+
+.bell {
+  fill: var(--art-slot);
+}
+
+.shaft {
+  fill: var(--color-bg-card);
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+
+.layer {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+  opacity: 0.45;
 }
 
 .screw rect {
@@ -184,7 +208,7 @@
 }
 
 .names text {
-  font-size: var(--text-lg);
+  font-size: var(--text-2xl);
   font-weight: var(--font-semibold);
   fill: var(--color-text-primary);
 }

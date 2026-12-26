@@ -11,7 +11,7 @@ import { makeTagKeeper } from './tags.js'
 // the screen: it is built when it scrolls close and its 3D context is released when it scrolls far away.
 const FAILED = 'The 3D view could not start in this browser. The numbers still work.'
 
-export default function Scene3D({ create, stateRef, view, target, label, floorY = 0, minDistance = 50, maxDistance = 700, hint = 'Drag to turn · scroll to zoom' }) {
+export default function Scene3D({ create, stateRef, view, target, label, floorY = 0, minDistance = 50, maxDistance = 700, wide = false, hint = 'Drag to turn · scroll to zoom' }) {
   const canvasRef = useRef(null)
   const stageRef = useRef(null)
   const createRef = useRef(create)
@@ -54,6 +54,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
         canvas.addEventListener('webglcontextlost', onLost)
         scene = new THREE.Scene()
         scene.background = new THREE.Color(0x161b22)
+        scene.fog = new THREE.Fog(0x161b22, 1, 2) // the floor fades away instead of ending in a hard line; the distances follow the camera
         pmrem = new THREE.PMREMGenerator(renderer)
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
         scene.environmentIntensity = 0.55
@@ -86,7 +87,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
           const h = canvas.clientHeight || 360
           renderer.setSize(w, h, false)
           camera.aspect = w / h
-          camera.fov = Math.min(75, 34 * Math.max(1, 1.45 / camera.aspect)) // a narrow screen sees more up and down, so the scene still fits
+          camera.fov = Math.min(75, 34 * Math.max(1, (wide ? 1.65 : 1.45) / camera.aspect)) // a narrow screen sees more up and down, so the scene still fits
           camera.updateProjectionMatrix()
         }
         size()
@@ -104,6 +105,9 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
           try {
             api.update(stateRef.current, seconds, dt)
             controls.update()
+            const away = camera.position.distanceTo(controls.target)
+            scene.fog.near = away * 1.5
+            scene.fog.far = away * 4
             tags.place(canvas.clientWidth || 640, canvas.clientHeight || 360)
             renderer.render(scene, camera)
             tags.restore()
@@ -139,7 +143,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
   }, [near, epoch])
 
   return (
-    <div ref={stageRef} className={styles.stage}>
+    <div ref={stageRef} className={styles.stage} data-wide={wide || undefined}>
       {near && <canvas key={epoch} ref={canvasRef} className={styles.canvas} aria-label={label} role="img" />}
       {near && !ready && !error && <span className={styles.loading}><Spinner label="Loading the 3D view" /></span>}
       <span className={styles.hint}>{hint}</span>

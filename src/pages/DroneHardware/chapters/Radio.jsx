@@ -3,7 +3,8 @@ import { bestOrder, constellation, pathLossDb, rangeKm, receiveChirp, receivedDb
 import { Chapter, Choices, Lab, Plot, Readout, Slider } from '../parts.jsx'
 import { polyline, scale, useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
-import { createBoard, createWave } from '../widgets/scenes.js'
+import { createWave } from '../widgets/partScenes.js'
+import { createBoard } from '../widgets/scenes.js'
 import styles from '../DroneHardware.module.css'
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -34,17 +35,17 @@ function WaveLab() {
   const loss = kind === 'radio' ? Math.min(100, wall.radio * Math.sqrt(mhz / 2400)) : wall.light
   const through = loss >= 60 ? 0 : 10 ** (-loss / 20)
   const powerLeft = loss >= 60 ? 0 : 10 ** (-loss / 10)
-  const lambda = kind === 'radio' ? 90 * (2400 / mhz) : 9
-  const stateRef = useLive({ kind, through, lambda, wallColor: wall.color, paused: !clock.playing })
+  const lambda = kind === 'radio' ? wavelengthM(mhz * 1e6) * 1000 : 7 // in mm. Light is only a sketch: its real waves are far too small to draw
+  const stateRef = useLive({ kind, through, lambda, wall: wall.id, wallName: wall.label, wallColor: wall.color, paused: !clock.playing })
   return (
     <Lab
       title="Radio through walls, light stopped by them"
       clock={clock}
       idea={<>Radio and light are the same kind of wave. The difference is size. A 2.4 GHz wave is about <b>{(wavelengthM(2.4e9) * 100).toFixed(1)} cm</b> long. Visible light is about 500 nanometres, roughly <b>250,000 times shorter</b>. A wall is made of atoms that happen to soak up and block light, but they barely interact with the long radio wave, so most of it carries on. Not all of it: every wall costs some strength. And a sheet of <b>metal</b> reflects radio waves, which is why a metal case kills your signal.</>}
       figure={(
-        <Scene3D create={createWave} stateRef={stateRef} view={[90, 140, 430]} target={[0, 14, 0]} floorY={-26} minDistance={120} maxDistance={600} label={`A ${kind === 'radio' ? 'radio' : 'light'} wave meeting a wall of ${wall.label}, and what comes out the other side`} />
+        <Scene3D create={createWave} stateRef={stateRef} view={[4, 112, 530]} target={[4, 48, 0]} floorY={0} minDistance={150} maxDistance={800} wide label={`A ${kind === 'radio' ? 'radio' : 'light'} wave meeting a wall of ${wall.label}, and what comes out the other side`} />
       )}
-      caption={kind === 'radio' ? `The wave comes in from the left and meets the wall. How tall it is on the right is how much is left. A real ${(wavelengthM(mhz * 1e6) * 100).toFixed(1)} cm wave is drawn at its true size.` : 'Light is drawn about 250,000 times longer than real so you can see it. A solid wall absorbs or reflects all of it.'}
+      caption={kind === 'radio' ? `The wave leaves the radio, meets the wall and goes on to the drone. How tall it is after the wall is how much is left. One full wave is ${(wavelengthM(mhz * 1e6) * 100).toFixed(1)} cm long, drawn to the same scale as the radio and the drone. The real distance is much longer.` : 'Light is drawn about 250,000 times longer than real so you can see it. A solid wall absorbs or reflects all of it.'}
       controls={(
         <>
           <Choices label="Wave" value={kind} onChange={setKind} options={[{ id: 'radio', label: 'Radio' }, { id: 'light', label: 'Visible light' }]} />
@@ -139,7 +140,7 @@ function Spectrum({ values, top, height, max, peak, name }) {
       <line x1="52" x2="584" y1={top + height} y2={top + height} className={styles.axis} />
       <path d={d} className={styles.mutedLine} strokeWidth="1.5" opacity="0.9" />
       {peak !== undefined && <path d={`M${px(peak).toFixed(1)} ${top + height}V${py(values[peak]).toFixed(1)}`} className={styles.goodLine} strokeWidth="4" />}
-      <text x="58" y={top + 12} fontSize="12" className={styles.labelStrong}>{name}</text>
+      <text x="58" y={top - 6} fontSize="12" className={styles.labelStrong}>{name}</text>
     </g>
   )
 }
@@ -162,8 +163,8 @@ function ChirpLab() {
       clock={clock}
       idea={<>A LoRa radio sends its data as a <b>chirp</b>: a tone that sweeps up through the whole band, like a bird call. The data is where the chirp <b>starts</b>. The receiver multiplies what it hears by a chirp sweeping the opposite way. The wanted chirp collapses into one steady tone, and a Fourier transform (FFT) puts all its energy into <b>one bin</b>, while the noise stays spread across all of them. With 256 bins that boosts the signal by about <b>24 dB</b>, so it can be picked out even when the noise is louder than the signal.</>}
       figure={(
-        <svg viewBox="0 0 600 380" className={styles.svg} role="img" aria-label="The chirp, what the receiver hears in noise, and the single peak found after multiplying by the reverse chirp">
-          <text x="58" y="10" fontSize="12" className={styles.labelStrong}>1. The signal sent: a tone that sweeps up, starting at {symbol}</text>
+        <svg viewBox="0 -20 600 402" className={styles.svg} role="img" aria-label="The chirp, what the receiver hears in noise, and the single peak found after multiplying by the reverse chirp">
+          <text x="58" y="-2" fontSize="12" className={styles.labelStrong}>1. The signal sent: a tone that sweeps up, starting at {symbol}</text>
           <line x1="52" x2="52" y1="12" y2="104" className={styles.axis} />
           <line x1="52" x2="584" y1="104" y2="104" className={styles.axis} />
           <polyline points={polyline([[tx(0), ty(s)], [tx(1 - s), ty(1)]])} className={styles.accentLine} />
@@ -275,9 +276,9 @@ function ReturnLab() {
       clock={clock}
       idea={<>Current cannot just go somewhere and stay there. It has to <b>come back</b>. On a circuit board a fast signal runs along a copper trace, and its return current flows in the ground layer right <b>underneath</b> the trace, taking the shortest path back. That keeps the loop tiny, so little energy escapes as noise. Cut the ground under the trace and the current must detour round the cut, the loop gets large, and the board becomes an antenna.</>}
       figure={(
-        <Scene3D create={createBoard} stateRef={stateRef} view={[48, 100, 196]} target={[0, 0, 6]} floorY={-14} minDistance={90} maxDistance={420} label="A circuit board with a signal trace on top and the return current flowing in the ground layer beneath, or detouring round a cut in it" />
+        <Scene3D create={createBoard} stateRef={stateRef} view={[70, 120, 230]} target={[0, 22, 4]} floorY={0} minDistance={100} maxDistance={460} label="A circuit board with a signal trace on top and the return current flowing in the ground layer beneath, or detouring round a cut in it" />
       )}
-      caption="Blue is the signal going out along the trace. Orange is the same current coming back in the ground layer under the board. Press the button to cut the ground under the trace."
+      caption="The two layers of the board are pulled apart so you can see between them. Blue is the signal going out along the trace. Orange is the same current coming back through the copper ground layer underneath. Press the button to cut the ground under the trace."
       controls={(
         <>
           <button type="button" className={styles.play} onClick={() => setCut((c) => !c)}>{cut ? 'Mend the ground' : 'Cut the ground under the trace'}</button>

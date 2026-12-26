@@ -3,7 +3,7 @@ import { amplification, armFrequency, filterDelayMs, rpmToHz, transmissibility }
 import { Chapter, Lab, Plot, Readout, Slider } from '../parts.jsx'
 import { polyline, scale, useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
-import { createArm } from '../widgets/scenes.js'
+import { createArm } from '../widgets/partScenes.js'
 import styles from '../DroneHardware.module.css'
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
@@ -31,7 +31,7 @@ function ResonanceLab() {
       idea={<>Every motor spins <b>50 to 600 times a second</b> and none is perfectly balanced, so each one gives the frame a tiny push every turn. Every arm also has a favourite shaking speed, its <b>natural frequency</b>. If the push comes at that speed, each push adds to the last, like pushing a swing at the right moment. That is <b>resonance</b>, and the shaking can be ten times bigger than the push.</>}
       figure={(
         <div className={styles.stackTight}>
-          <Scene3D create={createArm} stateRef={armRef} view={[70, 55, 165]} target={[58, 8, 0]} floorY={-45} minDistance={90} maxDistance={360} label="One frame arm with its motor and propeller, shaking more when the motor speed matches the arm's own speed" />
+          <Scene3D create={createArm} stateRef={armRef} view={[96, 96, 262]} target={[62, 0, 0]} floorY={-52} minDistance={100} maxDistance={460} label="One frame arm with its motor and propeller, shaking more when the motor speed matches the arm's own speed" />
           <Plot x={x} y={y} xTicks={[100, 200, 300, 400, 500, 600]} yTicks={[0, 4, 8, 12]} xLabel="motor speed (turns per second = Hz)" yLabel="shaking ×" label="How much an arm shakes at each motor speed">
             <polygon points={polyline([[x(50), y(0)], ...curve.map(([f, a]) => [x(f), y(a)]), [x(600), y(0)]])} className={styles.shade} />
             <polyline points={polyline(curve.map(([f, a]) => [x(f), y(a)]))} className={styles.accentLine} />
@@ -80,7 +80,7 @@ function MountLab() {
           <rect x={x(0)} y={y(4)} width={x(cross) - x(0)} height={y(0) - y(4)} className={styles.shade} />
           <rect x={x(cross)} y={y(4)} width={x(600) - x(cross)} height={y(0) - y(4)} className={styles.shadeGood} />
           <line x1="52" x2="584" y1={y(1)} y2={y(1)} className={styles.mutedLine} strokeDasharray="5 5" />
-          <text x="590" y={y(1) - 4} textAnchor="end" fontSize="11" className={styles.label}>1 = no help</text>
+          <text x="580" y={y(1) - 4} textAnchor="end" fontSize="11" className={styles.label}>1 = no help</text>
           <polyline points={polyline(curve.map(([f, t]) => [x(f), y(t)]))} className={styles.accentLine} />
           <text x={x(cross / 2)} y="34" textAnchor="middle" fontSize="12" className={styles.label}>makes it worse</text>
           <text x={(x(cross) + x(600)) / 2} y="34" textAnchor="middle" fontSize="12" className={styles.label}>helps</text>
@@ -143,7 +143,12 @@ function FilterLab() {
           <line x1="52" x2="584" y1={py(0)} y2={py(0)} className={styles.grid} />
           <polyline points={polyline(raw.map((v, i) => [px(i), py(v)]))} className={styles.mutedLine} opacity="0.7" />
           <polyline points={polyline(filtered.map((v, i) => [px(i), py(v)]))} className={styles.accentLine} />
-          <text x="60" y="258" fontSize="12" className={styles.label}>grey: what the gyro sees   blue: after the filter</text>
+          <text x="22" y="130" fontSize="12" textAnchor="middle" className={styles.label} transform="rotate(-90 22 130)">turning speed</text>
+          <text x="584" y="258" fontSize="12" textAnchor="end" className={styles.label}>time</text>
+          <line x1="52" x2="78" y1="254" y2="254" className={styles.mutedLine} />
+          <text x="84" y="258" fontSize="12" className={styles.label}>what the gyro sees</text>
+          <line x1="222" x2="248" y1="254" y2="254" className={styles.accentLine} />
+          <text x="254" y="258" fontSize="12" className={styles.label}>after the filter</text>
         </svg>
       )}
       caption="Slowed down a great deal. The blue line follows the grey one a moment later."

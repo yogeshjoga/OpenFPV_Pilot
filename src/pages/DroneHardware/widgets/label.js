@@ -4,7 +4,7 @@ export function label(THREE, first, { color = '#f2f4f7' } = {}) {
   const FONT = '600 54px system-ui, sans-serif'
   const c = document.createElement('canvas')
   const g = c.getContext('2d')
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, sizeAttenuation: false, toneMapped: false }))
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, sizeAttenuation: false, toneMapped: false, fog: false }))
   sprite.renderOrder = 10
   sprite.userData.tag = true
   let said = null

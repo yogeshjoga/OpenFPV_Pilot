@@ -627,12 +627,12 @@ const ALL_COURSES = [
         title: 'Shopping & Parts Compatibility',
         duration: '2h',
         topics: [
-          'Using the Quote Builder to pick parts',
+          'Using the Drone Configurator to pick parts',
           'Stack mounting sizes (20x20 vs 30x30)',
           'Analog vs Digital video ecosystems',
           'Why LiPo batteries are dangerous and how to respect them',
         ],
-        practicals: ['Create a parts list in the Quote Builder'],
+        practicals: ['Create a parts list in the Drone Configurator'],
         resources: ['Compatibility matrix'],
       },
       {

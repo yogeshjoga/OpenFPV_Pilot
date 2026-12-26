@@ -19,7 +19,7 @@ function bendOverTime(seconds, wobble) {
 }
 const pushed = (seconds) => { const tau = seconds % 4.2; return tau >= 0.4 && tau < 2.5 }
 
-const BEAM_VIEW = { view: [92, 62, 190], target: [50, -4, 0], floorY: -66, minDistance: 90, maxDistance: 420 }
+const BEAM_VIEW = { view: [78, 66, 218], target: [32, -18, 0], floorY: -66, minDistance: 90, maxDistance: 420 }
 
 function ThicknessLab() {
   const clock = useClock()
@@ -34,8 +34,8 @@ function ThicknessLab() {
       title="Thickness: why a plate gets stiff so fast"
       clock={clock}
       idea={<>A flat plate resists bending much more than you would guess. Its stiffness grows with the <b>cube</b> of its thickness: twice as thick is 2 × 2 × 2 = <b>8 times</b> stiffer, but only 2 times heavier. That is why a frame arm is a thick plate, not a thin one.</>}
-      figure={<Scene3D create={createBeams} stateRef={stateRef} label={`A ${mm} millimetre strip fixed to a wall and pushed at its tip`} {...BEAM_VIEW} />}
-      caption="The strip is fixed to the wall like a frame arm to the body, and pushed by 10 N at the tip. The bend is drawn 5 times bigger than real."
+      figure={<Scene3D create={createBeams} stateRef={stateRef} label={`A ${mm} millimetre strip held in a clamp and pushed at its tip`} {...BEAM_VIEW} />}
+      caption="The strip is held in a clamp, as a frame arm is held by the body, and pushed by 10 N at the tip. The bend is drawn 5 times bigger than real."
       controls={(
         <>
           <Slider label="Thickness" value={mm} min={1.5} max={6} step={0.5} onChange={setMm} format={(v) => `${v.toFixed(1)} mm`} />
@@ -80,7 +80,7 @@ function MaterialLab() {
       idea={<>Surprise: a carbon plate (along its fibres) and an aluminium plate of the same thickness bend almost <b>exactly the same amount</b>. Their stiffness number, Young's modulus, is about <b>70 and 69 GPa</b>. The win is not stiffness. It is that carbon weighs about <b>40 % less</b>, so you get the same rigidity for far less mass on your drone.</>}
       figure={(
         <div className={styles.stackTight}>
-          <Scene3D create={createBeams} stateRef={stateRef} label="An aluminium strip and a carbon strip of the same thickness bend the same amount" {...BEAM_VIEW} view={[96, 64, 200]} />
+          <Scene3D create={createBeams} stateRef={stateRef} label="An aluminium strip and a carbon strip of the same thickness bend the same amount" {...BEAM_VIEW} />
           <svg viewBox="0 0 400 86" className={styles.svg} role="img" aria-label="The weight of each strip">
             <text x="8" y="26" fontSize="12" className={styles.label}>Aluminium</text>
             <rect x="86" y="12" width={(mAl / mAl) * 230} height="18" rx="3" className={styles.accentFill} />
@@ -178,7 +178,7 @@ function SnapLab() {
       idea={<>Stretch both materials slowly and plot how hard they pull back. <b>Aluminium</b> gives, then <b>yields</b>: past a point it stays bent and keeps stretching without breaking, which absorbs a crash. <b>Carbon</b> goes straight up, very stiff, and then <b>snaps</b> with no warning, because the fibres cannot stretch. So we design carbon parts around that: thick enough, with the load along the fibres.</>}
       figure={(
         <div className={styles.stackTight}>
-          <Scene3D create={createBeams} stateRef={stateRef} label="An aluminium strip bending and a carbon strip snapping under a growing push" {...BEAM_VIEW} view={[96, 64, 200]} />
+          <Scene3D create={createBeams} stateRef={stateRef} label="An aluminium strip bending and a carbon strip snapping under a growing push" {...BEAM_VIEW} />
           <Plot width={600} height={250} top={12} bottom={40} x={x} y={y} xTicks={[0, 2, 4, 6, 8, 10, 12]} yTicks={[0, 400, 800]} xLabel="stretch (%)" yLabel="pull-back (MPa)" label="Stress and strain curves for aluminium and carbon">
             <polyline points={polyline(al.map(([a, b]) => [x(a), y(b)]))} className={styles.accentLine} />
             <polyline points={polyline(cf.map(([a, b]) => [x(a), y(b)]))} className={styles.mutedLine} strokeWidth="4" />
@@ -214,8 +214,8 @@ function MakingLab() {
       title="Making carbon fibre"
       clock={clock}
       idea={<>Carbon fibre starts as a <b>plastic thread</b>. It is heated in an oven past <b>1000 °C with no oxygen</b>, so it cannot burn. Everything except the carbon atoms is driven off, and what is left is a thread of almost pure carbon, about <b>a tenth as thick as a human hair</b>. Thousands of threads are bundled into a tow, woven into cloth, then soaked in epoxy and baked flat into a plate.</>}
-      figure={<Scene3D create={createThread} stateRef={stateRef} view={[40, 95, 270]} target={[-4, 6, 20]} floorY={-2} minDistance={90} maxDistance={460} label="A plastic thread goes through an oven and comes out as a black carbon thread, next to a hair ten times thicker" />}
-      caption="The white thread enters the oven and a black one leaves. The hair and the single fibre are drawn to the same scale."
+      figure={<Scene3D create={createThread} stateRef={stateRef} view={[0, 120, 400]} target={[0, 30, 24]} floorY={0} minDistance={120} maxDistance={620} wide label="A plastic thread goes through an oven and comes out as a black carbon thread, next to a hair ten times thicker" />}
+      caption="The white thread enters the furnace and a black one leaves. The hair and the single fibre are drawn to the same scale."
       notice={[
         <><b>1.</b> A polymer thread is stretched and stabilised.</>,
         <><b>2.</b> It is baked with no oxygen, so it turns to carbon instead of burning.</>,
