@@ -7,6 +7,12 @@
   align-items: start;
 }
 
+/* as tall as the controls beside it: the drone stays in view only this far, and never slides over the results below */
+.side {
+  align-self: stretch;
+  min-width: 0;
+}
+
 .left {
   display: grid;
   gap: var(--space-3);
@@ -22,7 +28,7 @@
 .stage {
   position: relative;
   overflow: hidden;
-  height: 21rem;
+  height: clamp(15rem, 36vh, 21rem);
   background: var(--color-bg-tertiary);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);

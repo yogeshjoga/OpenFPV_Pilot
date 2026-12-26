@@ -7,6 +7,7 @@ import { useLive } from '../../DroneHardware/labHelpers.js'
 import Scene3D from '../../DroneHardware/widgets/Scene3D.jsx'
 import { createRealQuad } from '../../DroneHardware/widgets/realQuad.js'
 import { DEFAULT_SLIDERS, DRONES, TESTS, simulate } from '../sim.js'
+import { diagnose, offTarget } from '../diagnose.js'
 import { LINE, responseChart } from '../chart.js'
 import { Section } from '../shared.jsx'
 import styles from './TuningLab.module.css'
@@ -57,30 +58,7 @@ function tone(kind, value) {
   return v <= good ? 'good' : v <= warn ? 'warn' : 'bad'
 }
 
-function diagnose(test, m) {
-  if (!m) return null
-  if (m.kind === 'step') {
-    if (!m.settled && m.overshootPct > 40) return { tone: 'bad', title: 'It rings', text: 'It swings well past the target and keeps going. P is too high or D is too low. Lower P or raise D.' }
-    if (m.overshootPct > 25) return { tone: 'warn', title: 'Too much overshoot', text: 'It goes noticeably past the target. A little more D, or a little less P, will calm it.' }
-    if (!m.settled && Math.abs(m.steadyErrorPct) > 5) return { tone: 'warn', title: 'It stops short', text: 'It has not reached the target. P is low so it is slow, or I is low so it never quite arrives. Raise P or I.' }
-    if (m.riseMs != null && m.riseMs > 220) return { tone: 'warn', title: 'Smooth but slow', text: 'The response is gentle and takes a while to arrive. Raise P to make it follow the stick faster.' }
-    return { tone: 'good', title: 'A good response', text: 'Quick, with little overshoot, and it settles on the target. This is what a locked-in tune looks like.' }
-  }
-  if (m.kind === 'gust') {
-    if (!m.recovered) return { tone: 'bad', title: 'It will not settle after the gust', text: 'It is still wobbling when the test ends. Raise D, or lower P.' }
-    if (m.peakDeg > 12) return { tone: 'warn', title: 'A big knock', text: 'The gust throws it a long way. More P and D resist it better.' }
-    if (m.recoverMs > 500) return { tone: 'warn', title: 'Slow to recover', text: 'It takes a while to get back. Check P is not too high (ringing) or too low (soft).' }
-    return { tone: 'good', title: 'Recovers well', text: 'A small knock, and it comes straight back on target.' }
-  }
-  if (m.kind === 'push') {
-    if (!m.recovered && Math.abs(m.offsetDeg) > 1) return { tone: 'bad', title: 'It stays tilted', text: 'The steady push leaves it off target. That offset is what the I term removes. Raise I.' }
-    if (m.recoverMs > 1500) return { tone: 'warn', title: 'It creeps back slowly', text: 'I is doing its job, slowly. A higher I gets there sooner.' }
-    return { tone: 'good', title: 'Holds against the wind', text: 'The I term has pushed the error away, so the drone holds its angle.' }
-  }
-  if (!m.recovered || m.peakDeg > 8) return { tone: 'bad', title: 'Prop wash shakes it', text: 'The turbulence gets a grip and the shaking grows. Raise D to damp it.' }
-  if (m.peakDeg > 5) return { tone: 'warn', title: 'Some shaking', text: 'It copes but is not quiet. A little more D will calm it.' }
-  return { tone: 'good', title: 'Calm through the turbulence', text: 'D is damping the shaking well.' }
-}
+// what the numbers mean moved to ../diagnose.js, where its advice is tested
 
 export default function TuningLab() {
   const [sliders, setSliders] = useState(DEFAULT_SLIDERS)
@@ -170,7 +148,7 @@ export default function TuningLab() {
 
   const m = result.metrics
   const cards = m.kind === 'step'
-    ? [['Rise time', m.riseMs == null ? '–' : `${m.riseMs.toFixed(0)} ms`, tone('rise', m.riseMs), 'How fast it gets 90% of the way there'], ['Overshoot', `${m.overshootPct.toFixed(0)}%`, tone('overshoot', m.overshootPct), 'How far it goes past the target'], ['Settles in', m.settled ? `${m.settleMs.toFixed(0)} ms` : 'not settled', m.settled ? tone('settle', m.settleMs) : 'bad', 'Time to stay within 5%'], ['Left short by', `${m.steadyErrorPct.toFixed(0)}%`, tone('short', m.steadyErrorPct), 'How far off at the end']]
+    ? [['Rise time', m.riseMs == null ? '–' : `${m.riseMs.toFixed(0)} ms`, tone('rise', m.riseMs), 'How fast it gets 90% of the way there'], ['Overshoot', `${m.overshootPct.toFixed(0)}%`, tone('overshoot', m.overshootPct), 'How far it goes past the target'], ['Settles in', m.settled ? `${m.settleMs.toFixed(0)} ms` : 'not settled', m.settled ? tone('settle', m.settleMs) : 'bad', 'Time to stay within 5%'], ['Ends at', offTarget(m.steadyErrorPct), tone('short', m.steadyErrorPct), 'Where it is when the test is over']]
     : m.kind === 'push'
       ? [['Biggest tilt', `${m.peakDeg.toFixed(1)}°`, tone('peak', m.peakDeg), 'The worst the wind did'], ['Offset at the end', `${m.offsetDeg.toFixed(1)}°`, tone('offset', m.offsetDeg), 'Still tilted by this much'], ['Back on target in', m.recovered ? `${m.recoverMs.toFixed(0)} ms` : 'not yet', m.recovered ? tone('recover', m.recoverMs) : 'bad', 'Time to get within 1 degree'], ['Average wobble', `${m.rmsDeg.toFixed(1)}°`, tone('wobble', m.rmsDeg), 'Typical distance from level']]
       : [['Biggest tilt', `${m.peakDeg.toFixed(1)}°`, tone('peak', m.peakDeg), 'How far it was knocked'], ['Back on target in', m.recovered ? `${m.recoverMs.toFixed(0)} ms` : 'not yet', m.recovered ? tone('recover', m.recoverMs) : 'bad', 'Time to get within 1 degree'], ['Average wobble', `${m.rmsDeg.toFixed(1)}°`, tone('wobble', m.rmsDeg), 'Typical distance from level'], ['Final offset', `${m.offsetDeg.toFixed(1)}°`, tone('offset', m.offsetDeg), 'Where it ended up']]
@@ -191,13 +169,14 @@ export default function TuningLab() {
   return (
     <Section
       id="tune"
-      kicker="Part 2 · Tune"
+      kicker="Level 3 · The feel"
       title="Tune it yourself"
       intro="Work through the six small experiments first. Then play with the sliders. The replay is in slow motion, so you can see what happens."
     >
       {/* the drone, the sliders and what they do, all in one place */}
       <div data-lesson="The tuning bench">
         <div className={styles.top}>
+          <div className={styles.side}>
           <div className={styles.left}>
             <div className={styles.stage}>
               <Scene3D create={createBench} stateRef={live} view={[50, 130, 440]} target={[0, 5, 0]} minDistance={180} maxDistance={700} hint="" label="Our drone from the side, tilting in response to the test" />
@@ -230,6 +209,7 @@ export default function TuningLab() {
                 <p>{diagnosis.text}</p>
               </div>
             )}
+          </div>
           </div>
 
           <div className={styles.panel}>

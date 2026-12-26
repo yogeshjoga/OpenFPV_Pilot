@@ -56,7 +56,7 @@ export default function BetaflightGuide() {
   return (
     <Section
       id="betaflight"
-      kicker="Part 4 · Betaflight"
+      kicker="Look it up · Betaflight"
       title="Betaflight Configurator: flash it and set it up"
       intro="Betaflight is the flight-control firmware on most FPV drones. Here is how to put it on a board, and what every tab in the Configurator is for. The drawings below are our own, not screenshots, and they move so you can see how each screen is used."
     >

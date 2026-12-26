@@ -154,15 +154,15 @@ function Question({ ask, options, right, why, hint, number }) {
 }
 
 // questions: [{ ask, options: [text], right: index, why, hint }]
-export function Check({ questions, remember }) {
+export function Check({ questions, remember, title = 'Quick check', rememberTitle = 'Remember' }) {
   return (
-    <section className={styles.check} data-lesson="Quick check">
+    <section className={styles.check} data-lesson={title}>
       <div>
-        <h3>Quick check</h3>
+        <h3>{title}</h3>
         <ol className={styles.questions}>{questions.map((q, i) => <Question key={q.ask} number={i + 1} {...q} />)}</ol>
       </div>
       <div className={styles.remember}>
-        <h3>Remember</h3>
+        <h3>{rememberTitle}</h3>
         <ul>{remember.map((r) => <li key={r}>{r}</li>)}</ul>
       </div>
     </section>

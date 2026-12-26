@@ -9,6 +9,7 @@ import { DRONES, authority, simulate } from '../sim.js'
 import { LINE, responseChart } from '../chart.js'
 import { Block, MetricTable, Section } from '../shared.jsx'
 import LoopDiagram from './LoopDiagram.jsx'
+import Road from './Road.jsx'
 import styles from './Learn.module.css'
 
 const tune = (changes) => ({ ...DEFAULT_SLIDERS, ...changes })
@@ -204,10 +205,14 @@ export default function Learn() {
   return (
     <Section
       id="learn"
-      kicker="Part 1 · Learn"
+      kicker="Level 1 · The idea"
       title="Learn how PID tuning works, and why"
       intro="A drone cannot balance on its own. A small computer corrects the motors thousands of times each second. PID is the rule it uses, and you already know it: it is how you drive a car."
     >
+      <Block title="Your road to mastery" intro="Six levels, one after the other. You need no knowledge before the first one. If you know the basics, jump to the level that is new for you.">
+        <Road />
+      </Block>
+
       <DriveStory />
 
       <Block title="Two flight modes, one rule" intro="It helps to know what the controller is trying to hold.">
@@ -360,7 +365,7 @@ export default function Learn() {
           <div><dt>Rise time</dt><dd>How long it takes to get 90% of the way to the target. Shorter is snappier.</dd></div>
           <div><dt>Overshoot</dt><dd>How far it goes past the target, as a percentage of the move. A little (under 10%) is normal. A lot means ringing.</dd></div>
           <div><dt>Settling time</dt><dd>How long until it stays within 5% of the target. It tells you how calm the tune is.</dd></div>
-          <div><dt>Steady error</dt><dd>How far from the target it ends up. It should be close to zero. If not, the I term is too low.</dd></div>
+          <div><dt>Ends at</dt><dd>How far from the target it is at the end: short of it, or past it. It should be close to zero.</dd></div>
         </dl>
       </Block>
     </Section>

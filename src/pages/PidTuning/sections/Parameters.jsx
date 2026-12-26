@@ -77,7 +77,7 @@ export default function Parameters() {
   return (
     <Section
       id="parameters"
-      kicker="Part 3 · Reference"
+      kicker="Look it up"
       title="Every tuning parameter, explained"
       intro="What each setting does, what happens when you raise or lower it, the pros and cons, a typical value to start from, and where to find it in Betaflight Configurator. Typical values are for a 5-inch freestyle quad."
     >

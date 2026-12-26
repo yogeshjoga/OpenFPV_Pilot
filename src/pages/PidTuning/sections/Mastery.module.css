@@ -1,0 +1,689 @@
+/* ---- the deeper chapters of the PID course: maths, real drones, signs and mastery ---- */
+
+.chart {
+  display: block;
+  width: 100%;
+  height: 17rem;
+}
+
+.chartShort {
+  display: block;
+  width: 100%;
+  height: 8.5rem;
+}
+
+.graph {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+}
+
+.graph figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* ---- the road: six levels ---- */
+
+.road {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.road a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  align-content: start;
+  height: 100%;
+  padding: var(--space-5);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.road a:hover {
+  border-color: var(--color-accent-primary);
+  transform: translateY(-2px);
+}
+
+.level {
+  display: grid;
+  grid-row: span 3;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-full);
+}
+
+.road b {
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+}
+
+.road small {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* ---- by hand ---- */
+
+.hand,
+.program,
+.detective {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.handSums,
+.card {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.card figcaption b {
+  display: block;
+  font-size: var(--text-base);
+  color: var(--color-text-primary);
+}
+
+.card figcaption span {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.reading {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+}
+
+.handSums dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.handSums dl > div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-sm);
+}
+
+.handSums dt {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  line-height: 1.25;
+  color: var(--color-text-primary);
+}
+
+.handSums dt small {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: var(--font-normal);
+  color: var(--color-text-muted);
+}
+
+.handSums dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.handSums dd b {
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+}
+
+.handSums dl > div[data-term='push'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+}
+
+.handSums dl > div[data-term='push'] * {
+  color: inherit;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.buttons button {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-5);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border: 1px solid var(--color-accent-primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.buttons button[data-quiet] {
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border-color: var(--color-border-hover);
+}
+
+.buttons button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* ---- the formula ---- */
+
+.formula {
+  padding: var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.formula > p {
+  margin: 0 0 var(--space-5);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.formula dl,
+.traces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.formula dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr));
+}
+
+.formula dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.formula dd,
+.traces dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.traces > div {
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.traces dt {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.aside,
+.safety {
+  max-width: 52rem;
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+.aside b,
+.safety b {
+  color: var(--color-text-primary);
+}
+
+.safety {
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+}
+
+/* ---- plain cards and the chain of loops ---- */
+
+.tiles,
+.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* five cards: three and two */
+.tiles[data-five] {
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+}
+
+.tiles li,
+.flow li {
+  padding: var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.tiles b,
+.flow b {
+  display: block;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  color: var(--color-text-primary);
+}
+
+.tiles p,
+.flow p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.flow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.flow li {
+  position: relative;
+}
+
+.flow li + li::before {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + var(--space-2));
+  width: var(--space-4);
+  height: 2px;
+  content: '';
+  background: var(--color-accent-primary);
+}
+
+.flow li + li::after {
+  position: absolute;
+  top: calc(50% - 4px);
+  right: calc(100% + var(--space-2));
+  width: 9px;
+  height: 9px;
+  content: '';
+  border-top: 2px solid var(--color-accent-primary);
+  border-right: 2px solid var(--color-accent-primary);
+  transform: rotate(45deg);
+}
+
+/* ---- ten steps ---- */
+
+.method,
+.finder {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) minmax(0, 2.2fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.methodList,
+.signs {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.methodList button,
+.signs button,
+.notes li button {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.35;
+  text-align: left;
+  color: var(--color-text-secondary);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.methodList button span {
+  flex: none;
+  width: 1.5rem;
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.methodList button:hover,
+.signs button:hover,
+.notes li button:hover {
+  background: var(--color-bg-secondary);
+}
+
+.methodList button[aria-current],
+.signs button[aria-pressed='true'] {
+  font-weight: var(--font-semibold);
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+}
+
+.methodList button[aria-current] span {
+  color: inherit;
+}
+
+.methodStep,
+.sign,
+.log,
+.verdict {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-6);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.methodStep h4,
+.sign h4,
+.verdict h4 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: 1.25;
+  color: var(--color-text-primary);
+}
+
+.methodStep dl,
+.sign dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.methodStep dl > div,
+.sign dl > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.methodStep dt,
+.sign dt {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.sign dt svg {
+  vertical-align: -2px;
+}
+
+.methodStep dd,
+.sign dd {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.sign dl > div[data-fix] dd {
+  color: var(--color-text-primary);
+}
+
+.sign .graph {
+  padding: 0;
+}
+
+.hear {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.hear svg {
+  vertical-align: -3px;
+}
+
+/* ---- the logs ---- */
+
+.caseNo {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.caseNo span {
+  font-weight: var(--font-normal);
+  color: var(--color-text-muted);
+}
+
+.verdict p {
+  min-height: 6.4em;
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+/* ---- the program ---- */
+
+.notes {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.notes ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li[data-on] {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.notes li[data-on] button {
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.notes li p {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.code {
+  margin: 0;
+  padding: var(--space-4) 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.code code {
+  display: inline-block;
+  min-width: 100%;
+  font-family: inherit;
+}
+
+.code span {
+  display: block;
+  padding: 0 var(--space-5);
+}
+
+.code span[data-on] {
+  background: var(--color-sky);
+  box-shadow: inset 3px 0 0 var(--color-accent-primary);
+}
+
+/* ---- the recipe for an unknown machine ---- */
+
+.ultimate {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.ultimate > div {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.ultimate .safety {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.plain {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-6);
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  color: var(--color-text-primary);
+}
+
+@container (max-width: 56rem) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .flow li + li::before,
+  .flow li + li::after {
+    content: none;
+  }
+}
+
+@container (max-width: 46rem) {
+  .hand,
+  .program,
+  .detective,
+  .method,
+  .finder,
+  .ultimate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* on a phone the list becomes a row of buttons that wraps */
+  .signs,
+  .methodList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .signs button,
+  .methodList button {
+    width: auto;
+    border: 1px solid var(--color-border);
+  }
+
+  .methodStep dl > div,
+  .sign dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .methodStep,
+  .sign,
+  .log,
+  .verdict {
+    padding: var(--space-4);
+  }
+
+  .handSums dl > div {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
+
+  .verdict p {
+    min-height: 0;
+  }
+
+  .formula > p {
+    font-size: var(--text-base);
+    text-align: left;
+  }
+}

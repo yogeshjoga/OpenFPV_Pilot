@@ -31,3 +31,16 @@ export function responseChart(runs, channel = 'angle', { showTarget = true } = {
   const yMin = lo < 0 ? -(lo < -hi * 0.05 ? niceUp(-lo * 1.1) : span * 0.05) : 0
   return { curves, xMax: first.t[first.t.length - 1], yMax, yMin }
 }
+
+const ROUND = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
+const up = (v) => { const mag = 10 ** Math.floor(Math.log10(v)); return ROUND.find((r) => r * mag >= v * 0.999) * mag }
+
+// the same for the turning-speed runs of rate.js. channel: 'rate' | 'raw' | 'u' | 'i' ...
+export function speedChart(runs, channel = 'rate', { target = channel === 'rate' || channel === 'raw' } = {}) {
+  const first = runs[0].result
+  const curves = target ? [{ xs: first.t, ys: first.setpoint, color: LINE.setpoint, dash: [5, 3], width: 1.6, label: 'stick asks' }] : []
+  for (const r of runs) curves.push({ xs: r.result.t, ys: r.result[channel], color: r.color, width: 2.2, label: r.label })
+  const all = curves.flatMap((c) => c.ys)
+  const hi = Math.max(1e-3, ...all), lo = Math.min(0, ...all)
+  return { curves, xMax: first.t[first.t.length - 1], yMax: up(hi * 1.05), yMin: lo < -0.02 * hi ? -up(-lo * 1.05) : 0 }
+}

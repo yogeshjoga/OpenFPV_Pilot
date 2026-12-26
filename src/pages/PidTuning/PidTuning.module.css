@@ -241,3 +241,82 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
+
+/* ---- a table of words ---- */
+
+.words {
+  overflow-x: auto;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.words table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.words th,
+.words td {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  text-align: left;
+  vertical-align: top;
+  color: var(--color-text-secondary);
+}
+
+.words tbody tr {
+  border-top: 1px solid var(--color-border);
+}
+
+.words thead th {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.words tbody th {
+  min-width: 9rem;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+@container (max-width: 46rem) {
+  .words thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .words tbody,
+  .words tr,
+  .words th,
+  .words td {
+    display: block;
+  }
+
+  .words tr {
+    padding: var(--space-4);
+  }
+
+  .words tbody th,
+  .words td {
+    padding: 0;
+  }
+
+  .words tbody th {
+    font-size: var(--text-lg);
+  }
+
+  .words td {
+    margin-top: var(--space-2);
+  }
+
+  .words td::before {
+    font-weight: var(--font-semibold);
+    color: var(--color-text-primary);
+    content: attr(data-label) ': ';
+  }
+}
