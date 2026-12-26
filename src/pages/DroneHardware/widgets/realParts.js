@@ -1,7 +1,7 @@
 // The realistic parts of our 5-inch drone: camera, video transmitter, antenna, receiver, battery, strap, plugs, capacitor, GPS, wires.
 // They were modelled in Blender (teaching/3d-library/scripts/webparts.py) in the frame model's own place and size, so each one
 // simply takes the seat of the plain box that stood there. The boxes stay in nazgul5-quad.glb.
-import { MODELS, loadModel } from './cadScenes.js'
+import { MODELS, copyOf, loadMade, loadModel } from './models.js'
 import { weaveTexture } from './drawing.js'
 
 const BOXES = /^(Battery|Receiver|FPV Camera|VTX Antenna)|\/ (Camera side plate|VTX )/
@@ -98,7 +98,12 @@ export function mergeByMaterial(THREE, root, wanted = () => true) {
 // The frame model with the realistic parts in place of the boxes. `lite` also puts light copies of our two boards in the stack,
 // for scenes where the drone is small; without it the caller adds the full boards itself.
 // Comes back with `extras`: the chips that the flight controller's CAD file leaves out, in the board's own frame.
-export async function loadQuad(THREE, { lite = false } = {}) {
+export const loadQuad = (THREE, { lite = false } = {}) => loadMade(lite ? 'light drone' : 'drone', () => buildQuad(THREE, lite), ({ quad, extras }) => {
+  const surfaces = new Map()
+  return { quad: copyOf(quad, surfaces), extras: copyOf(extras, surfaces) }
+})
+
+async function buildQuad(THREE, lite) {
   const [quad, parts] = await Promise.all([loadModel(MODELS.quad), loadModel(MODELS.parts)])
   for (const group of quad.children) {
     for (const part of [...group.children]) if (BOXES.test(part.name) || (lite && BOARDS.test(part.name))) group.remove(part)

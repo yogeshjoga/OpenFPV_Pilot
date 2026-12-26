@@ -1,4 +1,4 @@
-// 3D scenes built from the real EgireRobotics CAD models (Fusion → scripts/cad_to_glb.py → public/models/*.glb).
+// 3D scenes built from the real EgireRobotics CAD models (Fusion → scripts/cad_to_glb.py → public/models/*.glb → scripts/pack_models.mjs → src/assets/models; models.js loads them).
 // They plug into the same Scene3D stage as the drawn scenes in scenes.js, which stay as they are: each `create...` takes
 // { THREE, scene, camera, controls } and returns { update(state, seconds, dt), dispose() }.
 //
@@ -6,62 +6,11 @@
 // quarter turn about X. Moves below are written in the model's own frame (Z up).
 import { label } from './label.js'
 import { COMMUTATION, commutationStep } from '../hardware.js'
+import { MODELS, loadModel } from './models.js'
 import { loadQuad, mergeByMaterial } from './realParts.js'
 
 const TAU = Math.PI * 2
-export const MODELS = {
-  motor: '/models/egire-2207-motor.glb',
-  quad: '/models/nazgul5-quad.glb',
-  props: '/models/prop-5143.glb',
-  esc: '/models/er60-esc.glb',
-  fc: '/models/er-h7-fc.glb',
-  parts: '/models/fpv-parts.glb', // the realistic camera, battery, antenna and so on (realParts.js)
-}
-
-// ------------------------------------------------------------------ loading
-// The file is fetched once per visit; the 3D objects are rebuilt each time a stage is built, because a stage frees its own.
-const files = new Map()
-function fetchModel(url) {
-  if (!files.has(url)) {
-    const p = fetch(url).then((r) => {
-      if (!r.ok) throw new Error(`${url}: ${r.status}`)
-      return r.arrayBuffer()
-    })
-    p.catch(() => files.delete(url)) // try again next time
-    files.set(url, p)
-  }
-  return files.get(url)
-}
-
-// Our converter (scripts/cad_to_glb.py) squeezes each body by its own amount in x, y and z and writes its true surface directions.
-// three.js undoes the squeeze for directions too, which bends the light on slanted faces. This puts the squeeze in first, so it comes out right.
-function straightenLight(scene) {
-  const seen = new Set()
-  scene.traverse((o) => {
-    if (!o.isMesh || seen.has(o.geometry)) return
-    seen.add(o.geometry)
-    const { x, y, z } = o.scale
-    const n = o.geometry.attributes.normal
-    if (!n || (x === y && y === z)) return
-    const straight = new Float32Array(n.count * 3)
-    for (let i = 0; i < n.count; i += 1) {
-      const v = [n.getX(i) * x, n.getY(i) * y, n.getZ(i) * z]
-      const long = Math.hypot(...v) || 1
-      straight.set([v[0] / long, v[1] / long, v[2] / long], i * 3)
-    }
-    o.geometry.setAttribute('normal', new o.geometry.index.constructor(straight, 3))
-  })
-}
-
-export async function loadModel(url) {
-  const [{ GLTFLoader }, data] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), fetchModel(url)])
-  return new Promise((resolve, reject) => new GLTFLoader().parse(data, '', (gltf) => {
-    // three.js tidies node names (spaces become _, and : and / go); the file keeps each part's real name in its extras
-    gltf.scene.traverse((o) => { if (o.userData.name) o.name = o.userData.name })
-    if (gltf.asset?.generator?.includes('cad_to_glb')) straightenLight(gltf.scene)
-    resolve(gltf.scene)
-  }, reject))
-}
+export { MODELS, loadModel }
 
 // every part gets materials of its own, so one part can glow or fade without the others
 export function ownMaterials(part) {

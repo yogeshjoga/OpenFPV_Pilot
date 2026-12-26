@@ -1,10 +1,10 @@
 // The 3D of this lesson: the drone behind a radio whose sticks move, and the small flying field.
-import { loadModel } from '../DroneHardware/widgets/cadScenes.js'
+import { MODELS, loadModel } from '../DroneHardware/widgets/models.js'
 import { label } from '../DroneHardware/widgets/label.js'
 import { createRealQuad } from '../DroneHardware/widgets/realQuad.js'
 import { FIELD } from './flight.js'
 
-const RADIO = '/models/radio-controller.glb' // 1 unit = 100 mm, y up, the top edge towards -z
+const RADIO = MODELS.radio // 1 unit = 100 mm, y up, the top edge towards -z
 const LEAN = 0.42 // a stick pushed all the way
 
 function addRadio(THREE, scene, { at, scale, tip }) {

@@ -4,6 +4,7 @@ import { ArrowRight, ExternalLink, Pause, Play } from 'lucide-react'
 import { AREAS, COMING, FIELDS, FORECASTS, GOALS, GROUPS, NEWS, PATH, RUSH, SHOWN_JOBS } from '@data/careers'
 import { PHOTOS } from '@data/photos'
 import { Credit } from '@components/lesson/Photo'
+import { small } from '@lib/img'
 import styles from './Careers.module.css'
 
 const picture = (name) => `/academy/${name}.webp`
@@ -43,7 +44,7 @@ function Opening({ onPick }) {
           </div>
         </div>
         <div className={styles.disc} aria-hidden="true">
-          {SHOWN_JOBS.map(([name, id]) => <img key={name} src={picture(FIELDS.find((f) => f.id === id).picture)} alt="" data-on={name === job ? true : undefined} loading="lazy" decoding="async" />)}
+          {SHOWN_JOBS.map(([name, id]) => <img key={name} {...small(picture(FIELDS.find((f) => f.id === id).picture), 700)} alt="" data-on={name === job ? true : undefined} loading="lazy" decoding="async" />)}
         </div>
       </div>
     </div>
@@ -74,12 +75,12 @@ export function Fields() {
             {GROUPS.map(([g, name]) => (
               <div key={g} className={styles.list} role="group" aria-labelledby={`fields-${g}`}>
                 <h3 id={`fields-${g}`}>{name}</h3>
-                {FIELDS.filter((x) => x.group === g).map((x) => <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)}><img src={picture(x.picture)} alt="" loading="lazy" decoding="async" />{x.name}</button>)}
+                {FIELDS.filter((x) => x.group === g).map((x) => <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)}><img {...small(picture(x.picture), 52)} alt="" loading="lazy" decoding="async" />{x.name}</button>)}
               </div>
             ))}
           </div>
           <article className={styles.field} aria-live="polite">
-            <div className={styles.picture}><img key={f.picture} src={picture(f.picture)} alt={f.alt} decoding="async" /></div>
+            <div className={styles.picture}><img key={f.picture} {...small(picture(f.picture), 437)} alt={f.alt} decoding="async" /></div>
             <div className={styles.words}>
               <h3>{f.title}</h3>
               <p>{f.text}</p>
@@ -150,7 +151,7 @@ export function Early() {
             <div key={r.id} className={styles.side} data-side={r.id}>
               <div className={styles.sideTop}>
                 <div><p>{r.name}</p><h3>{r.headline}</h3></div>
-                <img src={picture(r.picture)} alt="" loading="lazy" decoding="async" />
+                <img {...small(picture(r.picture), 203)} alt="" loading="lazy" decoding="async" />
               </div>
               <Queue count={r.queue} place={r.place} />
               <ol>
@@ -184,7 +185,7 @@ function Coming() {
       <ul className={styles.sources}>
         {COMING.map((c) => (
           <li key={c.id}>
-            <img src={picture(c.picture)} alt="" loading="lazy" decoding="async" />
+            <img {...small(picture(c.picture), 413)} alt="" loading="lazy" decoding="async" />
             <h4>{c.title}</h4>
             {c.facts.map((x) => <p key={x.text}>{x.text} <Source {...x} /></p>)}
             <p className={styles.workFor}>{c.work}</p>
@@ -225,7 +226,7 @@ export function News() {
             <li key={n.url}>
               <figure className={styles.thumb}>
                 <a href={n.url} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
-                  <img src={PHOTOS[n.pic].src} width={PHOTOS[n.pic].w} height={PHOTOS[n.pic].h} alt={n.alt} data-at={n.at} data-model={PHOTOS[n.pic].model} loading="lazy" decoding="async" />
+                  <img {...small(PHOTOS[n.pic].src, 413)} width={PHOTOS[n.pic].w} height={PHOTOS[n.pic].h} alt={n.alt} data-at={n.at} data-model={PHOTOS[n.pic].model} loading="lazy" decoding="async" />
                 </a>
                 <figcaption><Credit id={n.pic} /></figcaption>
               </figure>
@@ -251,7 +252,7 @@ export function Path() {
         <ol className={styles.steps}>
           {PATH.map((p) => (
             <li key={p.id}>
-              <img src={picture(p.picture)} alt="" loading="lazy" decoding="async" />
+              <img {...small(picture(p.picture), 413)} alt="" loading="lazy" decoding="async" />
               <div><h3>{p.title}</h3><p>{p.text}</p><b>{p.where}</b></div>
             </li>
           ))}

@@ -4,6 +4,7 @@ import { ArrowRight, Check, ChevronLeft } from 'lucide-react'
 import { ACADEMY_PATH, ART, STEPS, stepAfter, stepById } from '@config/academy'
 import { isDone } from '@lib/academyProgress'
 import { useAcademyStore } from '@store/useAcademyStore'
+import { small } from '@lib/img'
 import styles from './StepBar.module.css'
 
 // The strip under the site's header on a lab or the catalog: the way back to the roadmap, which step this is, and the next one.
@@ -42,7 +43,7 @@ export function NextStep({ id, finish = true }) {
   return (
     <section className={`container ${styles.panelWrap}`} aria-label="Next step">
       <div className={styles.panel}>
-        <img src={ART(next.art)} alt="" loading="lazy" />
+        <img {...small(ART(next.art), 384)} alt="" loading="lazy" />
         <div>
           <p className={styles.panelStep}>Step {next.number} of {STEPS.length}</p>
           <h2>{next.label}</h2>

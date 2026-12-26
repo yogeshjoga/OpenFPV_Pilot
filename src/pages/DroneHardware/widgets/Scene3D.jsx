@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Spinner } from '@components/ui/Loader'
 import styles from './Scene3D.module.css'
 import { makeTagKeeper } from './tags.js'
+import { trackLoads } from './models.js'
 
 // A small three.js stage for the hardware lessons. `create({ THREE, scene, camera, controls })` builds the objects and returns
 // { update(state, seconds, dt), dispose() }. update runs every frame with the latest `stateRef.current`, so a lesson changes
@@ -36,7 +37,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
   createRef.current = create
   const [error, setError] = useState('')
   const [near, setNear] = useState(false)
-  const [ready, setReady] = useState(false) // the first picture has been drawn
+  const [ready, setReady] = useState(false) // the first picture with its models has been drawn
   const [epoch, setEpoch] = useState(0) // bumped when the browser takes the 3D context away, so the scene is built again
 
   useEffect(() => {
@@ -56,6 +57,9 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
     let pmrem
     let scene
     let onLost
+    let loaded = false // the models have arrived
+    let seen = true // on the screen, and not only near it
+    let eye
     const canvas = canvasRef.current
     Promise.all([
       import('three'),
@@ -111,7 +115,12 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
         grid.position.y = floorY + 0.2
         if (!studio) scene.add(grid)
 
-        api = createRef.current({ THREE, scene, camera, controls, renderer })
+        const [built, models] = trackLoads(() => createRef.current({ THREE, scene, camera, controls, renderer }))
+        api = built
+        models.then(() => { loaded = true })
+        // several scenes can be near at once; only the ones on the screen are drawn
+        eye = new IntersectionObserver((entries) => { seen = entries[entries.length - 1].isIntersecting }, { rootMargin: '120px' })
+        eye.observe(canvas)
         const tags = makeTagKeeper(THREE, scene, camera)
         const size = () => {
           const w = canvas.clientWidth || 640
@@ -136,6 +145,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
           try {
             api.update(stateRef.current, seconds, dt)
             controls.update()
+            if (ready0 && !seen) { frame = requestAnimationFrame(loop); return }
             const away = camera.position.distanceTo(controls.target)
             scene.fog.near = away * 1.5
             scene.fog.far = away * 4
@@ -147,7 +157,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
             setError(FAILED)
             return
           }
-          if (!ready0) { ready0 = true; setReady(true) }
+          if (!ready0 && loaded) { ready0 = true; setReady(true) }
           frame = requestAnimationFrame(loop)
         }
         frame = requestAnimationFrame(loop)
@@ -157,6 +167,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
       cancelled = true
       cancelAnimationFrame(frame)
       resize?.disconnect()
+      eye?.disconnect()
       if (onLost) canvas?.removeEventListener('webglcontextlost', onLost)
       api?.dispose?.()
       scene?.traverse((o) => {

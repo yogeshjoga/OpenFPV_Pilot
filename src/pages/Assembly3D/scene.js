@@ -4,7 +4,10 @@
 import { MODELS, ROTOR, STAND_IN, clickToPick, glow, loadModel, ownMaterials, quadInfoFor } from '../DroneHardware/widgets/cadScenes.js'
 import { BOARD_AT, loadQuad, mergeByMaterial } from '../DroneHardware/widgets/realParts.js'
 import { label } from '../DroneHardware/widgets/label.js'
+import { warm } from '../DroneHardware/widgets/models.js'
 import { APART_TAGS, APART_VIEW, FLIGHT, FLY, STEPS, TIMES, TOTAL, apartFor, planFor, stepAt } from './steps.js'
+
+warm([MODELS.parts, MODELS.quad, MODELS.esc, MODELS.fc, MODELS.motor, MODELS.props]) // fetched as soon as the page opens
 
 const TAU = Math.PI * 2
 const RAD = Math.PI / 180

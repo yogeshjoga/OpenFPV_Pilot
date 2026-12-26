@@ -634,7 +634,7 @@ export function createTorque({ THREE, scene }) {
     ring.rotation.x = Math.PI / 2
     const head = new THREE.Mesh(new THREE.ConeGeometry(6, 14, 12), new THREE.MeshBasicMaterial({ color: 0xa371f7 }))
     head.position.set(26, 0, 0)
-    head.rotation.x = Math.PI
+    head.rotation.x = -Math.PI / 2 // along the ring
     g.add(ring, head)
     scene.add(g)
     return g
@@ -644,29 +644,33 @@ export function createTorque({ THREE, scene }) {
   let pitch = 0
   let yaw = 0
   const scratch = new THREE.Vector3()
+  const up = new THREE.Vector3()
+  const round = new THREE.Quaternion()
+  const Y = new THREE.Vector3(0, 1, 0)
+  // a small torque already shows, a large one stops at 35° (a real drone would go on turning over)
+  const lean = (torque) => Math.sign(torque) * 35 * (1 - Math.exp(-Math.abs(torque) / 0.25))
 
   return {
     update(state, seconds, dt) {
       const step = state.paused ? 0 : dt
       const m = state.moments
-      const targetPitch = Math.max(-30, Math.min(30, m.pitch * 9))
-      const targetRoll = Math.max(-30, Math.min(30, m.roll * 9))
+      const targetPitch = lean(m.pitch)
+      const targetRoll = lean(m.roll)
       pitch += (targetPitch - pitch) * Math.min(1, step * 5)
       roll += (targetRoll - roll) * Math.min(1, step * 5)
-      yaw += Math.max(-4, Math.min(4, m.yaw * 90)) * step
+      yaw += Math.max(-60, Math.min(60, m.yaw * 700)) * step // degrees
       quad.group.position.y = 40
-      quad.group.rotation.set(roll * RAD, -yaw * RAD * 0.3, pitch * RAD, 'YXZ')
+      quad.group.rotation.set(roll * RAD, -yaw * RAD, pitch * RAD, 'YXZ')
       quad.group.updateMatrixWorld(true)
       const mean = state.thrusts.reduce((s, v) => s + v, 0) / 4 || 1
-      quad.spin(step, 50)
-      quad.props.forEach((p, i) => { p.node.rotation.y += p.dir * (state.thrusts[i] / mean - 1) * 18 * step })
+      quad.spinEach(step, state.thrusts.map((t) => 26 * (t / mean))) // slow enough to see which ones turn faster
+      up.copy(Y).applyQuaternion(quad.group.quaternion)
       state.thrusts.forEach((t, i) => {
         scratch.copy(quad.motorPositions[i]).applyMatrix4(quad.group.matrixWorld)
-        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quad.group.quaternion)
         aim(arrows[i], scratch, up, Math.max(0, t) * (95 / Math.max(mean, 0.5)) * 0.9)
         tags[i].position.copy(scratch).add(new THREE.Vector3(0, -34, 0))
-        twist[i].position.copy(scratch).add(new THREE.Vector3(0, 46, 0))
-        twist[i].rotation.y = seconds * 0.8 * (quad.props[i].dir > 0 ? -1 : 1)
+        twist[i].position.copy(scratch).addScaledVector(up, 46)
+        twist[i].quaternion.copy(quad.group.quaternion).multiply(round.setFromAxisAngle(Y, seconds * 0.8 * (quad.props[i].dir > 0 ? -1 : 1)))
         twist[i].scale.set(1, 1, quad.props[i].dir > 0 ? -1 : 1)
         twist[i].scale.multiplyScalar(0.6 + 0.4 * Math.min(1.5, t / mean))
       })

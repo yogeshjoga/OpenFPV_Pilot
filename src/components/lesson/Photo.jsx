@@ -1,4 +1,5 @@
 import { PHOTOS } from '@data/photos'
+import { small } from '@lib/img'
 import styles from './Photo.module.css'
 
 // Real photos, free to reuse. Who took each one and its licence are in data/photos.js, and are shown with the photo.
@@ -13,7 +14,7 @@ export function Credit({ id, file }) {
 export function Photo({ id, alt, shape = '4 / 3', at = 'center', children }) {
   return (
     <figure className={styles.photo}>
-      <img src={PHOTOS[id].src} data-model={PHOTOS[id].model} alt={alt} loading="lazy" decoding="async" style={{ aspectRatio: shape, objectPosition: at }} />
+      <img {...small(PHOTOS[id].src, 640)} data-model={PHOTOS[id].model} alt={alt} loading="lazy" decoding="async" style={{ aspectRatio: shape, objectPosition: at }} />
       {children && <figcaption>{children}</figcaption>}
       <Credit id={id} />
     </figure>

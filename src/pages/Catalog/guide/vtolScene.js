@@ -1,10 +1,10 @@
 // The VTOL of the catalog in flight, in 3D: it climbs on four motors, changes over to its wing, cruises and lands again.
 // The model comes from teaching/3d-library/scripts/vtol_glb.py. `live.t` is the time in the flight (data/partGuide.js: vtolAt).
 import { vtolAt } from '@data/partGuide'
-import { loadModel } from '../../DroneHardware/widgets/cadScenes.js'
+import { MODELS, loadModel } from '../../DroneHardware/widgets/models.js'
 import { printWeaves } from '../../DroneHardware/widgets/realParts.js'
 
-const MODEL = '/models/vtol-cargo.glb'
+const MODEL = MODELS.vtol
 const SIZE = 0.13 // the real aircraft is about 2 m wide; the stage works in small numbers
 // where each propeller sits, in the model's own millimetres
 const LIFT = [[380, -340, 1], [-390, -340, -1], [380, 340, -1], [-390, 340, 1]]

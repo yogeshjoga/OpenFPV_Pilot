@@ -12,6 +12,7 @@ import { ACADEMY_PATH, ART, STEPS, stepByPath } from '@config/academy'
 import { useAcademyStore } from '@store/useAcademyStore'
 import { stepLine } from './onShow.js'
 import { topicId } from './slug.js'
+import { small } from '@lib/img'
 import styles from './LessonPage.module.css'
 
 const NONE = []
@@ -128,7 +129,7 @@ export default function LessonPage({ course, chapters, intro, note }) {
             {step && <p className={styles.about}>{step.text}</p>}
             {step && <p className={styles.where}>Step {step.number} of {STEPS.length}, {chapters.length} chapters</p>}
           </div>
-          {step && <img src={ART(step.art)} alt="" />}
+          {step && <img {...small(ART(step.art), 384)} alt="" />}
         </div>
       </header>
 
@@ -167,7 +168,7 @@ export default function LessonPage({ course, chapters, intro, note }) {
           {intro}
           {chapters.map((c, i) => (
             <div key={c.id} className={styles.part}>
-              {i > 0 && art(c.id) && <img className={styles.art} src={ART(art(c.id))} alt="" loading="lazy" />}
+              {i > 0 && art(c.id) && <img className={styles.art} {...small(ART(art(c.id)), 384)} alt="" loading="lazy" />}
               <c.Body />
             </div>
           ))}

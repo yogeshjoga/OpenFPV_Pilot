@@ -6,6 +6,7 @@ import { ART, STAGES, STEPS, stepById } from '@config/academy'
 import { currentStep, isDone, resumePath, started } from '@lib/academyProgress'
 import { useAcademyStore } from '@store/useAcademyStore'
 import { useAuthStore } from '@store/useAuthStore'
+import { small } from '@lib/img'
 import styles from './Academy.module.css'
 
 const GATE_ON = import.meta.env.VITE_MEMBER_GATE === 'on'
@@ -118,7 +119,7 @@ function Step({ step, record, current }) {
       {/* the flight path to the next step; it turns solid once this step is done */}
       <svg className={styles.path} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 C0 58 100 42 100 100" vectorEffect="non-scaling-stroke" /></svg>
       <Link to={resumePath(record, step)} className={styles.pic} tabIndex={-1} aria-hidden="true">
-        <img src={ART(step.art)} alt="" loading="lazy" decoding="async" />
+        <img {...small(ART(step.art), 436)} alt="" loading="lazy" decoding="async" />
       </Link>
       <div className={styles.text}>
         <h3 className={styles.name}>

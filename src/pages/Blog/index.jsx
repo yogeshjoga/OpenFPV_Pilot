@@ -8,6 +8,7 @@ import useDocumentMeta from '@lib/useDocumentMeta'
 import { fetchBlogPosts } from '@lib/siteApi'
 import { Credit } from '@components/lesson/Photo'
 import { POSTS, PATH, CATEGORIES, anchor, coverOf, keywordList, partsOf, picture, postBySlug, relatedPosts, textParts } from '@data/posts'
+import { small } from '@lib/img'
 import styles from './Blog.module.css'
 
 const dateText = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -89,7 +90,7 @@ function BlogList() {
 /** The picture of a post in the list. Posts from the CRM bring their own address, or none. */
 function CardCover({ post }) {
   const src = post.sections ? coverOf(post) : post.cover
-  return src ? <img src={src} alt="" width="1200" height="675" loading="lazy" decoding="async" className={styles.cardCover} /> : null
+  return src ? <img {...small(src, 384)} alt="" width="1200" height="675" loading="lazy" decoding="async" className={styles.cardCover} /> : null
 }
 
 const Text = ({ children }) => textParts(children).map((part, i) => (typeof part === 'string' ? part : <Link key={i} to={part.to} className={styles.inlineLink}>{part.text}</Link>))
@@ -98,7 +99,7 @@ function Picture({ pic }) {
   const file = picture(pic.id)
   return (
     <figure className={styles.figure}>
-      <img src={file.src} alt={pic.alt} width={file.w} height={file.h} data-model={file.model} loading="lazy" decoding="async" />
+      <img {...small(file.src, 720)} alt={pic.alt} width={file.w} height={file.h} data-model={file.model} loading="lazy" decoding="async" />
       <figcaption>{pic.caption} <Credit id={pic.id} file={file} /></figcaption>
     </figure>
   )
@@ -190,7 +191,7 @@ function Post({ post }) {
           {post.sections
             ? (
               <figure className={styles.coverFigure}>
-                <img src={coverOf(post)} alt={post.cover.alt} width="1200" height="675" fetchPriority="high" className={styles.cover} />
+                <img {...small(coverOf(post), 860)} alt={post.cover.alt} width="1200" height="675" fetchPriority="high" className={styles.cover} />
                 <figcaption><Credit id={post.cover.id} file={picture(post.cover.id)} /></figcaption>
               </figure>
             )

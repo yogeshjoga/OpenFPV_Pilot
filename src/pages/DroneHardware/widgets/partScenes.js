@@ -348,7 +348,7 @@ export function createWave({ THREE, scene }) {
   radio.scale.setScalar(100 * SCALE)
   radio.position.set(-190, 22, 0)
   scene.add(radio)
-  loadModel('/models/radio-controller.glb').then((model) => radio.add(model)).catch(() => {})
+  loadModel(MODELS.radio).then((model) => radio.add(model)).catch(() => {})
 
   const lamp = new THREE.Group() // a torch, for light
   const black = new THREE.MeshStandardMaterial({ color: 0x2a2f37, metalness: 0.7, roughness: 0.4 })

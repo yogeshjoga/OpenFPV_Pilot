@@ -4,8 +4,11 @@
 // The files load in the background: the group is there at once and fills up a moment later.
 //
 // Motors are always in the order front right, front left, rear right, rear left, as in physics.js.
-import { MODELS, ROTOR, loadModel } from './cadScenes.js'
+import { ROTOR } from './cadScenes.js'
+import { MODELS, loadModel, warm } from './models.js'
 import { loadQuad } from './realParts.js'
+
+warm([MODELS.quad, MODELS.parts, MODELS.motor, MODELS.props]) // a page that uses this drone fetches it at once, not when the scene comes near
 
 export const ARM = 120 // from the centre to a motor, mm
 const SIDE = ARM / Math.SQRT2

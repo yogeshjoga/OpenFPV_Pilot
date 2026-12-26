@@ -6,6 +6,7 @@ import { CONTACT_EMAIL } from '@config/constants'
 import { ART } from '@config/academy'
 import { Options } from '@components/lesson/Scene.jsx'
 import useDocumentMeta from '@lib/useDocumentMeta'
+import { small } from '@lib/img'
 import styles from './Research.module.css'
 
 // The five-year plan, in the order we intend to build it, grouped into four phases.
@@ -178,7 +179,7 @@ function LinkLost() {
   const now = LINK.find((l) => l.id === id)
   return (
     <figure className={styles.lost}>
-      <img key={id} src={ART(id)} alt={now.alt} loading="lazy" />
+      <img key={id} {...small(ART(id), 640)} alt={now.alt} loading="lazy" />
       <figcaption>
         <h4>What happens when the radio link is lost</h4>
         <Options label="When the link is lost" options={LINK} value={id} onChange={setId} />
@@ -226,7 +227,7 @@ export default function Research() {
           <ol className={styles.chain}>
             {CHAIN.map((c) => (
               <li key={c.id}>
-                <div className={styles.pic}><img src={ART(c.art)} alt="" loading="lazy" /></div>
+                <div className={styles.pic}><img {...small(ART(c.art), 294)} alt="" loading="lazy" /></div>
                 {c.next && <span className={styles.wire}><i aria-hidden="true" />{c.next}</span>}
                 <h3>{c.name}</h3>
                 <p>{c.text}</p>
@@ -235,7 +236,7 @@ export default function Research() {
             ))}
           </ol>
           <div className={styles.ai}>
-            <img src={ART('ai_board')} alt="A flight controller with an AI chip and a camera beside it" loading="lazy" />
+            <img {...small(ART('ai_board'), 551)} alt="A flight controller with an AI chip and a camera beside it" loading="lazy" />
             <div>
               <h3>AI chip</h3>
               <p>An optional second brain that can fly the drone by itself. It sits beside the flight controller.</p>
@@ -256,7 +257,7 @@ export default function Research() {
           <ol className={styles.reasons}>
             {REASONS.map((r, i) => (
               <li key={r.title}>
-                {r.art ? <figure className={styles.reasonArt}><img src={ART(r.art)} alt={r.alt} loading="lazy" /></figure> : <LinkLost />}
+                {r.art ? <figure className={styles.reasonArt}><img {...small(ART(r.art), 454)} alt={r.alt} loading="lazy" /></figure> : <LinkLost />}
                 <div className={styles.reasonText}>
                   <h3>{i + 1}. {r.title}</h3>
                   <p>{r.example}</p>
@@ -282,7 +283,7 @@ export default function Research() {
               <ol>
                 {phase.stages.map((s) => (
                   <li key={s.n} className={styles.stage}>
-                    <img src={ART(s.art)} alt={s.alt} loading="lazy" />
+                    <img {...small(ART(s.art), 294)} alt={s.alt} loading="lazy" />
                     <div>
                       <h4><span>{s.n}</span>{s.title}</h4>
                       <p>{s.plain}</p>

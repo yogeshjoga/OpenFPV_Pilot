@@ -39,7 +39,7 @@ function TorqueLab() {
       ]}
       idea={<>A drone has no rudder or flaps. It steers only by making its four motors push <b>unequally</b>. More thrust on one side tips the drone the other way, like pressing one end of a seesaw: that turning effect is a <b>torque</b>, a force times its distance from the centre. Yaw is different. Each propeller twists the air one way, so the air twists the drone the other way. Two motors turn clockwise and two anticlockwise, so in a hover the twists cancel. Speed up one pair and they do not, and the drone spins.</>}
       figure={<Scene3D create={createTorque} stateRef={state} view={[250, 190, 320]} target={[0, 50, 0]} floorY={-30} minDistance={220} maxDistance={700} label="A drone tilting and turning as the four motors push unequally" />}
-      caption="Green arrows are each motor's thrust. The purple arcs are the twisting reaction of each propeller on the drone. The drone responds so you can see what each slider does."
+      caption="Green arrows are each motor's thrust. The purple arcs are the twisting reaction of each propeller on the drone. The drone leans or turns the way each slider pushes it. The lean stops part of the way so you can look at it; a real drone would keep turning until the motors push equally again."
       controls={(
         <>
           {MOTORS.map((name, i) => <Slider key={name} label={name} value={thrusts[i]} min={2} max={8} step={0.25} onChange={(v) => set(i, v)} format={(v) => `${v.toFixed(2)} N`} />)}

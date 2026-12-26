@@ -12,6 +12,7 @@ import Scene3D from '../DroneHardware/widgets/Scene3D.jsx'
 import FlowLegend from './FlowLegend.jsx'
 import { createForces } from './scenes.js'
 import { discArea, dragForce, inducedVelocity, speedForTilt, thrustForTilt, weight } from './physics.js'
+import { small } from '@lib/img'
 import styles from './TwoSciences.module.css'
 
 const LOOKS = [
@@ -82,7 +83,7 @@ export default function TwoSciences() {
               {side.topics.map((t) => (
                 <li key={t.name}>
                   <Link to={`#${topicId(...t.to)}`}>
-                    <img src={ART(t.art)} alt="" loading="lazy" />
+                    <img {...small(ART(t.art), 288)} alt="" loading="lazy" />
                     <span><b>{t.ask}</b>{t.name}</span>
                   </Link>
                 </li>

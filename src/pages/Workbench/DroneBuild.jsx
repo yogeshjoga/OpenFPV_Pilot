@@ -7,9 +7,10 @@ import { ART } from '@config/academy'
 import { Chapter } from '../DroneHardware/parts.jsx'
 import { BatteryMatch, Connect, DataSheet, Harness, HeatGuide, MotorMap } from './BuildLabs.jsx'
 import { PictureStory } from './Stories.jsx'
+import { small } from '@lib/img'
 import styles from './Build.module.css'
 
-const Picture = ({ art, alt }) => <img src={ART(art)} alt={alt} loading="lazy" />
+const Picture = ({ art, alt }) => <img {...small(ART(art), 559)} alt={alt} loading="lazy" />
 
 /* ---- the two things you can build ---- */
 
@@ -19,8 +20,8 @@ export function TwoTracks() {
       <h3>Two things to build</h3>
       <p>Everybody starts with the tools, the multimeter and the soldering station. After that there are two tracks. Read a track to its end before you heat an iron.</p>
       <div className={styles.ways}>
-        <Link to="#xt60"><img src={ART('pk_6')} alt="" loading="lazy" /><b>Build a battery</b>Solder an XT60 plug, then see how six cells become one 6S pack.</Link>
-        <Link to="#iron"><img src={ART('bd_4')} alt="" loading="lazy" /><b>Build a drone</b>Motors, ESC, flight controller, receiver, video and GPS: every joint, in the order you make it.</Link>
+        <Link to="#xt60"><img {...small(ART('pk_6'), 445)} alt="" loading="lazy" /><b>Build a battery</b>Solder an XT60 plug, then see how six cells become one 6S pack.</Link>
+        <Link to="#iron"><img {...small(ART('bd_4'), 445)} alt="" loading="lazy" /><b>Build a drone</b>Motors, ESC, flight controller, receiver, video and GPS: every joint, in the order you make it.</Link>
       </div>
     </section>
   )

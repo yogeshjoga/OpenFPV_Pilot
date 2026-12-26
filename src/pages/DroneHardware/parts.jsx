@@ -4,6 +4,7 @@ import { Missions } from '@components/lesson/Scene.jsx'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Pause, Play } from 'lucide-react'
 import { ART } from '@config/academy'
+import { small } from '@lib/img'
 import styles from './DroneHardware.module.css'
 
 export function Chapter({ id, kicker, title, lead, children }) {
@@ -45,7 +46,7 @@ export function PlayButton({ clock }) {
 export function Everyday({ art, alt, title, text, drone }) {
   return (
     <div className={styles.everyday} data-part="everyday">
-      <img src={ART(art)} alt={alt} loading="lazy" />
+      <img {...small(ART(art), 384)} alt={alt} loading="lazy" />
       <div><h4>{title}</h4><p>{text}</p></div>
       <div><h4>On your drone</h4><p>{drone}</p></div>
     </div>
