@@ -14,6 +14,8 @@ import AppDownload from '@components/sections/AppDownload'
 import ReviewsSection from '@components/sections/ReviewsSection'
 import PartnersSection from '@components/sections/PartnersSection'
 import { PREREQUISITES_DATA } from '@data/prerequisites'
+import { PICTURE_LABELS } from '@/data/prerequisitePictures.js'
+import { Labelled } from '@components/lesson/Pictures.jsx'
 import styles from './Home.module.css'
 
 const ALL_PREREQS = PREREQUISITES_DATA.flatMap(cat => cat.items.map(item => ({ ...item, category: cat.category })));
@@ -452,11 +454,12 @@ function PrerequisitesSlider() {
 
   const currentItem = ALL_PREREQS[currentIndex];
 
-  // Each card has its own labelled drawing (public/images/parts, made by scripts/prereq-art): a few kilobytes, so it appears at once.
-  const imageFor = (item) => `/images/parts/${item.art}.svg?v=1` // raise the number when a drawing is redrawn, so visitors get the new one at once
+  // Each card has its own picture of a 3D model (public/images/parts/*.webp) with the names of its parts around it.
+  // The simple drawings that were here before are still in that folder, as .svg (scripts/prereq-art).
+  const imageFor = (item) => `/images/parts/${item.art}.webp?v=1` // raise the number when a picture is made again, so visitors get the new one at once
   const currentImage = imageFor(currentItem)
 
-  // Fetch the next few cards' drawings ahead of time so flipping through them is instant.
+  // Fetch the next few cards' pictures ahead of time so flipping through them is instant.
   useEffect(() => {
     const ahead = [1, 2, -1].map((step) => ALL_PREREQS[(currentIndex + step + ALL_PREREQS.length) % ALL_PREREQS.length])
     ahead.forEach((item) => {
@@ -515,15 +518,7 @@ function PrerequisitesSlider() {
             </div>
             <div className={styles.prereqCardRight}>
               <div className={styles.prereqImageWrapper}>
-                <img
-                  src={currentImage}
-                  width="800"
-                  height="520"
-                  alt={`${currentItem.name}: a labelled drawing`}
-                  className={styles.prereqImage}
-                  decoding="async"
-                  onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
-                />
+                <Labelled studio src={currentImage} alt={currentItem.name} labels={PICTURE_LABELS[currentItem.art]} width={1000} height={650} />
               </div>
               <div className={styles.prereqControlsRight}>
                 <span className={styles.sliderCountCompact}>{currentIndex + 1} / {ALL_PREREQS.length}</span>

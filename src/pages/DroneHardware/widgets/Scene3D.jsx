@@ -7,11 +7,29 @@ import { makeTagKeeper } from './tags.js'
 // { update(state, seconds, dt), dispose() }. update runs every frame with the latest `stateRef.current`, so a lesson changes
 // the 3D scene by writing into the ref and nothing re-renders sixty times a second. Drag to turn the view, scroll to zoom.
 //
+// `studio` gives a white photo studio with soft shadows, for showing the drone itself; without it the stage is a dark workshop floor.
+//
 // A browser allows only a handful of live 3D contexts, and this page has ten scenes. So a scene only exists while it is on or near
 // the screen: it is built when it scrolls close and its 3D context is released when it scrolls far away.
+function studioWall(THREE) {
+  const c = document.createElement('canvas')
+  c.width = 16
+  c.height = 256
+  const g = c.getContext('2d')
+  const wall = g.createLinearGradient(0, 0, 0, 256)
+  wall.addColorStop(0, '#d5dae1')
+  wall.addColorStop(0.55, '#f1f3f6')
+  wall.addColorStop(1, '#dfe3e9')
+  g.fillStyle = wall
+  g.fillRect(0, 0, 16, 256)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
 const FAILED = 'The 3D view could not start in this browser. The numbers still work.'
 
-export default function Scene3D({ create, stateRef, view, target, label, floorY = 0, minDistance = 50, maxDistance = 700, wide = false, hint = 'Drag to turn · scroll to zoom' }) {
+export default function Scene3D({ create, stateRef, view, target, label, floorY = 0, minDistance = 50, maxDistance = 700, wide = false, studio = false, hint = 'Drag to turn · scroll to zoom' }) {
   const canvasRef = useRef(null)
   const stageRef = useRef(null)
   const createRef = useRef(create)
@@ -49,15 +67,17 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
         setError('')
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-        renderer.toneMapping = THREE.ACESFilmicToneMapping
+        renderer.toneMapping = studio ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping
+        renderer.shadowMap.enabled = studio
+        renderer.shadowMap.type = THREE.PCFShadowMap
         onLost = (e) => { e.preventDefault(); if (!cancelled) setEpoch((n) => n + 1) }
         canvas.addEventListener('webglcontextlost', onLost)
         scene = new THREE.Scene()
-        scene.background = new THREE.Color(0x161b22)
+        scene.background = studio ? studioWall(THREE) : new THREE.Color(0x161b22)
         scene.fog = new THREE.Fog(0x161b22, 1, 2) // the floor fades away instead of ending in a hard line; the distances follow the camera
         pmrem = new THREE.PMREMGenerator(renderer)
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-        scene.environmentIntensity = 0.55
+        scene.environmentIntensity = studio ? 0.75 : 0.55
         const camera = new THREE.PerspectiveCamera(34, 1, 1, 4000)
         camera.position.set(...view)
         controls = new OrbitControls(camera, canvas)
@@ -67,20 +87,31 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
         controls.minDistance = minDistance
         controls.maxDistance = maxDistance
         controls.enablePan = false
+        if (studio) controls.maxPolarAngle = Math.PI * 0.495 // never under the floor
         controls.update()
-        scene.add(new THREE.HemisphereLight(0xcfd8ff, 0x20242b, 0.6))
-        const sun = new THREE.DirectionalLight(0xfff0dc, 1.8)
+        scene.add(new THREE.HemisphereLight(0xcfd8ff, studio ? 0xb9b4ac : 0x20242b, 0.6))
+        const sun = new THREE.DirectionalLight(0xfff0dc, studio ? 1.9 : 1.8)
         sun.position.set(160, 300, 200)
+        if (studio) {
+          sun.position.set(130, 420, 190)
+          sun.castShadow = true
+          sun.shadow.mapSize.setScalar(window.innerWidth < 760 ? 1024 : 2048)
+          sun.shadow.radius = 7
+          sun.shadow.bias = -0.0006
+          sun.shadow.normalBias = 0.6
+          Object.assign(sun.shadow.camera, { left: -230, right: 230, top: 230, bottom: -230, near: 20, far: 900 })
+        }
         scene.add(sun)
-        const floor = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: 0x1d232b, roughness: 0.9 }))
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), studio ? new THREE.ShadowMaterial({ color: 0x1a2436, opacity: 0.34 }) : new THREE.MeshStandardMaterial({ color: 0x1d232b, roughness: 0.9 }))
+        floor.receiveShadow = studio
         floor.rotation.x = -Math.PI / 2
         floor.position.y = floorY
         scene.add(floor)
         const grid = new THREE.GridHelper(800, 40, 0x3a4350, 0x2a313b)
         grid.position.y = floorY + 0.2
-        scene.add(grid)
+        if (!studio) scene.add(grid)
 
-        api = createRef.current({ THREE, scene, camera, controls })
+        api = createRef.current({ THREE, scene, camera, controls, renderer })
         const tags = makeTagKeeper(THREE, scene, camera)
         const size = () => {
           const w = canvas.clientWidth || 640
@@ -133,6 +164,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
         const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []
         for (const m of mats) { m.map?.dispose?.(); m.dispose?.() }
       })
+      if (scene?.background?.isTexture) scene.background.dispose()
       controls?.dispose()
       pmrem?.dispose()
       renderer?.dispose()
@@ -143,7 +175,7 @@ export default function Scene3D({ create, stateRef, view, target, label, floorY 
   }, [near, epoch])
 
   return (
-    <div ref={stageRef} className={styles.stage} data-wide={wide || undefined}>
+    <div ref={stageRef} className={styles.stage} data-wide={wide || undefined} data-studio={studio || undefined}>
       {near && <canvas key={epoch} ref={canvasRef} className={styles.canvas} aria-label={label} role="img" />}
       {near && !ready && !error && <span className={styles.loading}><Spinner label="Loading the 3D view" /></span>}
       <span className={styles.hint}>{hint}</span>

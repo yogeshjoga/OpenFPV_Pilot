@@ -7,6 +7,17 @@
   border-radius: var(--radius-sm);
 }
 
+/* the white photo studio */
+.stage[data-studio] {
+  height: 100%;
+  background: #eceff3;
+}
+
+.stage[data-studio] .hint,
+.stage[data-studio] .loading {
+  color: #3a4456;
+}
+
 /* for a scene that is much longer than it is tall */
 .stage[data-wide] {
   height: clamp(15rem, 25vw, 25rem);

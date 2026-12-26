@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PREREQUISITES_DATA } from './prerequisites.js'
+import { PICTURE_LABELS } from './prerequisitePictures.js'
 
 const parts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'public', 'images', 'parts')
 const items = PREREQUISITES_DATA.flatMap((c) => c.items)
@@ -30,5 +31,17 @@ test('every picture exists, is a real SVG, and is small enough to load at once',
       const names = [...tag.matchAll(/\s([a-z-]+)="/g)].map((m) => m[1])
       assert.equal(new Set(names).size, names.length, `${item.art}.svg repeats an attribute in ${tag.slice(0, 60)}`)
     }
+  }
+})
+
+test('every card has its 3D picture and the names of the parts in it', () => {
+  for (const { art, name } of items) {
+    const file = path.join(parts, `${art}.webp`)
+    assert.ok(fs.existsSync(file), `${name}: ${art}.webp is missing`)
+    assert.ok(fs.statSync(file).size < 110 * 1024, `${art}.webp is too heavy`)
+    const labels = PICTURE_LABELS[art] ?? []
+    assert.ok(labels.length >= 2, `${name} has ${labels.length} names`)
+    for (const l of labels) assert.ok(l.to.every((v) => v >= 0 && v <= 100), `${name}: "${l.text}" points outside the picture`)
+    for (const row of ['top', 'bottom']) assert.ok(labels.filter((l) => l.row === row).length <= 3, `${name}: too many names in one row`)
   }
 })

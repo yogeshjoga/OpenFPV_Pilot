@@ -111,6 +111,12 @@
   position: relative;
 }
 
+/* a white table for cut-out pictures: black tools must also show in the dark theme */
+.pointed[data-studio] {
+  background: radial-gradient(ellipse at 50% 45%, #ffffff, #e6e9ee);
+  border-radius: var(--radius-md);
+}
+
 .pointed img {
   width: 100%;
   height: 100%;

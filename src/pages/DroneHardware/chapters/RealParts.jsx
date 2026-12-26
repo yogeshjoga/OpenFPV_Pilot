@@ -94,7 +94,7 @@ function QuadBuildLab() {
       title="Build a 5-inch quad from our CAD model"
       idea={<>This quad is built from <b>our own designs</b>: the 240 mm carbon frame, four EgireRobotics 2207 motors, our 5143 props, the <b>ER60</b> 4-in-1 ESC and the <b>ER-H7</b> flight controller, each from its real CAD or KiCad file. Every FPV quad is built in the same order: frame, motors, the electronics <b>stack</b>, receiver, camera, top plate, antenna, props and last of all the battery. Build it, then spin the props.</>}
       figure={<Scene3D create={createQuadCad} stateRef={live} view={[230, 210, 300]} target={[0, 40, 0]} floorY={0} minDistance={90} maxDistance={900} hint={HINT} label={`The 5-inch quad. ${QUAD_STEPS[steps.step].title}`} />}
-      caption="Our real motors, props, ESC, flight controller and frame. The camera, receiver, video transmitter and battery are simple stand-ins (we have not designed those yet). Parts being fitted glow orange; a part you click glows blue."
+      caption="The motors, props, ESC, flight controller and frame are our own design files. The camera, receiver, video transmitter, antenna and battery are typical parts, modelled to real sizes. Parts being fitted glow orange; a part you click glows blue."
       controls={(
         <>
           <StepBar steps={steps} list={QUAD_STEPS} />

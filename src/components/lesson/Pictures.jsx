@@ -53,7 +53,8 @@ function place(labels) {
 // labels: [{ text, to: [x, y] the edge of the part, row: 'top' (or 'bottom'), tone: 'good' or 'bad',
 //            span: [start, end] of the name along its row, from: where the arrow leaves, if not the middle of the span }]
 // All in percent of the picture. width and height are the real size of the file, or the arrows miss.
-export function Labelled({ src, alt, labels = [], width, height }) {
+// `studio` puts the picture on a light ground, for cut-out pictures of dark parts.
+export function Labelled({ src, alt, labels = [], width, height, studio }) {
   const placed = place(labels)
   const names = (row) => {
     const mine = placed.filter((l) => l.row === row)
@@ -70,7 +71,7 @@ export function Labelled({ src, alt, labels = [], width, height }) {
   return (
     <div className={styles.labelled}>
       {names('top')}
-      <div className={styles.pointed} style={{ aspectRatio: `${width} / ${height}` }}>
+      <div className={styles.pointed} data-studio={studio || undefined} style={{ aspectRatio: `${width} / ${height}` }}>
         <img src={src} alt={alt} loading="lazy" />
         <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
           {placed.map((l) => <Arrow key={l.text} label={l} width={width} height={height} />)}

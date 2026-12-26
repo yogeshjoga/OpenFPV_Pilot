@@ -62,7 +62,7 @@ export const GATES = {
   },
   assembly: {
     title: '3D Assembly',
-    blurb: 'Build a drone part by part in 3D.',
-    bullets: ['Step-by-step assembly', 'Rotate and zoom every part', 'Checks as you go'],
+    blurb: 'Watch a realistic FPV drone come together, part by part, in 3D.',
+    bullets: ['13 steps from bare plate to take-off', 'Turn it, zoom in, click any part', 'Take it apart to see inside'],
   },
 }

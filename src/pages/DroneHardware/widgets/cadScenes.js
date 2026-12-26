@@ -6,6 +6,7 @@
 // quarter turn about X. Moves below are written in the model's own frame (Z up).
 import { label } from './label.js'
 import { COMMUTATION, commutationStep } from '../hardware.js'
+import { loadQuad, mergeByMaterial } from './realParts.js'
 
 const TAU = Math.PI * 2
 export const MODELS = {
@@ -14,6 +15,7 @@ export const MODELS = {
   props: '/models/prop-5143.glb',
   esc: '/models/er60-esc.glb',
   fc: '/models/er-h7-fc.glb',
+  parts: '/models/fpv-parts.glb', // the realistic camera, battery, antenna and so on (realParts.js)
 }
 
 // ------------------------------------------------------------------ loading
@@ -31,11 +33,32 @@ function fetchModel(url) {
   return files.get(url)
 }
 
+// Our converter (scripts/cad_to_glb.py) squeezes each body by its own amount in x, y and z and writes its true surface directions.
+// three.js undoes the squeeze for directions too, which bends the light on slanted faces. This puts the squeeze in first, so it comes out right.
+function straightenLight(scene) {
+  const seen = new Set()
+  scene.traverse((o) => {
+    if (!o.isMesh || seen.has(o.geometry)) return
+    seen.add(o.geometry)
+    const { x, y, z } = o.scale
+    const n = o.geometry.attributes.normal
+    if (!n || (x === y && y === z)) return
+    const straight = new Float32Array(n.count * 3)
+    for (let i = 0; i < n.count; i += 1) {
+      const v = [n.getX(i) * x, n.getY(i) * y, n.getZ(i) * z]
+      const long = Math.hypot(...v) || 1
+      straight.set([v[0] / long, v[1] / long, v[2] / long], i * 3)
+    }
+    o.geometry.setAttribute('normal', new o.geometry.index.constructor(straight, 3))
+  })
+}
+
 export async function loadModel(url) {
   const [{ GLTFLoader }, data] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), fetchModel(url)])
   return new Promise((resolve, reject) => new GLTFLoader().parse(data, '', (gltf) => {
     // three.js tidies node names (spaces become _, and : and / go); the file keeps each part's real name in its extras
     gltf.scene.traverse((o) => { if (o.userData.name) o.name = o.userData.name })
+    if (gltf.asset?.generator?.includes('cad_to_glb')) straightenLight(gltf.scene)
     resolve(gltf.scene)
   }, reject))
 }
@@ -312,16 +335,17 @@ export function createMotorCad({ THREE, scene, camera, controls }) {
 }
 
 // ------------------------------------------------------------------ the 5-inch quad, built from our own parts
-// The frame, camera, receiver, video transmitter and battery come from the Nazgul5-style quad model. Its simple motors, props
+// The frame comes from the Nazgul5-style quad model; the camera, receiver, video transmitter, battery and wires are the realistic
+// ones of realParts.js. Its simple motors, props
 // and stack boards are swapped for the real EgireRobotics 2207 motor, the 5143 CW and CCW props, the ER60 4-in-1 ESC and the
 // ER-H7 flight controller, each placed where the frame model puts its stand-in. The stand-ins stay in the file, hidden.
 export const QUAD_STEPS = [
   { title: 'The kit, laid out', parts: [], text: 'Our 5-inch quad: a 240 mm true-X carbon frame with our own 2207 motors, 5143 props, ER60 4-in-1 ESC and ER-H7 flight controller, all from our CAD files.' },
   { title: 'Start with the bottom plate and fit four motors', parts: ['Motor'], text: 'The 5 mm carbon unibody is the whole skeleton: 240 mm from motor to opposite motor. Each EgireRobotics 2207 bolts to an arm tip with four M3 screws, its wires running in along the arm.' },
-  { title: 'Build the stack: ESC, flight controller, video transmitter', parts: ['Stack'], text: 'Our ER60 ESC at the bottom, nearest the motor wires, then our ER-H7 flight controller, then the video transmitter. All three sit on four M3 bolts, 30.5 mm apart, on soft rubber grommets so motor vibration does not reach the gyro.' },
+  { title: 'Build the stack: ESC, flight controller, video transmitter', parts: ['Stack', 'Power lead', 'Motor leads'], text: 'Our ER60 ESC at the bottom, nearest the motor wires, then our ER-H7 flight controller, then the video transmitter. All three sit on four M3 bolts, 30.5 mm apart, on soft rubber grommets so motor vibration does not reach the gyro.' },
   { title: 'Add the receiver', parts: ['Receiver'], text: 'The ELRS 2.4 GHz receiver hears your radio and tells the flight controller what your sticks are doing.' },
   { title: 'Fit the camera between the side plates', parts: ['FPV Camera', 'Camera side plate'], text: 'A 19 mm FPV camera sits between two 2 mm side plates, tilted up 30° so you can see forward when the quad leans into fast flight.' },
-  { title: 'Standoffs and the top plate', parts: ['Standoff', 'Top plate'], text: 'Four 30 mm aluminium standoffs hold the 2.5 mm top plate. Together the plates make a box that is much stiffer than either plate alone.' },
+  { title: 'Standoffs and the top plate', parts: ['Standoff', 'Top plate', 'Top screws', 'GPS'], text: 'Four 30 mm aluminium standoffs hold the 2.5 mm top plate. Together the plates make a box that is much stiffer than either plate alone.' },
   { title: 'The video antenna, out the back', parts: ['VTX Antenna'], text: 'The lollipop antenna points up and back, away from the carbon, because carbon blocks radio.' },
   { title: 'Props on: two CW, two CCW', parts: ['Prop 5.1in'], text: 'Our 5143 props: front-left and back-right turn clockwise, the other two anticlockwise. Diagonal pairs spin the same way, so their twisting forces cancel and the quad does not spin round.' },
   { title: 'Battery and strap on top', parts: ['Battery'], text: 'A 6S 1100–1300 mAh LiPo on a grip pad, held by a strap. Ready to fly: about 600 g with the battery.' },
@@ -329,6 +353,11 @@ export const QUAD_STEPS = [
 
 function quadMoves(name) {
   const [occ, body = ''] = name.split(' / ')
+  if (occ.startsWith('Motor leads')) return [[2, [0, 0, 26]]]
+  if (occ.startsWith('Power lead')) return [[2, [-40, 0, 20]]]
+  if (occ.startsWith('GPS')) return [[5, [0, 0, 84]]]
+  if (body.startsWith('Top screws')) return [[5, [0, 0, 92]]]
+  if (body === 'Receiver antenna') return [[6, [-34, 0, 0]]]
   if (occ.startsWith('Motor')) return [[1, [0, 0, 34]]]
   if (occ.startsWith('Stack')) {
     if (body.startsWith('Stack bolt')) return [[2, [0, 0, -34]]]
@@ -363,12 +392,22 @@ export const QUAD_INFO = [
   ['ER-H7', 'Our ER-H7 flight controller: STM32H743 at 480 MHz, ICM-42688-P gyro, barometer, OSD, 16 MB blackbox.'],
   ['Flight controller', 'Flight controller: reads the gyro thousands of times a second.'],
   ['VTX Antenna', 'VTX antenna: a 5.8 GHz lollipop, kept clear of the carbon.'],
-  ['VTX', 'Video transmitter (a simple stand-in): sends the camera picture to your goggles on 5.8 GHz.'],
+  ['Printed antenna holder', 'Antenna holder: soft 3D-printed TPU. It bends in a crash, so the antenna does not break.'],
+  ['VTX', 'Video transmitter: sends the camera picture to your goggles on 5.8 GHz.'],
   ['Grommet', 'Grommet: soft rubber that keeps motor vibration away from the gyro.'],
   ['Stack bolt', 'Stack bolt: M3, through all three boards.'],
-  ['Receiver', 'Receiver (a simple stand-in): ExpressLRS 2.4 GHz, hears your radio.'],
-  ['FPV Camera', 'FPV camera (a simple stand-in): 19 mm micro camera with an M12 lens.'],
-  ['Battery', 'Battery (a simple stand-in): 6S LiPo, 1100–1300 mAh, XT60 plug, held by a strap on a grip pad.'],
+  ['Video transmitter', 'Video transmitter: sends the camera picture to your goggles on 5.8 GHz. The fins carry its heat away.'],
+  ['Receiver antenna', 'Receiver antenna: a T-shaped 2.4 GHz antenna in a plastic tube, held across the back, clear of the carbon.'],
+  ['Receiver', 'Receiver: ExpressLRS 2.4 GHz, hears your radio.'],
+  ['FPV Camera', 'FPV camera: 19 mm micro camera with an M12 lens.'],
+  ['Balance lead', 'Balance lead: one thin wire for each cell, so the charger can check all six.'],
+  ['Battery strap', 'Battery strap: woven nylon with a metal buckle. It goes through the slots of the top plate.'],
+  ['Battery grip pad', 'Grip pad: rubber that stops the battery sliding.'],
+  ['Capacitor', 'Capacitor: 470 µF, 35 V, on the battery pads. It swallows the voltage spikes of the motors.'],
+  ['Power lead', 'Power lead: thick silicone wire from the battery pads to an XT60 plug.'],
+  ['Motor leads', 'Motor wires: three from each motor, soldered to its three pads on the ESC.'],
+  ['GPS', 'GPS: finds the drone\'s place, for rescue and for finding it after a crash.'],
+  ['Battery', 'Battery: 6S LiPo, 1100–1300 mAh, XT60 plug, held by a strap on a grip pad.'],
 ]
 // the part's own name first (the stack's group name has ESC in it, for example), then the name of what it belongs to
 export function quadInfoFor(name) {
@@ -379,7 +418,7 @@ export function quadInfoFor(name) {
 // motors seen from above, props in (Betaflight's default): front right and back left turn anticlockwise
 const QUAD_SPIN = { 1: -1, 2: 1, 3: 1, 4: -1 }
 // the frame model's stand-ins that our real parts replace
-const STAND_IN = (name) => /^(Motor 2207|Prop 5\.1in):/.test(name) || /\/ (ESC 4in1|ESC MOSFETs|Flight controller F7|MCU|USB-C)/.test(name)
+export const STAND_IN = (name) => /^(Motor 2207|Prop 5\.1in):/.test(name) || /\/ (ESC 4in1|ESC MOSFETs|Flight controller F7|MCU|USB-C)/.test(name)
 const MOTOR_TOP = 19.5 // where the prop sits on our motor (top of the unibell)
 
 // state: { step, armed, throttle 0..1, picked, onPick, focus (list of RegExp: light these, fade the rest) }
@@ -411,8 +450,9 @@ export function createQuadCad({ THREE, scene, camera, controls }) {
     parts.push(part)
   }
 
-  Promise.all([MODELS.quad, MODELS.motor, MODELS.props, MODELS.esc, MODELS.fc].map(loadModel)).then(([quad, motor, props, esc, fc]) => {
+  Promise.all([loadQuad(THREE), ...[MODELS.motor, MODELS.props, MODELS.esc, MODELS.fc].map(loadModel)]).then(([{ quad, extras }, motor, props, esc, fc]) => {
     if (gone) return
+    fc.add(extras)
     holder.add(quad)
     const shafts = {}
     for (const group of quad.children) {
@@ -460,7 +500,7 @@ export function createQuadCad({ THREE, scene, camera, controls }) {
     for (const [model, name, height] of [[esc, 'Stack - ESC + FC + VTX:1 / ER60 4-in-1 ESC', 9], [fc, 'Stack - ESC + FC + VTX:1 / ER-H7 Flight controller', 18]]) {
       const b = new THREE.Group()
       b.name = name
-      b.add(model)
+      b.add(mergeByMaterial(THREE, model)) // one mesh a surface, so 900 small bodies do not slow the picture down
       b.position.set(0, 0, height)
       b.rotation.z = -Math.PI / 2
       holder.add(b)

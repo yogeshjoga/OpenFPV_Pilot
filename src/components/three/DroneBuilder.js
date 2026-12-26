@@ -1,10 +1,11 @@
 // A 3D 5-inch freestyle quad that rebuilds itself from the parts a student picks (three.js, no React).
-// The drone itself is built in droneModel.js. This file adds the workshop, the camera, picking and the loop.
+// The drone itself is the realistic one in realDrone.js; if its files cannot be loaded, the drawn one in droneModel.js is shown. This file adds the workshop, the camera, picking and the loop.
 // Drone-frame words: f = forward (the nose), r = right, u = up. In three.js: x = r, y = u, z = -f. Units are about 1 mm.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { buildDroneModel, disposeDroneModel, carbonTexture, matTexture, pegTexture, MOTORS } from './droneModel.js'
+import { loadRealDrone } from './realDrone.js'
 
 const GLOW = 0xff7a1a
 
@@ -119,6 +120,7 @@ export function createDroneBuilder(canvas, { onPick } = {}) {
   let model = null
   let parts = null
   let blades = []
+  let bells = []
   let discs = []
   let explode = 0
   let wireGroup = null
@@ -133,19 +135,38 @@ export function createDroneBuilder(canvas, { onPick } = {}) {
 
   function dispose() {
     if (!model) return
-    disposeDroneModel(model)
+    if (model.dispose) model.dispose()
+    else disposeDroneModel(model)
     rig.remove(drone)
     drone = null
     model = null
   }
 
+  // the realistic drone loads once; a new choice of parts only changes it
+  let real = null
+  let gone = false
+  let failed = false
+  loadRealDrone().then((made) => {
+    if (gone) { made.dispose(); return }
+    real = made
+  }).catch((e) => { console.error('The realistic drone could not be loaded', e); failed = true }).then(() => {
+    if (gone || !parts) return
+    build(parts)
+    if (!active) renderer.render(scene, camera)
+  })
+
   function build(p) {
-    dispose()
-    model = buildDroneModel(p, carbonMap)
-    drone = model.drone
-    drone.position.y = -RIG_Y
-    rig.add(drone)
+    if (!real && !failed) return // it appears as soon as it has loaded
+    if (real) real.configure(p)
+    if (!real || model !== real) {
+      dispose()
+      model = real ?? buildDroneModel(p, carbonMap)
+      drone = model.drone
+      drone.position.y = -RIG_Y
+      rig.add(drone)
+    }
     ;({ byCategory, exploders, blades, discs, wireGroup, wireMats } = model)
+    bells = model.bells ?? []
     applyExplode()
     applyHighlight()
     applyReveal()
@@ -208,6 +229,7 @@ export function createDroneBuilder(canvas, { onPick } = {}) {
       spin[i] += MOTORS[i].dir * rate * dt
       if (blades[i]) {
         blades[i].rotation.y = -spin[i]
+        if (bells[i]) bells[i].angle = -spin[i]
         discs[i].material.opacity += ((spinning ? 0.28 : 0) - discs[i].material.opacity) * Math.min(1, dt * 6)
       }
     }
@@ -301,6 +323,7 @@ export function createDroneBuilder(canvas, { onPick } = {}) {
     render() { controls.update(); renderer.render(scene, camera) },
     get parts() { return parts },
     dispose() {
+      gone = true
       active = false
       cancelAnimationFrame(frame)
       canvas.removeEventListener('pointerdown', onDown)

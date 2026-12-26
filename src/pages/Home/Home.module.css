@@ -388,6 +388,9 @@
   object-fit: contain;
   transition: transform 0.5s ease;
 }
+.prereqImageWrapper > * {
+  max-width: 36rem;
+}
 .prereqCardLarge:hover .prereqImage {
   transform: scale(1.05);
 }

@@ -1,174 +1,134 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Boxes, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, RotateCcw } from 'lucide-react'
 import PageWrapper from '@components/layout/PageWrapper'
-import DroneScene from './components/DroneScene'
+import Scene3D from '../DroneHardware/widgets/Scene3D.jsx'
+import { createAssembly, infoFor } from './scene.js'
+import { STEPS, TIMES, TOTAL } from './steps.js'
 import styles from './Assembly3D.module.css'
 
+// The first version of this page, where parts were clicked onto ghost sockets, is kept in ./components/DroneScene.jsx.
+const LAST = STEPS.length - 1
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export default function Assembly3D() {
-  const [parts, setParts] = useState({
-    frame: false,
-    m1: false,
-    m2: false,
-    m3: false,
-    m4: false,
-    esc: false,
-    fc: false,
-    vtx: false,
-    p1: false,
-    p2: false,
-    p3: false,
-    p4: false,
-  })
+  const [still] = useState(calm)
+  const [step, setStep] = useState(0)
+  const [playing, setPlaying] = useState(!still)
+  const [apart, setApart] = useState(false)
+  const [picked, setPicked] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const bar = useRef(null)
+  const list = useRef(null)
+  const live = useRef({ t: still ? TIMES[0].to - 0.01 : 0, playing: !still, until: TOTAL })
 
-  const [activePart, setActivePart] = useState(null)
-  
-  const isComplete = Object.values(parts).every(Boolean)
-
-  const handleAttach = (partId) => {
-    setParts(prev => {
-      const nextParts = { ...prev, [partId]: true }
-      
-      if (partId === 'frame') {
-        setActivePart('motor')
-      }
-      else if (partId.startsWith('m')) {
-        if (nextParts.m1 && nextParts.m2 && nextParts.m3 && nextParts.m4) {
-          setActivePart('esc')
-        }
-      }
-      else if (partId === 'esc') {
-        setActivePart('fc')
-      }
-      else if (partId === 'fc') {
-        setActivePart('vtx')
-      }
-      else if (partId === 'vtx') {
-        setActivePart('prop')
-      }
-      else if (partId.startsWith('p')) {
-        if (nextParts.p1 && nextParts.p2 && nextParts.p3 && nextParts.p4) {
-          setActivePart(null) // Done!
-        }
-      }
-      
-      return nextParts
+  useEffect(() => {
+    Object.assign(live.current, {
+      bar: bar.current, apart, picked,
+      onStep: setStep,
+      onStop: () => setPlaying(false),
+      onPick: setPicked,
+      onError: () => setFailed(true),
     })
+  }, [apart, picked])
+
+  // the row of steps follows the build, without moving the page
+  useEffect(() => {
+    const row = list.current
+    const chip = row?.children[step]
+    if (chip) row.scrollTo({ left: chip.offsetLeft - row.clientWidth / 2 + chip.clientWidth / 2, behavior: still ? 'auto' : 'smooth' })
+  }, [step, still])
+
+  const go = useCallback((to, { on = false } = {}) => {
+    const s = live.current
+    const i = Math.max(0, Math.min(LAST, to))
+    s.t = still ? TIMES[i].to - 0.01 : TIMES[i].from + 0.001
+    s.playing = !still
+    s.until = on ? TOTAL : TIMES[i].to - 0.001 // one step is played and then it waits
+    s.regain = true
+    setPlaying(on && !still)
+    setApart(false)
+    setPicked(null)
+  }, [still])
+
+  const toggle = () => {
+    const s = live.current
+    if (playing) { s.playing = false; setPlaying(false); return }
+    if (s.t >= TOTAL - 0.05) s.t = 0
+    s.playing = true
+    s.until = TOTAL
+    s.regain = true
+    setApart(false)
+    setPicked(null)
+    setPlaying(true)
   }
 
-  const handleAddPart = (partId) => {
-    if (partId === 'frame' && !parts.frame) {
-      setParts(prev => ({ ...prev, frame: true }))
-    } else {
-      setActivePart(partId)
-    }
+  const takeApart = () => {
+    const s = live.current
+    s.playing = false
+    setPlaying(false)
+    setPicked(null)
+    if (!apart) s.t = TIMES[LAST].from - 0.01 // every part must be there before it can come apart
+    s.regain = true
+    setApart(!apart)
   }
 
-  const resetAssembly = () => {
-    setParts({
-      frame: false,
-      m1: false,
-      m2: false,
-      m3: false,
-      m4: false,
-      esc: false,
-      fc: false,
-      vtx: false,
-      p1: false,
-      p2: false,
-      p3: false,
-      p4: false,
-    })
-    setActivePart(null)
-  }
-
+  const now = STEPS[step]
   return (
-    <PageWrapper fullHeight>
-      <div className={styles.layout}>
+    <PageWrapper>
+      <div className={styles.page}>
         <header className={styles.header}>
-          <div>
-            <h1 className={styles.title}>3D <span className="gradient-text">Assembly</span></h1>
-            <p className={styles.subtitle}>Click the ghost sockets to snap parts into place.</p>
-          </div>
-          <div className={styles.controls}>
-            <button className={styles.btn} onClick={resetAssembly}>Reset</button>
-          </div>
+          <h1 className={styles.title}>Watch a real FPV drone <span className="gradient-text">come together</span></h1>
+          <p className={styles.subtitle}>Our own 5-inch drone, part by part, from the bare carbon plate to take-off. Drag to turn it. Click any part to see what it is.</p>
         </header>
 
         <div className={styles.workspace}>
-          <aside className={styles.sidebar}>
-            <div className={styles.sidebarHeader}>Inventory</div>
-            <div className={styles.sidebarDesc}>Select a part, then click a ghost socket on the drone to attach it.</div>
-            
-            <div className={styles.partList}>
-              <button 
-                className={styles.partBtn} 
-                onClick={() => handleAddPart('frame')}
-                disabled={parts.frame}
-              >
-                1. Carbon Frame
-              </button>
-              <button 
-                className={styles.partBtn} 
-                onClick={() => setActivePart('motor')}
-                disabled={!parts.frame || (parts.m1 && parts.m2 && parts.m3 && parts.m4)}
-                style={{ borderColor: activePart === 'motor' ? 'var(--color-accent-primary)' : '' }}
-              >
-                2. Motors
-              </button>
-              <button 
-                className={styles.partBtn} 
-                onClick={() => setActivePart('esc')}
-                disabled={!parts.m1 || !parts.m2 || !parts.m3 || !parts.m4 || parts.esc}
-                style={{ borderColor: activePart === 'esc' ? 'var(--color-accent-primary)' : '' }}
-              >
-                3. 4-in-1 ESC
-              </button>
-              <button 
-                className={styles.partBtn} 
-                onClick={() => setActivePart('fc')}
-                disabled={!parts.esc || parts.fc}
-                style={{ borderColor: activePart === 'fc' ? 'var(--color-accent-primary)' : '' }}
-              >
-                4. Flight Controller
-              </button>
-              <button 
-                className={styles.partBtn} 
-                onClick={() => setActivePart('vtx')}
-                disabled={!parts.fc || parts.vtx}
-                style={{ borderColor: activePart === 'vtx' ? 'var(--color-accent-primary)' : '' }}
-              >
-                5. VTX / Camera
-              </button>
-              <button 
-                className={styles.partBtn} 
-                onClick={() => setActivePart('prop')}
-                disabled={!parts.vtx || (parts.p1 && parts.p2 && parts.p3 && parts.p4)}
-                style={{ borderColor: activePart === 'prop' ? 'var(--color-accent-primary)' : '' }}
-              >
-                6. Propellers
-              </button>
-            </div>
-          </aside>
-
-          <div className={styles.canvasWrap}>
-            {activePart && !isComplete && (
-              <div className={styles.overlay}>
-                Select a ghost socket to attach the {activePart}.
+          <div className={styles.stage}>
+            <Scene3D studio create={createAssembly} stateRef={live} view={[300, 260, -380]} target={[0, 10, 0]} floorY={0} minDistance={90} maxDistance={1100}
+              label={apart ? 'The drone taken apart in the air, with the name of every part' : `The drone being built. Step ${step + 1}: ${now.title}`} />
+            {failed && <p className={styles.failed} role="status">The 3D models could not load. Check your connection and open this page again.</p>}
+            {picked && (
+              <div className={styles.picked} role="status">
+                <span>{infoFor(picked)}</span>
+                <button type="button" onClick={() => setPicked(null)}>Close</button>
               </div>
             )}
-            {isComplete && (
-              <motion.div 
-                className={styles.overlaySuccess}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-              >
-                <h2 className="gradient-text" style={{ fontSize: 'var(--text-3xl)', marginBottom: 'var(--space-2)' }}>Drone Fully Assembled!</h2>
-                <p>Ready for Betaflight tuning and first flight.</p>
-              </motion.div>
-            )}
-            <DroneScene parts={parts} onAttach={handleAttach} activePart={activePart} isComplete={isComplete} />
           </div>
+
+          <aside className={styles.panel} aria-live="polite">
+            <span className={styles.count}>{apart ? 'Taken apart' : `Step ${step + 1} of ${STEPS.length}`}</span>
+            <h2>{apart ? 'Every part in its place' : now.title}</h2>
+            <p>{apart ? 'The same drone, opened up. From the bottom: frame, motors, the stack of three boards, the top plate and the battery. Turn it and click a part.' : now.text}</p>
+            {!apart && <p className={styles.tip}><Lightbulb size={18} aria-hidden="true" /><span>{now.tip}</span></p>}
+            {!apart && (
+              <dl className={styles.specs}>
+                {now.specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+              </dl>
+            )}
+          </aside>
         </div>
+
+        <div className={styles.controls}>
+          <button type="button" className={styles.round} onClick={() => go(step - 1)} disabled={step === 0 && !apart} aria-label="Step back"><ChevronLeft size={20} /></button>
+          <button type="button" className={styles.play} onClick={toggle}>{playing ? <Pause size={18} /> : <Play size={18} />}{playing ? 'Pause' : 'Play the build'}</button>
+          <button type="button" className={styles.round} onClick={() => go(step + 1)} disabled={step === LAST} aria-label="Next step"><ChevronRight size={20} /></button>
+          <button type="button" className={styles.quiet} onClick={() => go(0, { on: true })}><RotateCcw size={16} />Start again</button>
+          <button type="button" className={styles.quiet} aria-pressed={apart} onClick={takeApart}><Boxes size={16} />{apart ? 'Put it together' : 'Take it apart'}</button>
+        </div>
+        <div className={styles.track} aria-hidden="true"><span ref={bar} /></div>
+        <ol className={styles.steps} ref={list}>
+          {STEPS.map((s, i) => (
+            <li key={s.id}>
+              <button type="button" aria-current={i === step && !apart ? 'step' : undefined} data-done={i < step || undefined} onClick={() => go(i)}><span>{i + 1}</span>{s.title}</button>
+            </li>
+          ))}
+        </ol>
+
+        <nav className={styles.more} aria-label="Go on learning">
+          <Link to="/catalog"><b>Which parts should I buy?</b><span>The parts catalog explains every part and when to choose which.</span></Link>
+          <Link to="/workbench"><b>How do I solder it?</b><span>The workbench shows each joint, the right way and the wrong way.</span></Link>
+          <Link to="/drone-hardware"><b>Why does it work?</b><span>Drone Hardware opens up the motor, the ESC and the frame.</span></Link>
+        </nav>
       </div>
     </PageWrapper>
   )

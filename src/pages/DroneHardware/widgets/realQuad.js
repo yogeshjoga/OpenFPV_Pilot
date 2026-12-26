@@ -5,6 +5,7 @@
 //
 // Motors are always in the order front right, front left, rear right, rear left, as in physics.js.
 import { MODELS, ROTOR, loadModel } from './cadScenes.js'
+import { loadQuad } from './realParts.js'
 
 export const ARM = 120 // from the centre to a motor, mm
 const SIDE = ARM / Math.SQRT2
@@ -17,7 +18,9 @@ export const SPOTS = [{ x: SIDE, y: -SIDE, dir: 1 }, { x: SIDE, y: SIDE, dir: -1
 // which group of parts a part of the frame model belongs to
 export function groupOf(name) {
   if (/^Battery/.test(name)) return 'battery'
-  if (/^(FPV Camera|VTX Antenna|Receiver)|VTX/.test(name)) return 'video'
+  if (/^Motor leads/.test(name)) return 'motor'
+  if (/^(Stack|Power lead)/.test(name) && !/Video transmitter/.test(name)) return 'frame'
+  if (/^(FPV Camera|VTX Antenna|Receiver)|Video transmitter/.test(name)) return 'video'
   return 'frame'
 }
 const STAND_IN = /^(Motor 2207|Prop 5\.1in):/
@@ -53,7 +56,7 @@ export function createRealQuad(THREE, { arm = ARM, blur = 0.12 } = {}) {
   }
   const placeBattery = () => { for (const p of sets.battery) p.position.x = p.userData.homeX + batteryX }
 
-  Promise.all([MODELS.quad, MODELS.motor, MODELS.props].map(loadModel)).then(([frame, motor, props]) => {
+  Promise.all([loadQuad(THREE, { lite: true }), loadModel(MODELS.motor), loadModel(MODELS.props)]).then(([{ quad: frame }, motor, props]) => {
     for (const set of [...frame.children]) {
       for (const part of [...set.children]) {
         if (STAND_IN.test(part.name)) continue
