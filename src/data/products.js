@@ -188,6 +188,20 @@ export const PRODUCTS = [
   },
 ]
 
+// The choices of the "Sort by" menu. There is no "Newest": the products carry no date.
+export const SORTS = [
+  { id: 'featured', label: 'Featured' },
+  { id: 'price-up', label: 'Price: Low to High' },
+  { id: 'price-down', label: 'Price: High to Low' },
+]
+
+/** A sorted copy; "featured" keeps the order of the list above. */
+export const sortProducts = (products, sort) => {
+  if (sort === 'price-up') return [...products].sort((a, b) => a.price - b.price)
+  if (sort === 'price-down') return [...products].sort((a, b) => b.price - a.price)
+  return products
+}
+
 export const getProductById = (id) => PRODUCTS.find((p) => p.id === id)
 
 export const getProductsByCategory = (category) => {

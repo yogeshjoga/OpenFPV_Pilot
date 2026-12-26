@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Search, Package } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PageWrapper from '@components/layout/PageWrapper'
-import { PRODUCTS } from '@data/products'
+import { PRODUCTS, SORTS, sortProducts } from '@data/products'
 import styles from './Shop.module.css'
 import ProductCard from './ProductCard'
 
@@ -20,6 +20,7 @@ const CATEGORIES = [
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [sort, setSort] = useState('featured')
 
   let displayProducts = PRODUCTS
   if (activeCategory !== 'all') {
@@ -31,6 +32,7 @@ export default function Shop() {
       p.description.toLowerCase().includes(searchQuery.toLowerCase())
     )
   }
+  displayProducts = sortProducts(displayProducts, sort)
 
   return (
     <PageWrapper>
@@ -85,12 +87,9 @@ export default function Shop() {
                 <div className={styles.gridHeader}>
                   <span>Showing <strong>{displayProducts.length}</strong> products</span>
                   <div className={styles.sort}>
-                    <label>Sort by:</label>
-                    <select>
-                      <option>Featured</option>
-                      <option>Price: Low to High</option>
-                      <option>Price: High to Low</option>
-                      <option>Newest</option>
+                    <label htmlFor="shop-sort">Sort by:</label>
+                    <select id="shop-sort" value={sort} onChange={(e) => setSort(e.target.value)}>
+                      {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                     </select>
                   </div>
                 </div>
