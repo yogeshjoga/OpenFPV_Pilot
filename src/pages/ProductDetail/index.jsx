@@ -1,18 +1,27 @@
-import { useState } from 'react'
-import { Lock, ArrowLeft, ChevronRight } from 'lucide-react'
+import { useState } from 'react'
+import { MessageCircle, ArrowLeft, ChevronRight } from 'lucide-react'
 import { useParams, Link } from 'react-router-dom'
 import PageWrapper from '@components/layout/PageWrapper'
 import { getProductById } from '@data/products'
 import { formatPrice } from '@lib/utils'
+import { trackEvent } from '@lib/analytics'
+import { whatsappHref } from '@config/constants'
 
 import styles from './ProductDetail.module.css'
-import StarRating from '@components/ui/StarRating'
+
+/** The message that is ready in WhatsApp when a customer presses the button. */
+function orderMessage({ name, price, inStock }, quantity) {
+  return inStock
+    ? `Hello EGIRE Robotics, I would like to buy: ${name}, quantity ${quantity}, ${formatPrice(price)} each.`
+    : `Hello EGIRE Robotics, when will the ${name} be available again?`
+}
 
 export default function ProductDetail() {
   const { id } = useParams()
   const product = getProductById(id)
 
   const [activeImage, setActiveImage] = useState(0)
+  const [quantity, setQuantity] = useState(1)
 
   if (!product) {
     return (
@@ -28,8 +37,8 @@ export default function ProductDetail() {
     )
   }
 
-  const { name, /* category, */ price, originalPrice, rating, reviews, inStock,
-    description, specs, aboutThisItem, reviewsList, thumbnail, images, picture3d } = product
+  const { name, /* category, */ price, originalPrice, inStock,
+    description, specs, aboutThisItem, thumbnail, images, picture3d } = product
 
   const galleryImages = images && images.length > 0 ? images : [thumbnail]
 
@@ -66,11 +75,6 @@ export default function ProductDetail() {
             {/* Center: Product Details */}
             <div className={styles.productDetails}>
               <h1 className={styles.title}>{name}</h1>
-              <div className={styles.ratingRow}>
-                <StarRating value={rating} size={20} />
-                <span className={styles.ratingVal}>{rating.toFixed(1)}</span>
-                <span className={styles.reviewCount}>{reviews} ratings</span>
-              </div>
               <hr className={styles.divider} />
               
               <div className={styles.priceRow}>
@@ -97,37 +101,39 @@ export default function ProductDetail() {
             {/* Right: Buy Box */}
             <div className={styles.buyBox}>
               <p className={styles.buyPrice}>{formatPrice(price)}</p>
-              <p className={styles.deliveryInfo}><strong>Delivery</strong> Thursday, Nov 14</p>
-              
               {inStock ? (
                 <h4 className={styles.inStock}>In Stock</h4>
               ) : (
                 <h4 className={styles.outOfStock}>Currently unavailable.</h4>
               )}
 
-              <div className={styles.quantity}>
-                <label>Quantity: </label>
-                <select defaultValue="1">
-                  {[1,2,3,4,5].map(n => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </div>
+              {inStock && (
+                <div className={styles.quantity}>
+                  <label htmlFor="quantity">Quantity: </label>
+                  <select id="quantity" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))}>
+                    {[1,2,3,4,5].map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
+              )}
 
-
-              <button className={styles.buyNowBtn} disabled={!inStock}>
-                Buy Now
-              </button>
-
-              <div className={styles.secureBox}>
-                <span className={styles.secureNote}><Lock size={14} /> Secure transaction</span>
-                <div className={styles.shipsFrom}>Ships from: <span>EGIREROBOTICS</span></div>
-                <div className={styles.soldBy}>Sold by: <span>EGIREROBOTICS</span></div>
-              </div>
+              <a
+                className={styles.buyNowBtn}
+                href={whatsappHref(orderMessage(product, quantity))}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent('shop_whatsapp_click', { target: id })}
+              >
+                <MessageCircle size={18} aria-hidden="true" /> {inStock ? 'Buy Now' : 'Ask on WhatsApp'}
+              </a>
+              <p className={styles.orderNote}>
+                {inStock ? 'Opens WhatsApp. Our team confirms the price and the delivery date with you.' : 'Opens WhatsApp. Our team tells you when it is back.'}
+              </p>
             </div>
           </div>
 
           <hr className={styles.sectionDivider} />
 
-          {/* Bottom layout: Left specs, Right Reviews */}
+          {/* Specifications */}
           <div className={styles.bottomSection}>
              <div className={styles.specsSection}>
                <h2>Product Specifications</h2>
@@ -141,35 +147,6 @@ export default function ProductDetail() {
                    ))}
                  </tbody>
                </table>
-             </div>
-
-             <div className={styles.reviewsSection}>
-               <h2>Customer Reviews</h2>
-               <div className={styles.reviewsSummary}>
-                  <div className={styles.starsSummary}><StarRating value={rating} size={20} /> {rating} out of 5</div>
-                  <p>{reviews} global ratings</p>
-               </div>
-               
-               <div className={styles.reviewList}>
-                 {reviewsList && reviewsList.length > 0 ? (
-                   reviewsList.map(review => (
-                     <div key={review.id} className={styles.reviewItem}>
-                       <div className={styles.reviewerProf}>
-                         <div className={styles.avatar}>{review.user.charAt(0)}</div>
-                         <span>{review.user}</span>
-                       </div>
-                       <div className={styles.revTitleRow}>
-                          <StarRating value={review.rating} size={16} />
-                          <span className={styles.revTitle}>{review.title}</span>
-                       </div>
-                       <p className={styles.revDate}>Reviewed on {review.date}</p>
-                       <p className={styles.revComment}>{review.comment}</p>
-                     </div>
-                   ))
-                 ) : (
-                   <p>No reviews yet. Be the first to review!</p>
-                 )}
-               </div>
              </div>
           </div>
         </div>

@@ -3,7 +3,6 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 
 import styles from './Shop.module.css'
-import StarRating from '@components/ui/StarRating'
 
 export default function ProductCard({ product, index }) {
   return (
@@ -34,11 +33,6 @@ export default function ProductCard({ product, index }) {
           <div className={styles.category}>{product.category}</div>
           <h3 className={styles.cardTitle}>{product.name}</h3>
           
-          <div className={styles.rating}>
-            <StarRating value={product.rating} size={16} />
-            <span className={styles.reviews}>({product.reviews})</span>
-          </div>
-
           <div className={styles.priceRow}>
             <div className={styles.priceBlock}>
               <span className={styles.price}>₹{product.price.toLocaleString('en-IN')}</span>

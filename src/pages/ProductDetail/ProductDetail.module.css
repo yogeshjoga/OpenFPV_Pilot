@@ -109,18 +109,6 @@
   color: var(--color-text-primary);
 }
 
-.ratingRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-}
-
-
-.ratingVal, .reviewCount {
-  color: var(--color-accent-primary);
-}
-
 .divider {
   border: none;
   border-top: 1px solid var(--color-border);
@@ -186,12 +174,6 @@
   color: var(--color-text-primary);
 }
 
-.deliveryInfo {
-  font-size: var(--text-sm);
-  margin-bottom: var(--space-4);
-  color: var(--color-text-primary);
-}
-
 .inStock {
   color: var(--color-success);
   font-size: var(--text-lg);
@@ -213,34 +195,24 @@
 }
 
 .quantity select {
+  color: var(--color-text-primary);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-bg-secondary);
 }
 
-.addCartBtn, .buyNowBtn {
-  width: 100%;
+.buyNowBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   padding: var(--space-3);
   border-radius: var(--radius-full);
   border: 1px solid;
   font-size: var(--text-base);
-  cursor: pointer;
-  margin-bottom: var(--space-3);
   font-weight: var(--font-medium);
-}
-
-.addCartBtn {
-  background: var(--color-accent-primary);
-  border-color: var(--color-accent-primary);
-  color: var(--color-on-accent);
-}
-
-.addCartBtn:hover {
-  filter: brightness(1.12);
-}
-
-.buyNowBtn {
+  text-decoration: none;
   background: var(--color-accent-secondary);
   border-color: var(--color-accent-secondary);
   color: var(--color-on-accent);
@@ -250,20 +222,10 @@
   filter: brightness(1.08);
 }
 
-.secureBox {
-  margin-top: var(--space-4);
+.orderNote {
+  margin-top: var(--space-3);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
-}
-
-.secureBox span {
-  color: var(--color-accent-primary);
-}
-
-.shipsFrom, .soldBy {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--space-2);
 }
 
 /* BOTTOM SECTION */
@@ -274,12 +236,10 @@
 }
 
 .bottomSection {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-16);
+  max-width: 48rem;
 }
 
-.specsSection h2, .reviewsSection h2 {
+.specsSection h2 {
   font-size: var(--text-xl);
   margin-bottom: var(--space-6);
   font-weight: var(--font-semibold);
@@ -305,83 +265,8 @@
   font-weight: var(--font-medium);
 }
 
-/* REVIEWS */
-.reviewsSummary {
-  margin-bottom: var(--space-8);
-}
-
-.starsSummary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-xl);
-  color: var(--color-accent-secondary);
-  font-weight: var(--font-medium);
-  margin-bottom: var(--space-1);
-}
-
-.reviewItem {
-  margin-bottom: var(--space-8);
-}
-
-.reviewerProf {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-}
-
-.avatar {
-  width: 2rem;
-  height: 2rem;
-  background: var(--color-border);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: var(--font-semibold);
-  color: var(--color-text-secondary);
-}
-
-.reviewerProf span {
-  font-size: var(--text-sm);
-  color: var(--color-text-primary);
-}
-
-.revTitleRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
-}
-
-
-.revTitle {
-  font-weight: var(--font-semibold);
-  font-size: var(--text-base);
-  color: var(--color-text-primary);
-}
-
-.revDate {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-3);
-}
-
-.revComment {
-  font-size: var(--text-base);
-  line-height: 1.5;
-  color: var(--color-text-primary);
-}
-
 @media (max-width: 900px) {
-  .topSection, .bottomSection {
+  .topSection {
     grid-template-columns: 1fr;
   }
-}
-
-.secureNote {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
 }

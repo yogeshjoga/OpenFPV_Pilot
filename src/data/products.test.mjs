@@ -11,3 +11,7 @@ test('every picture of every shop product is really there', () => {
 test('prices are in rupees, written the same in the shop and on the product page', () => {
   for (const p of PRODUCTS) assert.equal(formatPrice(p.price), `₹${p.price.toLocaleString('en-IN')}`)
 })
+
+test('the shop shows no ratings or reviews that did not come from customers', () => {
+  for (const p of PRODUCTS) for (const key of ['rating', 'reviews', 'reviewsList']) assert.ok(!(key in p), `${p.name}: ${key}`)
+})
