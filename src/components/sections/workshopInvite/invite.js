@@ -1,7 +1,8 @@
 // The words and rules of the workshop invitation shown once in the Academy. No React here, so the rules can be tested on their own.
 
-export const INVITE_KEY = 'egire-invite-microduck' // change the end of this name to show a new invitation to everybody again
-export const INTEREST = 'AI MicroDuck workshop'
+export const INVITE_KEY = 'egire-invite-microduck' // the first name of the duck; change the end of it to show a new invitation to everybody again
+export const NAME = 'EGIRE Desi Duck'
+export const INTEREST = `${NAME} workshop (AI robot duck)`
 
 // "Hello" in the languages of India: the duck says one after the other
 export const HELLOS = [

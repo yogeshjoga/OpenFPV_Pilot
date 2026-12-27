@@ -38,6 +38,7 @@ test('the CRM gets a kind it knows, the workshop name and the chosen language', 
   const e = enquiryFrom({ ...good, language: 'Telugu' }, '/academy')
   assert.equal(e.full_name, 'Asha')
   assert.equal(e.interest, INTEREST)
+  assert.match(e.interest, /^EGIRE Desi Duck workshop/)
   assert.equal(e.kind, 'student')
   assert.match(e.message, /Telugu/)
   assert.match(e.source_page, /^\/academy/)

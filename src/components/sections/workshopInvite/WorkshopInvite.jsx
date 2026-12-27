@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, Bot, CheckCircle2, Languages, Sparkles, Wrench, X } from 'lucide-react'
 import { submitEnquiry } from '@lib/siteApi'
 import { useAuthStore } from '@store/useAuthStore'
-import { EMPTY, HELLOS, LANGUAGES, WHO, enquiryFrom, problemWith, readAnswer, saveAnswer, shouldInvite } from './invite.js'
+import { EMPTY, HELLOS, LANGUAGES, NAME, WHO, enquiryFrom, problemWith, readAnswer, saveAnswer, shouldInvite } from './invite.js'
 import styles from './WorkshopInvite.module.css'
 
 const WAIT_MS = 1200 // the page is seen first, then the invitation
@@ -94,15 +94,15 @@ function Invite({ onClose, path }) {
 
         <div className={styles.picture}>
           <Hello />
-          <img src="/images/microduck.webp" alt="White robot duck on two legs with an orange beak and EGIRE Robotics on its chest" width="720" height="848" />
+          <img src="/images/desi-duck.webp" alt="White robot duck on two legs with an orange beak and EGIRE Robotics on its chest" width="720" height="848" />
         </div>
 
         <div className={styles.body}>
           {view === 'ask' && (
             <>
               <p className={styles.kicker}><Sparkles size={14} aria-hidden="true" /> New workshop, launching soon</p>
-              <h2 id="invite-title" ref={headRef} tabIndex={-1} className={styles.title}>Meet the AI MicroDuck</h2>
-              <p className={styles.text}>We are going to launch a small robot duck that talks in all Indian languages, and a workshop where you learn to make one.</p>
+              <h2 id="invite-title" ref={headRef} tabIndex={-1} className={styles.title}>Meet {NAME}</h2>
+              <p className={styles.text}>We are going to launch a small AI robot duck that talks in all Indian languages, and a workshop where you learn to make one.</p>
               <ul className={styles.points}>
                 {POINTS.map(({ icon: Icon, text }) => <li key={text}><Icon size={18} aria-hidden="true" /> {text}</li>)}
               </ul>
@@ -178,15 +178,13 @@ function Invite({ onClose, path }) {
             <>
               <CheckCircle2 size={40} className={styles.doneIcon} aria-hidden="true" />
               <h2 id="invite-title" ref={headRef} tabIndex={-1} className={styles.title}>Thank you, {form.name.trim().split(' ')[0]}</h2>
-              <p className={styles.text}>We have your details. We will message you when the AI MicroDuck workshop has its dates and fees.</p>
+              <p className={styles.text}>We have your details. We will message you when the {NAME} workshop has its dates and fees.</p>
               <div className={styles.actions}>
                 <button type="button" className={styles.primary} onClick={close}>Go to the Academy</button>
                 <Link className={styles.secondary} to="/workshops" onClick={close}>See today&apos;s workshops</Link>
               </div>
             </>
           )}
-
-          {view !== 'form' && <p className={styles.credit}>Microduck is a robot by Pollen Robotics and Hugging Face. This workshop and the duck in the picture are by EGIRE Robotics.</p>}
         </div>
       </div>
     </div>
