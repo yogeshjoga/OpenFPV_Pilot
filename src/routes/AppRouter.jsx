@@ -60,17 +60,27 @@ function ScrollToTop() {
       window.scrollTo(0, 0)
       return undefined
     }
-    let tries = 0
+    // Pictures above the part can load late and push it down, so for 3 seconds the page looks again each time it stands still.
+    // It lets go as soon as the reader scrolls, taps or presses a key.
+    let left = 50
+    let found = false
+    let last = -1
     const timer = setInterval(() => {
+      if (document.hidden) return // opened in a tab behind this one: wait until it is looked at
       const target = document.getElementById(decodeURIComponent(hash.slice(1)))
-      if (target) {
-        target.scrollIntoView()
-        clearInterval(timer)
-      } else if (++tries > 50) {
-        clearInterval(timer)
-      }
+      if (target && !found) left = 30
+      if (target && (!found || window.scrollY === last)) target.scrollIntoView()
+      found = found || Boolean(target)
+      last = window.scrollY
+      if (--left < 0) stop()
     }, 100)
-    return () => clearInterval(timer)
+    const hands = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+    function stop() {
+      clearInterval(timer)
+      hands.forEach((e) => window.removeEventListener(e, stop))
+    }
+    hands.forEach((e) => window.addEventListener(e, stop, { passive: true }))
+    return stop
   }, [pathname, hash])
   return null
 }

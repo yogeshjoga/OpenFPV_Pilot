@@ -9,7 +9,7 @@ const whole = (text) => text.replace(/(\d) (A|Ah|mm|kg)\b/g, '$1\u00a0$2').repla
 export function Shot({ name, alt, mark }) {
   const { width, height, labels } = CATALOG_PICTURES[name]
   const shown = labels.map((l) => ({ ...l, text: whole(l.text), tone: mark?.some((m) => l.text.includes(m)) ? 'good' : undefined }))
-  return <Labelled studio src={`/images/catalog/${name}.webp`} width={width} height={height} alt={alt} labels={shown} />
+  return <Labelled studio src={`/images/catalog/${name}.webp?v=2`} width={width} height={height} alt={alt} labels={shown} />
 }
 
 export function Verdict({ tone, children }) {

@@ -456,7 +456,7 @@ function PrerequisitesSlider() {
 
   // Each card has its own picture of a 3D model (public/images/parts/*.webp) with the names of its parts around it.
   // The simple drawings that were here before are still in that folder, as .svg (scripts/prereq-art).
-  const imageFor = (item) => `/images/parts/${item.art}.webp?v=1` // raise the number when a picture is made again, so visitors get the new one at once
+  const imageFor = (item) => `/images/parts/${item.art}.webp?v=2` // raise the number when a picture is made again, so visitors get the new one at once
   const currentImage = imageFor(currentItem)
 
   // Fetch the next few cards' pictures ahead of time so flipping through them is instant.

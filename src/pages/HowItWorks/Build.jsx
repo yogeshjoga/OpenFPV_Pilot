@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Play, Square } from 'lucide-react'
 import { Story } from '@components/lesson/Scene.jsx'
 import { useLive } from '../DroneHardware/labHelpers.js'
@@ -54,8 +55,9 @@ const STEPS = [
     id: 'test', at: 4, light: [/^Stack/], title: 'Test it before you close it',
     what: 'This is the first time the drone gets power, and it is the moment most beginners burn a board. So check first, and leave the propellers off.',
     need: ['Multimeter', 'Smoke stopper'],
-    how: ['Use the multimeter to check that plus and minus are not joined.', 'Plug the battery in through a smoke stopper. It limits the current if something is wrong.', 'In Betaflight, turn each motor slowly and check its place and its direction.'],
+    how: ['Use the multimeter to check that plus and minus are not joined.', 'Plug the battery in through a smoke stopper. If plus and minus touch somewhere, it cuts the current before anything burns.', 'In Betaflight, turn each motor slowly and check its place and its direction.'],
     check: 'No heat, no smell, and all four motors turn the right way.',
+    learn: ['/workbench#smoke', 'How to use a smoke stopper, step by step'],
   },
   {
     id: 'top', at: 5, title: 'Standoffs and top plate',
@@ -115,6 +117,7 @@ export default function Build() {
             <div><h4>You need</h4><ul>{x.need.map((n) => <li key={n}>{n}</li>)}</ul></div>
             <div><h4>Do this</h4><ol>{x.how.map((n) => <li key={n}>{n}</li>)}</ol></div>
             <p><b>Check:</b> {x.check}</p>
+            {x.learn && <p><Link to={x.learn[0]}>{x.learn[1]}</Link></p>}
           </div>
         ),
       }))}

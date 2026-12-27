@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { CELLS as VOLTS, THINGS, read } from './meter.js'
 import { COLD, heat, judge, PADS } from './solder.js'
 import { pack } from './pack.js'
+import { BUILDS, LIMIT, power, WAYS } from './stopper.js'
 import { BOARDS, ESCS, JOBS, JOINTS, LINK, match, spot, straight, TOO_HOT } from './build.js'
 
 test('the meter reads the whole pack, and a minus sign when the probes are swapped', () => {
@@ -105,4 +106,13 @@ test('the battery, ESC and motor match', () => {
 })
 test('bigger joints get more heat, and none gets too much', () => {
   JOINTS.forEach((j, i) => { assert.ok(j.heat[0] < j.heat[1] && j.heat[1] < TOO_HOT); if (i) assert.ok(j.heat[0] > JOINTS[i - 1].heat[0]) })
+})
+test('a smoke stopper saves a board with a short, and lets a good build wake up', () => {
+  assert.ok(power({ build: 'bridge', way: 'bare' }).burnt)
+  assert.deepEqual((({ amps, light, burnt }) => [amps, light, burnt])(power({ build: 'bridge', way: 'box' })), [0, 'short', false])
+  assert.deepEqual((({ amps, light, burnt }) => [amps, light, burnt])(power({ build: 'good', way: 'box' })), [0.4, 'ok', false])
+})
+test('running motors trip it without any fault, and it never lets more than its limit through', () => {
+  assert.ok(power({ build: 'spin', way: 'box' }).cut && !power({ build: 'spin', way: 'bare' }).cut)
+  for (const b of BUILDS) for (const w of WAYS) { const r = power({ build: b.id, way: w.id }); assert.ok(r.title && r.say); if (w.id === 'box') assert.ok(r.amps <= LIMIT && !r.burnt) }
 })
