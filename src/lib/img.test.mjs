@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync } from 'node:fs'
-import { small } from './img.js'
+import { PICTURES, small } from './img.js'
 
 const filesOf = (p) => [p.src, ...(p.srcSet ?? '').split(', ').filter(Boolean).map((x) => x.split(' ')[0])]
 
@@ -11,6 +11,13 @@ test('every lesson picture, photo and blog cover has its small copies (scripts/s
       for (const file of filesOf(small(`/${folder}/${f}`, wide))) assert.ok(existsSync(`public${file}`), `${file} is missing: run py -3.13 scripts/small_pictures.py`)
     }
   }
+})
+
+test('the version of a picture is passed on to its small copies', () => {
+  const all = filesOf(small(`/academy/hero_quad.webp${PICTURES}`))
+  assert.equal(all.length, 4)
+  for (const file of all) assert.ok(file.endsWith(`.webp${PICTURES}`), file)
+  assert.equal(small(`/academy/hero_quad.webp${PICTURES}`, 52).src, `/academy/s/hero_quad-160.webp${PICTURES}`)
 })
 
 test('a picture from anywhere else is left alone', () => {

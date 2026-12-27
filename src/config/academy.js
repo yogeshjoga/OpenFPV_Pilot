@@ -5,7 +5,9 @@
 //   kind 'lab'     a tool to work with; `inside` says what is in it
 // `art` is a picture in public/academy.
 
-export const ART = (name) => `/academy/${name}.webp`
+import { PICTURES } from '../lib/img.js'
+
+export const ART = (name) => `/academy/${name}.webp${PICTURES}`
 
 export const STAGES = [
   {

@@ -17,7 +17,7 @@ test('no two posts share an address, a title or a description', () => {
 test('every post has a cover picture, and its file exists', () => {
   for (const p of POSTS) {
     assert.ok(p.cover?.alt && picture(p.cover.id), `${p.slug}: no cover`)
-    assert.ok(existsSync(inPublic(coverOf(p))), `${p.slug}: run scripts/blog_covers.py`)
+    assert.ok(existsSync(inPublic(coverOf(p).split('?')[0])), `${p.slug}: run scripts/blog_covers.py`)
   }
 })
 

@@ -6,6 +6,7 @@
 // The parts of a section are shown in the order they are written in, so a table can stand before or after its text.
 // A picture: { id, alt, caption }. The id is a photo in photos.js or one of our own 3D pictures in blog/renders.js.
 // A text may hold links to our own pages, written as [words](/address).
+import { PICTURES } from '../lib/img.js'
 import { GUIDES } from './guides.js'
 import { ARTICLES } from './blogPosts.js'
 import { MORE } from './blog/more.js'
@@ -58,11 +59,11 @@ export const anchor = (heading) => heading.toLowerCase().replace(/[^a-z0-9]+/g, 
 export function picture(id) {
   if (PHOTOS[id]) return PHOTOS[id]
   const size = RENDERS[id]
-  return size && { src: `/academy/${id}.webp`, w: size[0], h: size[1], by: 'EGIRE Robotics', model: true }
+  return size && { src: `/academy/${id}.webp${PICTURES}`, w: size[0], h: size[1], by: 'EGIRE Robotics', model: true }
 }
 
 /** The wide picture for cards, the top of the post and shared links. Made by scripts/blog_covers.py. */
-export const coverOf = (post) => `/blog-covers/${post.slug}.jpg`
+export const coverOf = (post) => `/blog-covers/${post.slug}.jpg${PICTURES}`
 
 /** Newest first. */
 export const POSTS = [...BUILD, ...FLY, ...WORK, ...[...guides, ...ARTICLES].map(withMore)]

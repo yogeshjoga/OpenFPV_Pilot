@@ -1,6 +1,8 @@
 // Real photos used in the Academy lessons, all free to reuse. Who took each one, its licence and the page it came from.
 // Most are from Wikimedia Commons, checked on 25 December 2026. They were made smaller and saved as WebP; the ones marked "cropped" were also cut to size.
 // Add a photo only when its licence allows it, and always with its credit: makers' own product photos are not free to use.
+import { PICTURES } from '../lib/img.js'
+
 export const PHOTOS = {
   agri: { src: '/academy/photos/agri.webp', w: 1200, h: 800, by: 'Governo do Estado de São Paulo', licence: 'CC BY 2.0', page: 'https://commons.wikimedia.org/wiki/File:Agrishow_(52865510874).jpg' },
   arm: { src: '/academy/photos/arm.webp', w: 1200, h: 900, by: 'Stefan Kühn', licence: 'CC0', page: 'https://commons.wikimedia.org/wiki/File:20151111_Industriemuseum_Chemnitz_037.jpg' },
@@ -57,7 +59,7 @@ export const PHOTOS = {
   paddySprayClose: { src: '/academy/photos/paddySprayClose.webp', w: 960, h: 540, by: 'Shreesha Sharma', licence: 'CC BY-SA 4.0, cropped', page: 'https://commons.wikimedia.org/wiki/File:Agricultural_drone_spraying_on_paddy_field.jpg' },
   // our own
   tinywhoop: { src: '/academy/photos/tinywhoop.webp', w: 1000, h: 750, by: 'EGIRE Robotics' },
-  quad: { src: '/academy/hero_quad.webp', w: 1400, h: 729, by: 'EGIRE Robotics', model: true },
+  quad: { src: `/academy/hero_quad.webp${PICTURES}`, w: 1400, h: 729, by: 'EGIRE Robotics', model: true },
   airAmbulance: { src: '/academy/job_air.webp', w: 900, h: 616, by: 'EGIRE Robotics', model: true },
-  longRange: { src: '/academy/long_range.webp', w: 900, h: 600, by: 'EGIRE Robotics', model: true },
+  longRange: { src: `/academy/long_range.webp${PICTURES}`, w: 900, h: 600, by: 'EGIRE Robotics', model: true },
 }

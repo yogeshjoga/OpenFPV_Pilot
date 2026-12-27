@@ -30,7 +30,7 @@ test('the chapters listed are the chapters in the lesson, in the same order', ()
 })
 
 test('every picture exists', () => {
-  for (const s of STEPS) for (const art of [s.art, ...(s.chapters ?? []).map((c) => c.art)]) assert.ok(existsSync(new URL(`public${ART(art)}`, root)), art)
+  for (const s of STEPS) for (const art of [s.art, ...(s.chapters ?? []).map((c) => c.art)]) assert.ok(existsSync(new URL(`public${ART(art).split('?')[0]}`, root)), art)
 })
 
 test('steps lead forwards and backwards', () => {

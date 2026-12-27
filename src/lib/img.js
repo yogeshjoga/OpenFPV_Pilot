@@ -11,14 +11,20 @@ export function optimized(path) {
 }
 
 /**
+ * Cloudflare and browsers keep a picture for a week. Raise this number when lesson pictures or blog covers are made again
+ * under the same name, so visitors get the new ones at once.
+ */
+export const PICTURES = '?v=2'
+
+/**
  * The small copies of a lesson picture, photo or blog cover (made by scripts/small_pictures.py, in a folder `s` beside it).
  * `wide` is how many pixels wide the picture is shown on a computer. The browser takes the smallest file that looks sharp there;
  * on a phone it is told a little less than the full width, because a phone's screen is far finer than the eye can tell.
  */
 export function small(src, wide = 440) {
-  const match = /^(\/(?:academy(?:\/photos)?|blog-covers)\/)([^/]+)\.(webp|jpg)$/.exec(src ?? '')
+  const match = /^(\/(?:academy(?:\/photos)?|blog-covers)\/)([^/]+)\.(webp|jpg)(\?v=\d+)?$/.exec(src ?? '')
   if (!match) return { src }
-  const copy = (w) => `${match[1]}s/${match[2]}-${w}.webp`
+  const copy = (w) => `${match[1]}s/${match[2]}-${w}.webp${match[4] ?? ''}`
   if (wide <= 80) return { src: copy(160) }
   const cover = match[3] === 'jpg'
   const [large, size] = cover ? [copy(1200), 1200] : [src, match[1].includes('photos') ? 1200 : 900]
