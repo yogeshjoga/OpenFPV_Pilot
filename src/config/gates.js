@@ -25,6 +25,11 @@ export const GATES = {
     blurb: 'How a drone really flies, taught with live 3D animations you can change.',
     bullets: ['Thrust, lift, drag and torque in 3D', 'Frame design, altitude and battery time', 'A CPL ground class and the maths, with worked examples'],
   },
+  airspace: {
+    title: 'Where to Fly',
+    blurb: 'Green, yellow and red zones, how high you may fly, how to ask for permission, and all the DGCA rules in plain words.',
+    bullets: ['A practice map before you open the real one', 'Which papers your drone needs, by weight', 'Steps for permission, a drone number and a pilot certificate'],
+  },
   piloting: {
     title: 'FPV Piloting',
     blurb: 'Learn Angle, Acro and 3D modes, the stick moves, loops, flips and race turns on a 3D drone.',

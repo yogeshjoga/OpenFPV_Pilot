@@ -188,7 +188,7 @@ export const FLY = [
       },
       {
         h: 'Before you buy in India',
-        list: ['India restricted the import of ready-to-fly drones in 2022. Ask the seller for the import papers and the warranty in writing.', 'Drones above 250 g need a registration number (UIN). Check that this model can be registered before you pay.', 'Look for a service centre near you and the price of a spare arm and battery.', 'Look at the airspace map for the places where you want to fly.'],
+        list: ['India restricted the import of ready-to-fly drones in 2022. Ask the seller for the import papers and the warranty in writing.', 'A drone needs a registration number (UIN). Check that this model can be registered before you pay.', 'Look for a service centre near you and the price of a spare arm and battery.', 'Look at the airspace map for the places where you want to fly.'],
         p: ['Our [guide to the drone rules](/blog/drone-rules-india) explains weight classes, zones and certificates.'],
       },
       {

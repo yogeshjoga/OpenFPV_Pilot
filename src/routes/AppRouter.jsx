@@ -26,6 +26,7 @@ const IntroToDrones = lazy(() => import('@pages/IntroToDrones'))
 const Blog = lazy(() => import('@pages/Blog'))
 const PidTuning = lazy(() => import('@pages/PidTuning'))
 const FpvPiloting = lazy(() => import('@pages/FpvPiloting'))
+const WhereToFly = lazy(() => import('@pages/WhereToFly'))
 const DroneHardware = lazy(() => import('@pages/DroneHardware'))
 const Presentation = lazy(() => import('@pages/Presentation'))
 const DroneLab = lazy(() => import('@pages/DroneLab'))
@@ -148,6 +149,7 @@ export default function AppRouter() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<Blog />} />
           <Route path="/pid-tuning" element={<RequireMember gate="pid"><PidTuning /></RequireMember>} />
+          <Route path="/where-to-fly" element={<RequireMember gate="airspace"><WhereToFly /></RequireMember>} />
           <Route path="/fpv-piloting" element={<RequireMember gate="piloting"><FpvPiloting /></RequireMember>} />
           <Route path="/drone-hardware" element={<RequireMember gate="hardware"><DroneHardware /></RequireMember>} />
           <Route path="/presentation" element={<Presentation />} />

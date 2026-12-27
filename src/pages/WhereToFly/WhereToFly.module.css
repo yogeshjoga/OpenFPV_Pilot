@@ -1,0 +1,355 @@
+/* ---- Where to fly: zones, map, papers ----
+   green, yellow and red are the colours of the official map, so they stay the same everywhere on this page, in light and dark.
+   Words that stand on a zone are always dark (data-on) */
+
+.zone,
+.ring { stroke: none; }
+
+.zone[data-zone='green'] { fill: color-mix(in srgb, var(--art-green) 38%, var(--color-logo-surface)); }
+.zone[data-zone='yellow'] { fill: color-mix(in srgb, var(--art-yellow) 62%, var(--color-logo-surface)); }
+.zone[data-zone='red'] { fill: color-mix(in srgb, var(--art-red) 48%, var(--color-logo-surface)); }
+
+.ring[data-zone='low'] { fill: color-mix(in srgb, var(--art-green) 60%, var(--color-logo-surface)); }
+.ring[data-zone='yellow'] { fill: color-mix(in srgb, var(--art-yellow) 78%, var(--color-logo-surface)); }
+.ring[data-zone='red'] { fill: color-mix(in srgb, var(--art-red) 62%, var(--color-logo-surface)); }
+
+.ring[data-new] {
+  stroke: var(--art-red);
+  stroke-width: 4;
+  stroke-dasharray: 10 6;
+}
+
+.mark,
+.name {
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  fill: var(--color-text-primary);
+}
+
+.name { font-size: var(--text-xl); }
+.map .mark { font-size: var(--text-xl); }
+.mark[data-on],
+.name[data-on],
+.map .mark,
+.map .name { fill: var(--art-carbon); }
+
+.big {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  fill: var(--color-text-primary);
+}
+
+.ground { fill: none; stroke: var(--color-text-primary); stroke-width: 4; }
+.solid { fill: var(--art-carbon); }
+.dashes { fill: none; stroke: var(--color-logo-surface); stroke-width: 3; stroke-dasharray: 8 6; }
+.string { fill: none; stroke: var(--art-carbon); stroke-width: 2; stroke-dasharray: 4 5; }
+.string[data-solid] { stroke-dasharray: none; }
+.ceiling { fill: none; stroke: var(--art-carbon); stroke-width: 3; stroke-dasharray: 12 8; }
+.pin { fill: var(--art-carbon); }
+
+.map {
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+
+/* the drone: a white disc with a coloured edge, so it is seen on every zone */
+.drone circle { fill: var(--color-logo-surface); stroke: var(--art-carbon); stroke-width: 4; }
+.drone path { fill: none; stroke: var(--art-carbon); stroke-width: 3.5; }
+.drone circle[data-rotor] { fill: var(--art-air); stroke-width: 1.5; }
+.drone rect { fill: var(--art-orange); stroke: var(--art-carbon); stroke-width: 1.5; }
+
+.flyer { transition: transform var(--transition-slow); }
+.flyer path { fill: none; stroke: var(--art-carbon); stroke-width: 5; stroke-linecap: round; }
+.flyer rect { fill: var(--art-orange); }
+.flyer[data-zone='red'] { opacity: 0.45; }
+
+.tag {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  margin-right: var(--space-1);
+  font-size: var(--text-base);
+  line-height: 1.3;
+  color: var(--art-carbon);
+  border-radius: var(--radius-full);
+}
+
+.tag[data-zone='green'] { color: var(--color-logo-surface); background: var(--art-green); }
+.tag[data-zone='yellow'] { color: var(--art-carbon); background: var(--art-yellow); }
+.tag[data-zone='red'] { color: var(--color-logo-surface); background: var(--art-red); }
+
+.plain {
+  width: 100%;
+  height: auto;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+}
+
+/* ---- questions and short answers ---- */
+
+.facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  font-size: var(--text-base);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.facts dt { color: var(--color-text-secondary); }
+.facts dd { margin: 0; font-weight: var(--font-semibold); color: var(--color-text-primary); }
+
+/* ---- the four papers ---- */
+
+.papers {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.papers li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-text-muted);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.papers li[data-need] {
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.papers h4 {
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+}
+
+.papers h4 span {
+  font-size: var(--text-base);
+  font-weight: var(--font-normal);
+  color: var(--color-text-muted);
+}
+
+.papers li[data-need] h4 span { font-weight: var(--font-semibold); color: var(--color-success); }
+
+.papers p {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.papers small {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* ---- steps ---- */
+
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--space-4);
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  color: var(--color-text-primary);
+  counter-increment: step;
+}
+
+.steps li::before {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  line-height: 1;
+  color: var(--color-on-accent);
+  content: counter(step);
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-full);
+}
+
+.desk {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  padding: var(--space-6);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+}
+
+.desk h4 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+}
+
+/* ---- parts that use the whole width ---- */
+
+.wide {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-16);
+}
+
+.wide h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: 1.2;
+}
+
+.wide > p {
+  max-width: 48rem;
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+.wide > .hint { font-size: var(--text-base); color: var(--color-text-muted); }
+.wide > .steps { max-width: 48rem; }
+
+.wide a:not(.button),
+.link {
+  font-weight: var(--font-semibold);
+  color: var(--color-accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link { justify-self: start; }
+
+.button {
+  display: inline-flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-self: start;
+  min-height: 3rem;
+  padding: 0 var(--space-6);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-full);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.cards article {
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-sky-line);
+  border-radius: var(--radius-md);
+}
+
+.cards article[data-zone='green'] { border-top-color: var(--art-green); }
+.cards article[data-zone='yellow'] { border-top-color: var(--art-yellow); }
+.cards article[data-zone='red'] { border-top-color: var(--art-red); }
+
+.cards h4 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.cards p {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.sources {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-base);
+}
+
+/* ---- all the rules ---- */
+
+.law {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.law section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--color-border-hover);
+}
+
+.law h4 { font-size: var(--text-xl); }
+.law dl { display: grid; gap: var(--space-3); margin: 0; }
+
+.law dl div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-4);
+  font-size: var(--text-lg);
+  line-height: 1.55;
+}
+
+.law dt { font-size: var(--text-base); line-height: 1.75; color: var(--color-text-muted); }
+.law dd { margin: 0; color: var(--color-text-primary); }
+
+/* ---- the ticks before take-off ---- */
+
+.dial { max-width: 24rem; margin: 0 auto; }
+.track { fill: none; stroke: var(--color-sky-line); stroke-width: 22; }
+
+.done {
+  fill: none;
+  stroke-width: 22;
+  transition: stroke-dasharray var(--transition-slow), stroke var(--transition-base);
+}
+
+.done[data-zone='yellow'] { stroke: var(--art-yellow); }
+.done[data-zone='green'] { stroke: var(--art-green); }
+
+@media (max-width: 760px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .wide { gap: var(--space-5); margin-top: var(--space-12); }
+  .law section { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .law dl div { grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-3); font-size: var(--text-base); }
+  .law dt { font-size: var(--text-sm); }
+  .desk { padding: var(--space-5) var(--space-4); }
+  .steps li { gap: var(--space-3); font-size: var(--text-base); }
+  /* small screens shrink the drawings, so their words are drawn larger */
+  .mark,
+  .map .mark { font-size: var(--text-2xl); }
+  .name { font-size: var(--text-2xl); }
+}
