@@ -6,6 +6,7 @@ import Scene3D from '../widgets/Scene3D.jsx'
 import { createWave } from '../widgets/partScenes.js'
 import { createBoard } from '../widgets/scenes.js'
 import { LookLab } from './LookLab.jsx'
+import { AnalogLab, BandLab, Faults, SetupLab, ShareLab, VtxLook } from './Vtx.jsx'
 import { GOGGLES_VIEWS } from '../lookViews.js'
 import styles from '../DroneHardware.module.css'
 
@@ -318,6 +319,12 @@ export default function Radio() {
         views={GOGGLES_VIEWS}
         notice={['Point the flat antenna at the drone. Turn your head away and the picture gets worse.', 'You cannot see the sky around you in goggles, so fly with a spotter beside you.']}
       />
+      <VtxLook />
+      <AnalogLab />
+      <BandLab />
+      <ShareLab />
+      <SetupLab />
+      <Faults />
       <div className={styles.cards} data-lesson="Two RF design rules">
         <article className={styles.card} style={{ '--c': 'var(--color-accent-primary)' }}>
           <h4>Why everything in RF is 50 ohms</h4>

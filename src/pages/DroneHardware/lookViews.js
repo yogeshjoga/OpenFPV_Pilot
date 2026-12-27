@@ -85,3 +85,38 @@ export const GOGGLES_VIEWS = [
     ],
   },
 ]
+
+// The analog video transmitter, from vtx_views.py
+export const VTX_VIEWS = [
+  {
+    id: 'hw_vtx_front', label: 'With its wires', alt: 'A black video transmitter with metal fins, six coloured wires in front and a round antenna on a thin cable',
+    says: 'Three wires come from the camera, three go to the flight controller. The antenna sits at the end of a thin cable.',
+    labels: [
+      { text: 'Fins carry the heat away', to: [23.2, 29.0], row: 'top' },
+      { text: 'Antenna: on before power', to: [89.6, 39.5], row: 'top' },
+      { text: 'From the camera: 5V, GND, VID', to: [14.4, 57.2], row: 'bottom' },
+      { text: 'Flight controller: +V, GND, SA', to: [22.2, 61.4], row: 'bottom' },
+    ],
+  },
+  {
+    id: 'hw_vtx_side', label: 'Button and lights', alt: 'The video transmitter from above, with six gold pads, a small button on the left and three lights on the right',
+    says: 'With the button you can change the channel without a computer. The lights show what is chosen.',
+    labels: [
+      { text: 'Antenna socket', to: [47.8, 10.8], row: 'top' },
+      { text: 'Rubber ring: soft mount', to: [71.4, 21.5], row: 'top' },
+      { text: 'Button: channel, band, power', to: [24.8, 60.1], row: 'bottom' },
+      { text: 'Six pads for the wires', to: [49.9, 87.0], row: 'bottom' },
+      { text: 'Lights show the choice', to: [73.8, 58.5], row: 'bottom' },
+    ],
+  },
+  {
+    id: 'hw_vtx_antenna', label: 'Antenna and plugs', alt: 'A round video antenna with a gold SMA plug, a thin black cable and a small gold MMCX plug',
+    says: 'Two plugs are common: SMA screws on, MMCX pushes on. Buy the antenna with the plug your VTX or cable has.',
+    labels: [
+      { text: 'SMA plug: screws on', to: [48.9, 39.6], row: 'top' },
+      { text: 'The antenna is in the cap', to: [91.7, 32.7], row: 'top' },
+      { text: 'Thin cable: never bend it sharply', to: [5.4, 61.8], row: 'bottom' },
+      { text: 'MMCX plug: pushes on', to: [22.2, 71.8], row: 'bottom' },
+    ],
+  },
+]
