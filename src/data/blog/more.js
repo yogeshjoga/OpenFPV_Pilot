@@ -64,7 +64,7 @@ export const MORE = {
   'drone-rules-india': {
     updated: DATE,
     cover: { id: 'airspace', alt: 'A map of airspace with green, yellow and red zones around an airport' },
-    lesson: { to: '/fpv-piloting', text: 'Learn to fly safely, step by step' },
+    lesson: { to: '/where-to-fly', text: 'Try the practice map in our lesson: where to fly' },
     description: 'Drone rules in India in plain words: weight classes, registration (UIN) on eGCA, green, yellow and red zones, who needs a remote pilot certificate and what students should do.',
     pics: { 'Good habits that apply everywhere': { id: 'preflight', alt: 'Goggles, radio, drone, spare propellers, batteries and a checklist laid out before a flight', caption: 'A legal flight can still be an unsafe one. Check first.' } },
     replace: {
@@ -93,8 +93,8 @@ export const MORE = {
     add: [
       {
         h: 'Registration: the UIN',
-        p: ['Every drone above 250 g needs a Unique Identification Number. Nano drones do not. A government paper from February 2026 says that registration, pilot certificates and training organisations have moved to the DGCA\'s eGCA portal. The airspace map and flight plans stay on Digital Sky. Older articles send you to Digital Sky for everything.'],
-        tip: 'Drones you build yourself have no type certificate. When we looked on 25 December 2026, the DGCA portal said that registration of such drones was suspended until further notice. If you build a drone above 250 g, ask the DGCA or your college what applies before you fly it outdoors.',
+        p: ['Every drone needs a Unique Identification Number (UIN) before it flies. Many websites say that nano drones up to 250 g need none. The text of the Drone Rules, 2021 does not say so: it frees them from the pilot certificate, the type certificate and the insurance, but not from the number. If you own a nano drone, ask the DGCA. A government paper from February 2026 says that registration, pilot certificates and training organisations have moved to the DGCA\'s eGCA portal. The airspace map and flight plans stay on Digital Sky. Older articles send you to Digital Sky for everything.'],
+        tip: 'Drones you build yourself have no type certificate. When we looked on 25 December 2026, the DGCA portal said that registration of such drones was suspended until further notice. If you build a drone, ask the DGCA or your college what applies before you fly it outdoors.',
       },
       {
         h: 'A safe way for students',
@@ -102,7 +102,7 @@ export const MORE = {
       },
     ],
     faq: [
-      { q: 'Do I need to register a small drone in India?', a: 'Not if it weighs 250 g or less. Above that it needs a Unique Identification Number (UIN), which is now handled on the DGCA\'s eGCA portal.' },
+      { q: 'Do I need to register a small drone in India?', a: 'Above 250 g, yes: it needs a Unique Identification Number (UIN), now handled on the DGCA\'s eGCA portal. For 250 g or less, many websites say no, but the text of the Drone Rules, 2021 gives no such exception. Ask the DGCA before you fly outdoors.' },
       { q: 'Do I need a licence to fly a drone in India?', a: 'You need a remote pilot certificate for commercial flying and for drones above 2 kg. Nano drones, and micro drones that are not used for business, are exempt.' },
       { q: 'How high can I fly a drone in India?', a: 'Up to 400 ft (120 m) in a green zone, and 200 ft (60 m) between 8 and 12 km from an airport. Yellow and red zones need permission.' },
       { q: 'Can I fly a drone near my college?', a: 'Only if the airspace map shows a zone that allows it and the college agrees. Ask the college in writing.' },
@@ -110,6 +110,7 @@ export const MORE = {
     ],
     sources: [
       ['DGCA eGCA portal', 'https://www.dgca.gov.in/digigov-portal/'],
+      ['Drone Rules, 2021 (Gazette text)', 'https://www.thc.nic.in/Central%20Governmental%20Rules/Drone%20Rules,%202021.pdf'],
       ['PIB: India\'s drone ecosystem, February 2026', 'https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/feb/doc2026217793801.pdf'],
       ['Airbitola: remote pilot certificate rules, October 2026', 'https://www.airbitola.com/insights/drone-pilot-certificate-india-rules-and-careers'],
       ['IMARC Engineering: how drone registration works, 2026', 'https://www.imarcengineering.com/blog/drone-registration-in-india-on-the-dgca-uas-portal'],
@@ -364,7 +365,7 @@ export const MORE = {
   'drone-pilot-training-india': {
     updated: DATE,
     cover: { id: 'course', alt: 'A training field with a landing pad, gates, a trainer and students' },
-    lesson: { to: '/academy', text: 'See the 15 steps of our Academy roadmap' },
+    lesson: { to: '/academy', text: 'See the 16 steps of our Academy roadmap' },
     pics: {
       'What a good course covers': { id: 'build_lab', alt: 'Students at benches building drones', caption: 'Flying, building and theory belong together.' },
       'Questions to ask before you join': { id: 'track_gates', alt: 'A drone flying through training gates', caption: 'Ask how many hours you will hold the radio yourself.' },

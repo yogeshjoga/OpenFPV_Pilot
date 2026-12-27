@@ -1,4 +1,4 @@
-// The Academy as one path: fifteen steps in four stages, in the order a student should take them:
+// The Academy as one path: sixteen steps in four stages, in the order a student should take them:
 // understand it, simulate it, build it, fly it.
 // The roadmap page, the menu, the lessons and the step bar on the labs all read this list, so the order is decided in one place.
 //   kind 'lesson'  a lesson page; its chapters are listed so the roadmap can link to each one (academy.test.mjs checks them against the page)
@@ -226,8 +226,23 @@ export const STAGES = [
   {
     id: 'fly',
     title: 'Fly it',
-    text: 'Now the real drone. Go through the modes and moves again, outdoors, then tune it to fly the way you like.',
+    text: 'Now the real drone. First learn where you may fly. Then go through the modes and moves again, outdoors, and tune it to fly the way you like.',
     steps: [
+      {
+        id: 'airspace',
+        kind: 'lesson',
+        path: '/where-to-fly',
+        label: 'Where to Fly',
+        text: 'Green, yellow and red zones on the Digital Sky map, how high each drone may fly, how to ask for permission, and all the DGCA rules in plain words.',
+        art: 'airspace',
+        chapters: [
+          { id: 'zones', title: 'Green, yellow and red', art: 'airspace' },
+          { id: 'map', title: 'Read the Digital Sky map', art: 'job_survey' },
+          { id: 'drones', title: 'Which drone, how high, which papers', art: 'heavy_lift' },
+          { id: 'ask', title: 'How to ask for permission', art: 'classroom' },
+          { id: 'rules', title: 'All the rules in plain words', art: 'preflight' },
+        ],
+      },
       {
         id: 'piloting',
         kind: 'lesson',
