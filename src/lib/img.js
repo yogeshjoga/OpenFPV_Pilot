@@ -14,7 +14,7 @@ export function optimized(path) {
  * Cloudflare and browsers keep a picture for a week. Raise this number when lesson pictures or blog covers are made again
  * under the same name, so visitors get the new ones at once.
  */
-export const PICTURES = '?v=2'
+export const PICTURES = '?v=3'
 
 /**
  * The small copies of a lesson picture, photo or blog cover (made by scripts/small_pictures.py, in a folder `s` beside it).
