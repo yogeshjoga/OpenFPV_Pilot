@@ -4,7 +4,7 @@
 // Drone-frame words as in droneModel.js: f = forward, r = right, u = up. The files have x = forward, y = left, z = up, in mm.
 import * as THREE from 'three'
 import { MODELS, ROTOR, loadModel } from '../../pages/DroneHardware/widgets/cadScenes.js'
-import { loadQuad, mergeByMaterial } from '../../pages/DroneHardware/widgets/realParts.js'
+import { loadQuad, mergeByMaterial, printOf } from '../../pages/DroneHardware/widgets/realParts.js'
 import { MOTORS, v } from './droneModel.js'
 import { HUB_PROFILE, makeBlade } from './propBlade.js'
 
@@ -14,9 +14,9 @@ const PROP_Z = 20 // height of the propeller above the foot of the motor
 const CW = 0xff6a1a
 const CCW = 0x2f86d6
 const TO_DRONE = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)))
-const PRINTED = new Set(['plain19', 'plain20', 'plain46']) // the 3D printed pieces and the strap's stripe take the chosen colour
-const PACK = { length: 85, width: 35, height: 33, floor: 38.7, back: -43.6 } // the battery as it was modelled
-const PACK_PRINT = new Set(['plain31', 'plain32']) // its printed "6S 1300"
+const PRINTED = new Set(['printed', 'standoff']) // the 3D printed pieces and the metal posts take the chosen colour
+const PACK = { length: 76, width: 37, height: 44, floor: 37.3, back: -36, leads: 32.6, cells: 6, mah: 1300 } // the battery as it was modelled; leads: how high they leave it
+const PLUG = { x: -100, z: 21 } // where the battery's plug meets the drone's
 
 // Which pieces move together when the drone is taken apart, what they belong to, how they move, and if they hide the wiring.
 const SETS = [
@@ -26,7 +26,8 @@ const SETS = [
   [/Flight controller/, 'frame', [0, 0, 30], true],
   [/4-in-1 ESC/, 'frame', [0, 0, 15]],
   [/^VTX Antenna/, 'video', [-46, 0, 26]],
-  [/^Receiver/, 'video', [-34, 0, 4]],
+  [/Receiver antenna/, 'video', [-34, 0, 4]],
+  [/^Receiver/, 'video', [34, 0, 0]],
   [/^Power lead/, 'frame', [-56, 0, 0]],
   [/^FPV Camera/, 'video', [52, 0, 8]],
   [/Camera side plate/, 'frame', [36, 0, 8]],
@@ -37,16 +38,19 @@ const STAND_IN = /^(Motor 2207|Prop 5\.1in):/
 // the text on the sides and the top of the battery, for packs other than the one that was modelled
 function packLabel(cells, mah) {
   const c = document.createElement('canvas')
-  c.width = 352
-  c.height = 224
+  c.width = 512
+  c.height = 304
   const g = c.getContext('2d')
-  g.fillStyle = '#0b1a3a'
-  g.font = '800 112px sans-serif'
-  g.fillText(`${cells}S`, 10, 104)
-  g.font = '800 52px sans-serif'
-  g.fillText(`${(cells * 3.7).toFixed(1)} V`, 176, 100, 170)
-  g.font = '800 72px sans-serif'
-  g.fillText(`${mah} mAh`, 10, 190, 332)
+  g.lineJoin = 'round'
+  g.font = '800 158px sans-serif'
+  g.strokeStyle = '#120d0a'
+  g.lineWidth = 9
+  g.strokeText(mah, 14, 148, 484)
+  g.fillStyle = '#ffffff'
+  g.fillText(mah, 14, 148, 484)
+  g.fillStyle = '#120d0a'
+  g.font = '800 84px sans-serif'
+  g.fillText(`${cells}S  ${(cells * 3.7).toFixed(1)} V`, 14, 262, 484)
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = 8
@@ -193,7 +197,7 @@ export async function loadRealDrone() {
     const shiny = make('video', { color: 0x08090b, roughness: 0.18, metalness: 0.4 })
     const glass = make('video', { color: 0x16335f, roughness: 0.04, metalness: 0.5 })
     const printed = make('color', { color: 0xffffff, roughness: 0.75 })
-    printed.name = 'plain19'
+    printed.name = 'printed'
     const add = (geometry, material, x, y, z) => {
       const mesh = new THREE.Mesh(geometry, material)
       mesh.position.set(x, y, z)
@@ -210,7 +214,7 @@ export async function loadRealDrone() {
     add(round(6.4, 0.6), glass, 19.8, 9, 6)
     add(roundedBox(1.6, 15, 13, 1.6), shiny, 14.6, -11.5, 8)
     add(round(1.1, 0.6), make('video', { color: 0xd9302a, roughness: 0.4 }), 15, -11.5, -10)
-    action.position.set(60, 0, 65)
+    action.position.set(60, 0, 63)
     action.rotation.y = -0.2 // tilted up, as pilots mount it
     seats[8].add(action)
   }
@@ -254,16 +258,22 @@ export async function loadRealDrone() {
     const pack = pieces['LiPo 6S 1300mAh']
     stretch(pack, long, wideB, high)
     stretch(pieces['Battery strap'], 1, wideB, high)
-    for (const name of ['Battery leads and XT60', 'Balance lead']) {
-      const lead = pieces[name]
-      if (lead) lead.position.set(PACK.back * (long - 1), 0, 30 * (high - 1))
+    // the plug stays on the drone's own plug; the leads reach from there to the end of the pack
+    const leads = pieces['Battery leads']
+    if (leads) {
+      const [x, z] = [(PACK.back * long - PLUG.x) / (PACK.back - PLUG.x), (PACK.floor + PACK.leads * high - PLUG.z) / (PACK.floor + PACK.leads - PLUG.z)]
+      leads.scale.set(x, 1, z)
+      leads.position.set(PLUG.x * (1 - x), 0, PLUG.z * (1 - z))
     }
+    const balance = pieces['Balance lead']
+    if (balance) balance.position.set(PACK.back * (long - 1), 0, 13 * (high - 1))
     for (const l of labels.splice(0)) { l.material.map.dispose(); l.material.dispose(); l.geometry.dispose(); l.removeFromParent() }
-    pack.traverse((o) => { if (o.isMesh && PACK_PRINT.has(o.material.name)) o.visible = false })
+    const asModelled = battery.cells === PACK.cells && battery.mah === PACK.mah // its wrap has the numbers printed on it
+    pack.traverse((o) => { if (o.isMesh && o.material.name === 'wrap_6s1300') o.material.map = printOf(THREE, asModelled ? 'wrap_6s1300' : 'wrap_plain') })
     const map = packLabel(battery.cells, battery.mah)
-    for (const side of [1, -1]) {
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(22, 14), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 }))
-      face.position.set(18, side * 17.9, 61) // in front of the strap
+    for (const side of asModelled ? [] : [1, -1]) {
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(35, 20.8), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 }))
+      face.position.set(-16, side * 18.75, 68.6) // behind the strap, above the name
       face.rotation.set(Math.PI / 2, side > 0 ? Math.PI : 0, 0)
       pack.add(face)
       labels.push(face)
@@ -273,6 +283,7 @@ export async function loadRealDrone() {
     const camera = pieces['FPV camera']
     if (camera) { camera.scale.setScalar(small); camera.position.set(40 * (1 - small), 0, 28 * (1 - small)) }
     action.visible = !!video.actionCam
+    for (const name of ['GPS module', 'GPS wires']) if (pieces[name]) pieces[name].visible = !action.visible // the camera's cage stands in its place
     for (const material of byCategory.color) material.color.set(color.hex)
   }
 

@@ -155,7 +155,7 @@ function FrameDesignLab() {
   return (
     <Lab
       title="How we designed the frame"
-      idea={<>The frame is one parametric <b>Fusion Python script</b>: wheelbase, arm thickness, standoff height, camera tilt and battery size are constants at the top, and the script builds the plates and exports the cut files. It is an independent design in the Nazgul5 style, built from typical public dimensions.</>}
+      idea={<>A frame is drawn around the parts it carries. <b>Wheelbase, arm thickness, standoff height, camera tilt and battery size</b> come first, and the shape of every plate follows. This is our own design in the size class of the well-known 5-inch freestyle frames, made as a 3D model for teaching.</>}
       figure={<Scene3D create={createQuadCad} stateRef={live} view={[200, 200, 260]} target={[0, 30, 0]} floorY={0} minDistance={90} maxDistance={900} hint={HINT} label={`Our 5-inch quad. ${now.title}`} />}
       caption="The quad with our own motors, props, ESC and flight controller. The parts each step is about glow; the rest fade."
       controls={(
@@ -164,13 +164,13 @@ function FrameDesignLab() {
           <Readout items={[
             { label: 'Wheelbase', value: '240 mm' },
             { label: 'Arms', value: '5 mm carbon' },
-            { label: 'Frame', value: '110–125 g' },
+            { label: 'Frame', value: 'about 180 g' },
           ]} />
           <Picked name={pick.picked} info={pick.picked && quadInfoFor(pick.picked)} onClear={pick.clear} />
         </>
       )}
       notice={[
-        <>Change one number in the script, run it again, and the whole frame and its cut files update.</>,
+        <>Four separate arms cost a few grams more than one plate, and save the whole frame when one arm breaks.</>,
         <>Stiffness matters as much as strength: a floppy frame shakes the gyro and spoils the tune.</>,
         <>Check every dimension against the parts you actually buy before you cut carbon.</>,
       ]}

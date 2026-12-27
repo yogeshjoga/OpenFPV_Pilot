@@ -1,12 +1,42 @@
-// The realistic parts of our 5-inch drone: camera, video transmitter, antenna, receiver, battery, strap, plugs, capacitor, GPS, wires.
-// They were modelled in Blender (teaching/3d-library/scripts/webparts.py) in the frame model's own place and size, so each one
-// simply takes the seat of the plain box that stood there. The boxes stay in nazgul5-quad.glb.
+// The realistic parts of our 5-inch drone: the frame, camera, video transmitter, antenna, receiver, battery, strap, plugs, capacitor,
+// GPS, wires. They were modelled in Blender (teaching/3d-library/scripts/webparts5.py) in millimetres, in the place each one has on the
+// drone. The first frame and its plain boxes stay in nazgul5-quad.glb; of that file only the seats of the motors and propellers are used.
 import { MODELS, copyOf, loadMade, loadModel } from './models.js'
 import { weaveTexture } from './drawing.js'
 
-const BOXES = /^(Battery|Receiver|FPV Camera|VTX Antenna)|\/ (Camera side plate|VTX )/
-const BOARDS = /\/ (ESC 4in1|ESC MOSFETs|Flight controller F7|MCU|USB-C)/
-export const BOARD_AT = { esc: 9, fc: 18 } // height of each board above the ground, mm
+// const BOXES = /^(Battery|Receiver|FPV Camera|VTX Antenna)|\/ (Camera side plate|VTX )/   // the first frame, one plate with its arms
+// const BOARDS = /\/ (ESC 4in1|ESC MOSFETs|Flight controller F7|MCU|USB-C)/
+const SEATS = /^(Motor 2207|Prop 5\.1in):/
+export const BOARD_AT = { esc: 12.5, fc: 21.5 } // height of each board above the underside of the arms, mm (first frame: 9 and 18)
+
+// Printed surfaces: the wrap of the battery, our logo, the top of the receiver. Their points have picture coordinates in the file.
+const print = {
+  wrap_6s1300: new URL('../../../assets/models/prints/wrap_6s1300.webp', import.meta.url).href,
+  wrap_plain: new URL('../../../assets/models/prints/wrap_plain.webp', import.meta.url).href, // without numbers, for packs of another size
+  egire_logo: new URL('../../../assets/models/prints/egire_logo.webp', import.meta.url).href,
+  elrs_top: new URL('../../../assets/models/prints/elrs_top.webp', import.meta.url).href,
+}
+const prints = new Map()
+export function printOf(THREE, name) {
+  if (!prints.has(name)) {
+    const t = new THREE.TextureLoader().load(print[name])
+    t.colorSpace = THREE.SRGBColorSpace
+    t.wrapT = THREE.RepeatWrapping // the wrap closes on itself round the battery
+    t.anisotropy = 8
+    prints.set(name, t)
+  }
+  return prints.get(name)
+}
+function putPrints(THREE, root) {
+  root.traverse((o) => {
+    const m = o.isMesh && o.material
+    if (!m || m.map || !print[m.name] || !o.geometry.attributes.uv) return
+    m.map = printOf(THREE, m.name)
+    m.color.set(0xffffff)
+    if (m.name === 'egire_logo') m.alphaTest = 0.45
+    m.needsUpdate = true
+  })
+}
 
 // Prints a weave on carbon and strap surfaces. The files have no picture coordinates, so each point takes them from its own
 // place: seen from the side its surface faces.
@@ -106,7 +136,8 @@ export const loadQuad = (THREE, { lite = false } = {}) => loadMade(lite ? 'light
 async function buildQuad(THREE, lite) {
   const [quad, parts] = await Promise.all([loadModel(MODELS.quad), loadModel(MODELS.parts)])
   for (const group of quad.children) {
-    for (const part of [...group.children]) if (BOXES.test(part.name) || (lite && BOARDS.test(part.name))) group.remove(part)
+    // for (const part of [...group.children]) if (BOXES.test(part.name) || (lite && BOARDS.test(part.name))) group.remove(part)
+    for (const part of [...group.children]) if (!SEATS.test(part.name)) group.remove(part)
   }
   const real = new THREE.Group()
   real.name = 'Realistic parts'
@@ -125,5 +156,6 @@ async function buildQuad(THREE, lite) {
     }
   }
   printWeaves(THREE, quad)
+  putPrints(THREE, quad)
   return { quad, extras }
 }

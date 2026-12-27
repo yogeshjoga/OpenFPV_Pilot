@@ -59,8 +59,8 @@ const STEPS = [
   },
   {
     id: 'top', at: 5, title: 'Standoffs and top plate',
-    what: 'Four metal posts carry the top plate. The two plates together make a stiff box that protects the boards.',
-    need: ['8 screws, M3 × 8', '4 standoffs, 30 mm'],
+    what: 'Eight metal posts carry the top plate. The two plates together make a stiff box that protects the boards.',
+    need: ['16 screws, M3 × 8', '8 standoffs, 25 mm'],
     how: ['Screw the standoffs to the bottom plate.', 'Lay the wires so the top plate cannot pinch one.', 'Put the top plate on and tighten crosswise.'],
     check: 'Nothing rattles when you shake the frame gently.',
   },

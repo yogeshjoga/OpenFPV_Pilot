@@ -66,9 +66,9 @@ export const PICTURE_LABELS = {
     { text: 'ESD-safe: no static zaps', to: [83.3, 30.3], row: 'bottom' },
   ],
   'multimeter': [
-    { text: 'Reads volts', to: [80.2, 10.6], row: 'top' },
-    { text: 'Probes', to: [30.9, 78.7], row: 'bottom' },
-    { text: 'Mode dial', to: [88.5, 31.2], row: 'bottom' },
+    { text: 'Reads volts', to: [52.2, 11.6], row: 'top' },
+    { text: 'Probes in the battery plug', to: [52.5, 76.1], row: 'bottom' },
+    { text: 'Mode dial', to: [59.3, 32.0], row: 'bottom' },
   ],
   'smoke-stopper': [
     { text: 'Battery plugs in here', to: [8.0, 71.4], row: 'top' },
@@ -134,9 +134,9 @@ export const PICTURE_LABELS = {
     { text: 'Female plug: sockets', to: [46.8, 79.0], row: 'bottom' },
   ],
   'balance-jst-xh': [
-    { text: 'LiPo battery', to: [27.6, 19.4], row: 'top' },
-    { text: 'One thin wire per cell, plus one', to: [69.9, 62.9], row: 'top' },
-    { text: 'JST-XH plug: lets a charger check every cell', to: [87.8, 85.8], row: 'bottom' },
+    { text: 'LiPo battery', to: [21.4, 16.2], row: 'top' },
+    { text: 'One thin wire per cell, plus one', to: [76.9, 59.6], row: 'top' },
+    { text: 'JST-XH plug: lets a charger check every cell', to: [86.9, 89.8], row: 'bottom' },
   ],
   'jst-connectors': [
     { text: 'Bigger plug, more current', to: [21.7, 51.6], row: 'top' },
@@ -191,9 +191,9 @@ export const PICTURE_LABELS = {
     { text: 'Bolts to the frame body', to: [22.4, 70.0], row: 'bottom' },
   ],
   'battery-strap': [
-    { text: 'Strap holds the battery', to: [57.8, 45.6], row: 'top' },
-    { text: 'Metal buckle', to: [75.2, 27.1], row: 'top' },
-    { text: 'Rubber pad stops sliding', to: [83.8, 62.5], row: 'bottom' },
+    { text: 'Metal buckle', to: [71.5, 10.5], row: 'top' },
+    { text: 'Strap holds the battery', to: [71.7, 30.4], row: 'top' },
+    { text: 'Rubber pad stops sliding', to: [78.3, 49.9], row: 'bottom' },
   ],
   'flight-controller': [
     { text: 'USB: tune it here', to: [17.0, 48.4], row: 'top' },
@@ -206,9 +206,9 @@ export const PICTURE_LABELS = {
     { text: 'Battery pads', to: [68.8, 68.6], row: 'bottom' },
   ],
   'receiver': [
-    { text: 'Radio chip', to: [58.0, 49.2], row: 'top' },
-    { text: 'Two antennas', to: [87.1, 21.9], row: 'top' },
-    { text: '4 wires to the flight controller', to: [55.9, 77.4], row: 'bottom' },
+    { text: 'Antenna', to: [40.5, 12.5], row: 'top' },
+    { text: 'Radio chip', to: [50.0, 38.9], row: 'top' },
+    { text: '4 wires to the flight controller', to: [35.8, 79.5], row: 'bottom' },
   ],
   'vtx-camera': [
     { text: 'FPV camera lens', to: [21.8, 82.5], row: 'top' },
@@ -221,14 +221,14 @@ export const PICTURE_LABELS = {
     { text: 'Bare solder joint: a short risk', to: [58.4, 59.5], row: 'bottom' },
   ],
   'lipo-checker': [
-    { text: 'Plugs into the balance lead', to: [80.0, 50.7], row: 'top' },
-    { text: 'Beeps if a cell is low', to: [90.0, 63.5], row: 'top' },
-    { text: 'Voltage of every cell in turn', to: [83.2, 82.9], row: 'bottom' },
+    { text: 'Plugs into the balance lead', to: [79.3, 50.4], row: 'top' },
+    { text: 'Beeps if a cell is low', to: [90.1, 63.3], row: 'top' },
+    { text: 'Voltage of every cell in turn', to: [83.1, 82.3], row: 'bottom' },
   ],
   'lipo-bag': [
-    { text: 'Charge and store the battery inside', to: [45.6, 35.6], row: 'top' },
-    { text: 'Fold the flap down and shut it', to: [53.3, 17.2], row: 'top' },
-    { text: 'Fire-resistant bag', to: [68.2, 62.7], row: 'bottom' },
+    { text: 'Charge and store the battery inside', to: [45.0, 48.9], row: 'top' },
+    { text: 'Fold the flap down and shut it', to: [55.8, 29.8], row: 'top' },
+    { text: 'Fire-resistant bag', to: [66.9, 69.5], row: 'bottom' },
   ],
   'usb-c-cable': [
     { text: 'USB-C plug: into the drone', to: [6.5, 79.2], row: 'top' },

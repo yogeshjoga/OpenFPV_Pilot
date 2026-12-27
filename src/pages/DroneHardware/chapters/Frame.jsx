@@ -4,6 +4,8 @@ import { Chapter, Choices, Lab, Plot, Readout, Slider } from '../parts.jsx'
 import { polyline, scale, useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
 import { createBeams, createPlate, createThread } from '../widgets/scenes.js'
+import { LookLab } from './LookLab.jsx'
+import { FRAME_VIEWS } from '../lookViews.js'
 import styles from '../DroneHardware.module.css'
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
@@ -235,6 +237,13 @@ export default function Frame() {
       title="Why drone frames are carbon, and how it behaves"
       lead="A frame has two jobs: hold everything in the right place, and not shake. Start with the one rule that explains most frames, then see why carbon and not metal, and what its weaknesses are."
     >
+      <LookLab
+        title="What a real 5-inch frame is made of"
+        idea={<>Four thick <b>arms</b> hold the motors. Two thin <b>plates</b> clamp the arms in the middle. Eight metal <b>posts</b> carry the top plate, and the electronics live between the plates.</>}
+        ask="Look at the frame"
+        views={FRAME_VIEWS}
+        notice={['The arms are the thickest part, 5 mm, because a crash bends them the most.', 'Each arm is a piece of its own. If one breaks, you change one arm and keep the frame.']}
+      />
       <ThicknessLab />
       <MaterialLab />
       <FibreLab />
