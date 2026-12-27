@@ -159,7 +159,7 @@ function Controller() {
         name="Which controller?"
         title="What will you hold?"
         say={KINDS.find((k) => k.id === kind).says}
-        picture={<Labelled src={ART('radio_top')} width={900} height={HEIGHTS.radio_top} alt="A radio controller seen from above, with two sticks, switches and a small screen" labels={LABELS.radio_top} />}
+        picture={<Labelled src={ART('rg_full')} width={900} height={HEIGHTS.rg_full} alt="A radio controller seen from above, with two sticks, switches and a small screen" labels={LABELS.rg_full} />}
       >
         <Options label="Controller" options={KINDS} value={kind} onChange={setKind} />
       </Scene>
@@ -198,21 +198,24 @@ const SIT = [
   { id: 'sit_bad', label: 'Sitting badly', says: 'The laptop is too low, so the head drops and the back curls. The arms hang in the air and shake. After half an hour the hands get tired and the flying gets worse.' },
 ]
 const GRIPS = [
-  { id: 'grip_thumb', label: 'Thumbs on top', says: 'Only the thumbs rest on the stick ends. The fingers hold the radio from below. Easy to learn and quick for flips. Most beginners start here.' },
-  { id: 'grip_pinch', label: 'Pinch', says: 'Thumb and first finger hold each stick from both sides. Finer control for smooth filming and racing lines. A neck strap helps to carry the radio.' },
+  { id: 'rg_thumb', label: 'Thumbs on top', says: 'Only the thumbs rest on the stick ends. The fingers hold the radio from below. Easy to learn and quick for flips. Most beginners start here.' },
+  { id: 'rg_pinch', label: 'Pinch', says: 'Thumb and first finger hold each stick from both sides. Finer control for smooth filming and racing lines. A neck strap helps to carry the radio.' },
 ]
 
 // the names around each picture and what their arrows point at, in percent (see Labelled in Pictures.jsx)
 const LABELS = {
   sim_setup: [{ to: [16, 9], text: 'Computer' }, { to: [50, 13.5], text: 'Screen' }, { to: [71.5, 57], text: 'USB cable' }, { row: 'bottom', to: [64.5, 85.5], text: 'Radio' }],
-  radio_top: [{ span: [0, 44], to: [26.5, 18.5], text: 'Throttle and yaw' }, { span: [56, 78], from: 68, to: [71.3, 19.5], text: 'Pitch and roll' }, { span: [78, 100], to: [85.3, 6.5], text: 'Switches' }, { row: 'bottom', to: [50, 66], text: 'Screen' }],
+  // radio_top: [{ span: [0, 44], to: [26.5, 18.5], text: 'Throttle and yaw' }, { span: [56, 78], from: 68, to: [71.3, 19.5], text: 'Pitch and roll' }, { span: [78, 100], to: [85.3, 6.5], text: 'Switches' }, { row: 'bottom', to: [50, 66], text: 'Screen' }], // the earlier picture
+  rg_full: [{ span: [0, 38], from: 18, to: [23, 29], text: 'Throttle and yaw' }, { span: [48, 76], from: 60, to: [67, 17], text: 'Pitch and roll' }, { span: [78, 100], from: 87, to: [77.5, 8], text: 'Switches' }, { row: 'bottom', to: [44, 65], text: 'Screen' }],
   sit_good: [{ span: [0, 25], from: 4, to: [5, 29], text: 'Back supported', tone: 'good' }, { span: [26, 57], from: 31, to: [28, 41], text: 'Elbows bent, close to you', tone: 'good' }, { span: [59, 100], from: 64, to: [50, 9], text: 'Eyes level with the screen', tone: 'good' }, { row: 'bottom', to: [47, 89], text: 'Feet flat', tone: 'good' }],
   sit_bad: [{ span: [0, 28], from: 5, to: [9, 32], text: 'Back not supported', tone: 'bad' }, { span: [30, 60], to: [44.2, 22], text: 'Arms in the air', tone: 'bad' }, { span: [62, 100], from: 68, to: [56.5, 23], text: 'Looking down', tone: 'bad' }, { row: 'bottom', to: [41.5, 88.5], text: 'Feet tucked in', tone: 'bad' }],
-  grip_thumb: [{ span: [55, 100], to: [71.5, 3], text: 'Thumb tip on the stick end' }, { row: 'bottom', to: [40.5, 34], text: 'Fingers hold from below' }],
-  grip_pinch: [{ span: [36, 70], to: [50.5, 7.5], text: 'Thumb and finger pinch the stick' }, { span: [72, 100], to: [79, 4.5], text: 'First finger comes over the top' }],
+  // grip_thumb: [{ span: [55, 100], to: [71.5, 3], text: 'Thumb tip on the stick end' }, { row: 'bottom', to: [40.5, 34], text: 'Fingers hold from below' }],
+  rg_thumb: [{ span: [0, 40], from: 20, to: [36, 8], text: 'Thumb end on the stick' }, { row: 'bottom', span: [30, 70], from: 56, to: [71, 36], text: 'Palms and fingers carry it' }],
+  // grip_pinch: [{ span: [36, 70], to: [50.5, 7.5], text: 'Thumb and finger pinch the stick' }, { span: [72, 100], to: [79, 4.5], text: 'First finger comes over the top' }],
+  rg_pinch: [{ span: [0, 40], from: 20, to: [36.5, 12], text: 'Thumb from one side' }, { span: [58, 100], from: 80, to: [65, 5], text: 'First finger from the other' }],
 }
 // the height of each picture file, all 900 wide
-const HEIGHTS = { sim_setup: 589, radio_top: 623, sit_good: 758, sit_bad: 721, grip_thumb: 696, grip_pinch: 727 }
+const HEIGHTS = { sim_setup: 589, rg_full: 665, sit_good: 758, sit_bad: 721, rg_thumb: 612, rg_pinch: 600 }
 
 function Choose({ name, title, options, ask, children }) {
   const [id, setId] = useState(options[0].id)

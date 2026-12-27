@@ -1,4 +1,4 @@
-// The Academy as one path: fourteen steps in four stages, in the order a student should take them:
+// The Academy as one path: fifteen steps in four stages, in the order a student should take them:
 // understand it, simulate it, build it, fly it.
 // The roadmap page, the menu, the lessons and the step bar on the labs all read this list, so the order is decided in one place.
 //   kind 'lesson'  a lesson page; its chapters are listed so the roadmap can link to each one (academy.test.mjs checks them against the page)
@@ -76,8 +76,24 @@ export const STAGES = [
   {
     id: 'simulate',
     title: 'Simulate it',
-    text: 'Set up a simulator at home and practise, from your first hover to full race tracks. Crashing is free here.',
+    text: 'Choose a radio, set up a simulator at home and practise, from your first hover to full race tracks. Crashing is free here.',
     steps: [
+      {
+        id: 'radio',
+        kind: 'lesson',
+        path: '/radio-controllers',
+        label: 'Radio Controllers',
+        text: 'Which radio to buy for drones, planes, helicopters, cars and boats, RadioMaster side by side, long-range modules, telemetry, and how to hold it.',
+        art: 'rg_full',
+        chapters: [
+          { id: 'what', title: 'What a radio does', art: 'rg_full' },
+          { id: 'kinds', title: 'Which kind for what?', art: 'rg_pistol' },
+          { id: 'radiomaster', title: 'The RadioMaster family', art: 'rg_large' },
+          { id: 'link', title: 'ELRS and long-range modules', art: 'rg_module' },
+          { id: 'telemetry', title: 'Telemetry', art: 'rg_small' },
+          { id: 'use', title: 'Hold it and use it', art: 'rg_thumb' },
+        ],
+      },
       {
         id: 'sim-setup',
         kind: 'lesson',
@@ -88,7 +104,7 @@ export const STAGES = [
         chapters: [
           { id: 'computer', title: 'Your computer', art: 'sim_setup' },
           { id: 'software', title: 'The software', art: 'sim_desk' },
-          { id: 'controller', title: 'The controller', art: 'radio_top' },
+          { id: 'controller', title: 'The controller', art: 'rg_full' },
           { id: 'posture', title: 'Sit well, hold it well', art: 'sit_good' },
         ],
       },

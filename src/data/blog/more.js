@@ -364,7 +364,7 @@ export const MORE = {
   'drone-pilot-training-india': {
     updated: DATE,
     cover: { id: 'course', alt: 'A training field with a landing pad, gates, a trainer and students' },
-    lesson: { to: '/academy', text: 'See the 14 steps of our Academy roadmap' },
+    lesson: { to: '/academy', text: 'See the 15 steps of our Academy roadmap' },
     pics: {
       'What a good course covers': { id: 'build_lab', alt: 'Students at benches building drones', caption: 'Flying, building and theory belong together.' },
       'Questions to ask before you join': { id: 'track_gates', alt: 'A drone flying through training gates', caption: 'Ask how many hours you will hold the radio yourself.' },

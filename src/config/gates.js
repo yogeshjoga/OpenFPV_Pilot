@@ -5,6 +5,11 @@ export const GATES = {
     blurb: 'The first step into drone technology: robots, drones and where they work.',
     bullets: ['Robots on land, at sea, in the air and in space', 'Manned and unmanned, explained with real photos', 'Every kind of drone and the job it does'],
   },
+  radio: {
+    title: 'Radio Controllers',
+    blurb: 'Which radio to buy for drones, planes, helicopters, cars and boats, and how to hold and use it.',
+    bullets: ['RadioMaster radios compared side by side', 'ELRS, long-range modules and antennas you can try out', 'Telemetry: read the numbers before they become a crash'],
+  },
   simulator: {
     title: 'the simulator lessons',
     blurb: 'Set up a drone simulator at home, then train from a first hover to race tracks.',

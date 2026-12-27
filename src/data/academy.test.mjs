@@ -8,11 +8,11 @@ import { ROUTES } from '../seo/site.js'
 const root = new URL('../../', import.meta.url)
 const page = (name) => readFileSync(new URL(`src/pages/${name}/index.jsx`, root), 'utf8')
 
-test('fourteen steps in four stages, numbered in order, with no address or id used twice', () => {
-  assert.equal(STEPS.length, 14)
-  assert.deepEqual(STEPS.map((s) => s.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
-  assert.equal(new Set(STEPS.map((s) => s.path)).size, 14)
-  assert.equal(new Set(STEPS.map((s) => s.id)).size, 14)
+test('fifteen steps in four stages, numbered in order, with no address or id used twice', () => {
+  assert.equal(STEPS.length, 15)
+  assert.deepEqual(STEPS.map((s) => s.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+  assert.equal(new Set(STEPS.map((s) => s.path)).size, 15)
+  assert.equal(new Set(STEPS.map((s) => s.id)).size, 15)
   assert.deepEqual(STAGES.map((s) => s.id), ['understand', 'simulate', 'build', 'fly'])
 })
 
@@ -22,7 +22,7 @@ test('every step is a page of the site', () => {
 })
 
 test('the chapters listed are the chapters in the lesson, in the same order', () => {
-  const pages = { prerequisites: 'Prerequisites', 'sim-setup': 'SimulatorSetup', 'sim-training': 'SimulatorTraining', intro: 'IntroToDrones', 'how-it-works': 'HowItWorks', physics: 'Physics', hardware: 'DroneHardware', workbench: 'Workbench', catalog: 'Catalog', piloting: 'FpvPiloting', pid: 'PidTuning' }
+  const pages = { prerequisites: 'Prerequisites', radio: 'RadioControllers', 'sim-setup': 'SimulatorSetup', 'sim-training': 'SimulatorTraining', intro: 'IntroToDrones', 'how-it-works': 'HowItWorks', physics: 'Physics', hardware: 'DroneHardware', workbench: 'Workbench', catalog: 'Catalog', piloting: 'FpvPiloting', pid: 'PidTuning' }
   for (const [id, name] of Object.entries(pages)) {
     const found = [...page(name).matchAll(/\{ id: '([\w-]+)', (?:title|label): '([^']+)', (?:Body|View)/g)].map((m) => ({ id: m[1], title: m[2] }))
     assert.deepEqual(stepById(id).chapters.map((c) => ({ id: c.id, title: c.title })), found, name)
@@ -35,9 +35,9 @@ test('every picture exists', () => {
 
 test('steps lead forwards and backwards', () => {
   assert.equal(stepBefore(STEPS[0]), null)
-  assert.equal(stepAfter(STEPS[13]), null)
+  assert.equal(stepAfter(STEPS[14]), null)
   assert.equal(stepAfter(STEPS[0]).id, 'intro')
-  assert.equal(stepBefore(STEPS[13]).id, 'piloting')
+  assert.equal(stepBefore(STEPS[14]).id, 'piloting')
 })
 
 test('a lesson is done only when all of its chapters are', () => {

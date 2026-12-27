@@ -19,6 +19,7 @@ const Gallery = lazy(() => import('@pages/Gallery'))
 const WiringLab = lazy(() => import('@pages/WiringLab'))
 const Assembly3D = lazy(() => import('@pages/Assembly3D'))
 const Prerequisites = lazy(() => import('@pages/Prerequisites'))
+const RadioControllers = lazy(() => import('@pages/RadioControllers'))
 const SimulatorSetup = lazy(() => import('@pages/SimulatorSetup'))
 const SimulatorTraining = lazy(() => import('@pages/SimulatorTraining'))
 const IntroToDrones = lazy(() => import('@pages/IntroToDrones'))
@@ -129,6 +130,7 @@ export default function AppRouter() {
           <Route path="/assembly-3d" element={<RequireMember gate="assembly"><Assembly3D /></RequireMember>} />
           <Route path="/prerequisites" element={<RequireMember gate="prerequisites"><Prerequisites /></RequireMember>} />
           <Route path="/workbench" element={<RequireMember gate="workbench"><Workbench /></RequireMember>} />
+          <Route path="/radio-controllers" element={<RequireMember gate="radio"><RadioControllers /></RequireMember>} />
           <Route path="/simulator-setup" element={<RequireMember gate="simulator"><SimulatorSetup /></RequireMember>} />
           <Route path="/simulator-training" element={<RequireMember gate="simulator"><SimulatorTraining /></RequireMember>} />
           <Route path="/intro" element={<RequireMember gate="intro"><IntroToDrones /></RequireMember>} />
