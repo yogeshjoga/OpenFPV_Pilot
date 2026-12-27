@@ -5,6 +5,8 @@ import { polyline, scale, useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
 import { createWave } from '../widgets/partScenes.js'
 import { createBoard } from '../widgets/scenes.js'
+import { LookLab } from './LookLab.jsx'
+import { GOGGLES_VIEWS } from '../lookViews.js'
 import styles from '../DroneHardware.module.css'
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -309,6 +311,13 @@ export default function Radio() {
       <ChirpLab />
       <ModulationLab />
       <ReturnLab />
+      <LookLab
+        title="The goggles: where the video ends"
+        idea={<>The drone sends its picture by radio, and the <b>goggles</b> are the receiver and the screen in one. Many have <b>two kinds of antenna</b>: a round one hears all around, a flat patch hears further, but only in front.</>}
+        ask="Look at the goggles"
+        views={GOGGLES_VIEWS}
+        notice={['Point the flat antenna at the drone. Turn your head away and the picture gets worse.', 'You cannot see the sky around you in goggles, so fly with a spotter beside you.']}
+      />
       <div className={styles.cards} data-lesson="Two RF design rules">
         <article className={styles.card} style={{ '--c': 'var(--color-accent-primary)' }}>
           <h4>Why everything in RF is 50 ohms</h4>

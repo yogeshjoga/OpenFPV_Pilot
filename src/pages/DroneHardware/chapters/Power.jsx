@@ -4,6 +4,8 @@ import { Chapter, Lab, Readout, Slider } from '../parts.jsx'
 import { useClock, useLive } from '../labHelpers.js'
 import Scene3D from '../widgets/Scene3D.jsx'
 import { createPowerChain } from '../widgets/partScenes.js'
+import { LookLab } from './LookLab.jsx'
+import { STRAP_VIEWS } from '../lookViews.js'
 import styles from '../DroneHardware.module.css'
 
 const BARS = [
@@ -126,6 +128,13 @@ export default function Power() {
     >
       <VoltageLab />
       <EscLab />
+      <LookLab
+        title="Hold the battery: one strap or two"
+        idea={<>The battery is the <b>heaviest single part</b> of the drone. If it slides, the balance changes in the air. If it comes off, the power is gone and the drone falls. A strap and a rubber pad stop both.</>}
+        ask="Look at the strap"
+        views={STRAP_VIEWS}
+        notice={['Pull the strap tight, then try to push the battery with your thumb. It must not move.', 'Keep the strap end and the balance lead away from the propellers.', 'A worn strap no longer sticks well. Change it.']}
+      />
     </Chapter>
   )
 }

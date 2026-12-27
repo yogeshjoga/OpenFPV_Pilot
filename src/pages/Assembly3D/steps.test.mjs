@@ -16,7 +16,7 @@ test('every realistic part has a place in the plan', () => {
 })
 
 test('the frame, both boards, the motors, propellers and nuts arrive', () => {
-  const frame = names('nazgul5-quad.glb').filter((n) => /^(Frame.*(plate - |Standoff)|Stack.*(bolt|Grommet))/.test(n))
+  const frame = names('fpv-parts.glb').filter((n) => /^(Frame.*(plate|Arm|Standoff)|Stack.*(bolt|Grommet))/.test(n))
   assert.ok(frame.length > 10)
   const own = ['Stack / ER60 4-in-1 ESC', 'Stack / ER-H7 Flight controller', ...[1, 2, 3, 4].flatMap((i) => [`Motor 2207:${i} / motor`, `Prop 5.1in:${i} / prop`, `Nut:${i}`])]
   for (const n of [...frame, ...own]) assert.ok(planFor(n), `${n} never arrives`)

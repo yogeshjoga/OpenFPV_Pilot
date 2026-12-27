@@ -156,9 +156,9 @@ const REASONS = [
 
 // where each part sits on the opening picture, in percent from the top; a line runs from the label to the part
 const HERO_LABELS = [
-  { y: 37, side: 'right', text: 'AI chip', stage: 'Stage 5' },
-  { y: 46, side: 'left', text: 'Flight controller', stage: 'Stage 4' },
-  { y: 54, side: 'right', text: 'Speed controller', stage: 'Stage 3' },
+  { y: 39, side: 'right', text: 'AI chip', stage: 'Stage 5' },
+  { y: 48, side: 'left', text: 'Flight controller', stage: 'Stage 4' },
+  { y: 56, side: 'right', text: 'Speed controller', stage: 'Stage 3' },
 ]
 
 // The chain from the pilot to the motors, each part with its picture.

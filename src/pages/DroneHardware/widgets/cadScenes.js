@@ -7,7 +7,7 @@
 import { label } from './label.js'
 import { COMMUTATION, commutationStep } from '../hardware.js'
 import { MODELS, loadModel } from './models.js'
-import { loadQuad, mergeByMaterial } from './realParts.js'
+import { BOARD_AT, loadQuad, mergeByMaterial } from './realParts.js'
 
 const TAU = Math.PI * 2
 export { MODELS, loadModel }
@@ -284,20 +284,19 @@ export function createMotorCad({ THREE, scene, camera, controls }) {
 }
 
 // ------------------------------------------------------------------ the 5-inch quad, built from our own parts
-// The frame comes from the Nazgul5-style quad model; the camera, receiver, video transmitter, battery and wires are the realistic
-// ones of realParts.js. Its simple motors, props
-// and stack boards are swapped for the real EgireRobotics 2207 motor, the 5143 CW and CCW props, the ER60 4-in-1 ESC and the
+// The frame, the camera, receiver, video transmitter, battery and wires are the realistic ones of realParts.js. The simple motors, props
+// and stack boards of the first model are swapped for the real EgireRobotics 2207 motor, the 5143 CW and CCW props, the ER60 4-in-1 ESC and the
 // ER-H7 flight controller, each placed where the frame model puts its stand-in. The stand-ins stay in the file, hidden.
 export const QUAD_STEPS = [
-  { title: 'The kit, laid out', parts: [], text: 'Our 5-inch quad: a 240 mm true-X carbon frame with our own 2207 motors, 5143 props, ER60 4-in-1 ESC and ER-H7 flight controller, all from our CAD files.' },
-  { title: 'Start with the bottom plate and fit four motors', parts: ['Motor'], text: 'The 5 mm carbon unibody is the whole skeleton: 240 mm from motor to opposite motor. Each EgireRobotics 2207 bolts to an arm tip with four M3 screws, its wires running in along the arm.' },
-  { title: 'Build the stack: ESC, flight controller, video transmitter', parts: ['Stack', 'Power lead', 'Motor leads'], text: 'Our ER60 ESC at the bottom, nearest the motor wires, then our ER-H7 flight controller, then the video transmitter. All three sit on four M3 bolts, 30.5 mm apart, on soft rubber grommets so motor vibration does not reach the gyro.' },
+  { title: 'The kit, laid out', parts: [], text: 'Our 5-inch quad: a 240 mm true-X carbon frame with our own 2207 motors, 5143 props, ER60 4-in-1 ESC and ER-H7 flight controller.' },
+  { title: 'Start with the frame and fit four motors', parts: ['Motor'], text: 'Four 5 mm carbon arms are clamped between two plates: 240 mm from motor to opposite motor. Each EgireRobotics 2207 bolts to an arm tip with four M3 screws, its wires running in along the arm.' },
+  { title: 'Build the stack: ESC, flight controller, video transmitter', parts: ['Stack', 'Power lead', 'Motor leads'], text: 'Our ER60 ESC at the bottom, nearest the motor wires, then our ER-H7 flight controller. Both sit on four M3 bolts, 30.5 mm apart, on soft rubber grommets so motor vibration does not reach the gyro. The video transmitter goes behind them, close to its antenna.' },
   { title: 'Add the receiver', parts: ['Receiver'], text: 'The ELRS 2.4 GHz receiver hears your radio and tells the flight controller what your sticks are doing.' },
-  { title: 'Fit the camera between the side plates', parts: ['FPV Camera', 'Camera side plate'], text: 'A 19 mm FPV camera sits between two 2 mm side plates, tilted up 30° so you can see forward when the quad leans into fast flight.' },
-  { title: 'Standoffs and the top plate', parts: ['Standoff', 'Top plate', 'Top screws', 'GPS'], text: 'Four 30 mm aluminium standoffs hold the 2.5 mm top plate. Together the plates make a box that is much stiffer than either plate alone.' },
+  { title: 'Fit the camera between the side plates', parts: ['FPV Camera', 'Camera side plate'], text: 'A 19 mm FPV camera sits between two carbon side plates, tilted up 20° so you can see forward when the quad leans into fast flight.' },
+  { title: 'Standoffs and the top plate', parts: ['Standoff', 'Top plate', 'Top screws', 'GPS'], text: 'Eight 25 mm aluminium standoffs hold the 2.5 mm top plate. Together the plates make a box that is much stiffer than either plate alone.' },
   { title: 'The video antenna, out the back', parts: ['VTX Antenna'], text: 'The lollipop antenna points up and back, away from the carbon, because carbon blocks radio.' },
   { title: 'Props on: two CW, two CCW', parts: ['Prop 5.1in'], text: 'Our 5143 props: front-left and back-right turn clockwise, the other two anticlockwise. Diagonal pairs spin the same way, so their twisting forces cancel and the quad does not spin round.' },
-  { title: 'Battery and strap on top', parts: ['Battery'], text: 'A 6S 1100–1300 mAh LiPo on a grip pad, held by a strap. Ready to fly: about 600 g with the battery.' },
+  { title: 'Battery and strap on top', parts: ['Battery'], text: 'A 6S 1100–1300 mAh LiPo on a grip pad, held by a strap. Ready to fly: about 670 g with the battery.' },
 ]
 
 function quadMoves(name) {
@@ -327,10 +326,14 @@ function quadMoves(name) {
 }
 
 export const QUAD_INFO = [
-  ['Bottom plate', 'Bottom plate: 5 mm carbon unibody, true X, 240 mm motor to motor. Arms taper from 16 to 12 mm.'],
-  ['Top plate', 'Top plate: 2.5 mm carbon, 100 × 48 mm, with slots for the battery strap.'],
-  ['Standoff', 'Standoff: M3 × 30 mm aluminium. Four of them space the plates.'],
-  ['Camera side plate', 'Camera side plate: 2 mm carbon, spaced for a 19 mm camera.'],
+  ['Bottom plate', 'Bottom plate: 3 mm carbon. It clamps the four arms from below.'],
+  ['Middle plate', 'Middle plate: 3 mm carbon. It clamps the four arms from above and carries the stack.'],
+  ['Middle screws', 'M3 screws: two through each arm hold the plates and the arms together.'],
+  ['Arm guard', 'Arm guard: soft 3D-printed TPU. It takes the knock at the end of the arm and is a foot to stand on.'],
+  ['Arm', 'Arm: 5 mm carbon, true X, 240 mm motor to motor. If one breaks, you change only that one.'],
+  ['Top plate', 'Top plate: 2.5 mm carbon, 136 × 47 mm, with slots for the battery strap.'],
+  ['Standoff', 'Standoff: M3 × 25 mm aluminium. Eight of them space the plates.'],
+  ['Camera side plate', 'Camera side plate: carbon, spaced for a 19 mm camera. The curved slot sets the tilt.'],
   ['EgireRobotics 2207', 'Our EgireRobotics 2207 motor: 1850 KV for 6S, 12 coils and 14 magnets, 41 g, on a 16 × 16 mm M3 mount.'],
   ['Motor', 'Motor: 2207, 1750–1900 KV for 6S, on a 16 × 16 mm M3 mount.'],
   ['Prop nut', 'Prop nut: M5 nylock, holds the propeller on the shaft.'],
@@ -344,7 +347,7 @@ export const QUAD_INFO = [
   ['Printed antenna holder', 'Antenna holder: soft 3D-printed TPU. It bends in a crash, so the antenna does not break.'],
   ['VTX', 'Video transmitter: sends the camera picture to your goggles on 5.8 GHz.'],
   ['Grommet', 'Grommet: soft rubber that keeps motor vibration away from the gyro.'],
-  ['Stack bolt', 'Stack bolt: M3, through all three boards.'],
+  ['Stack bolt', 'Stack bolt: M3, through both boards.'],
   ['Video transmitter', 'Video transmitter: sends the camera picture to your goggles on 5.8 GHz. The fins carry its heat away.'],
   ['Receiver antenna', 'Receiver antenna: a T-shaped 2.4 GHz antenna in a plastic tube, held across the back, clear of the carbon.'],
   ['Receiver', 'Receiver: ExpressLRS 2.4 GHz, hears your radio.'],
@@ -446,7 +449,7 @@ export function createQuadCad({ THREE, scene, camera, controls }) {
       signs.push(s)
     }
     // our boards, in the frame's stack, connector to the front (+x), as the ESC's README asks
-    for (const [model, name, height] of [[esc, 'Stack - ESC + FC + VTX:1 / ER60 4-in-1 ESC', 9], [fc, 'Stack - ESC + FC + VTX:1 / ER-H7 Flight controller', 18]]) {
+    for (const [model, name, height] of [[esc, 'Stack - ESC + FC + VTX:1 / ER60 4-in-1 ESC', BOARD_AT.esc], [fc, 'Stack - ESC + FC + VTX:1 / ER-H7 Flight controller', BOARD_AT.fc]]) {
       const b = new THREE.Group()
       b.name = name
       b.add(mergeByMaterial(THREE, model)) // one mesh a surface, so 900 small bodies do not slow the picture down

@@ -98,21 +98,21 @@ export const FC_STEPS = [
 // ------------------------------------------------------------------ the frame (on the quad stage)
 export const FRAME_STEPS = [
   { title: 'Start from the props and motors', focus: [],
-    text: 'The frame exists to hold four motors and 5.1-inch props as stiffly and lightly as possible, with room for a 30.5 mm stack, a 19 mm camera and a 6S battery. All its dimensions are constants at the top of one Fusion script.' },
-  { title: 'Wheelbase: 240 mm, true X', focus: any(/Bottom plate/, /^Prop/),
+    text: 'The frame exists to hold four motors and 5.1-inch props as stiffly and lightly as possible, with room for a 30.5 mm stack, a 19 mm camera and a 6S battery. Everything else follows from those parts.' },
+  { title: 'Wheelbase: 240 mm, true X', focus: any(/Arm \(/, /^Prop/),
     text: 'Motor to opposite motor is 240 mm, so neighbouring motors are 240 / √2 = 169.7 mm apart: enough for 5.1 in props with 40 mm between the tips. True X means all four arms at the same angle, so the quad handles the same in roll and pitch.' },
-  { title: 'A 5 mm unibody bottom plate', focus: any(/Bottom plate/),
-    text: 'Arms and body are one piece of 5 mm 3K twill carbon (T700 or better). The arms taper from 16 mm at the body to 12 mm at the 30 mm motor pads: strong where the bending is greatest, light at the tips.' },
+  { title: 'Four 5 mm arms between two plates', focus: any(/Arm \(/, /Bottom plate/, /Middle plate/),
+    text: 'The arms are 5 mm twill carbon, 18 mm wide at the body and narrower towards the 30 mm motor pads: strong where the bending is greatest, light at the tips. Two 3 mm plates clamp them, so a broken arm is changed alone.' },
   { title: 'Top plate and standoffs make a box', focus: any(/Top plate/, /Standoff/),
-    text: 'A 2.5 mm top plate on four 30 mm aluminium standoffs. Two plates held apart are far stiffer than one thick plate, the same idea as an I-beam.' },
-  { title: 'Camera between side plates, tilted 30°', focus: any(/Camera side plate/, /^FPV Camera/),
-    text: 'Two 2 mm side plates hold a 19 mm camera, tilted up 30° so the view is level when the quad leans forward at speed.' },
+    text: 'A 2.5 mm top plate on eight 25 mm aluminium standoffs. Two plates held apart are far stiffer than one thick plate, the same idea as an I-beam.' },
+  { title: 'Camera between side plates, tilted 20°', focus: any(/Camera side plate/, /^FPV Camera/),
+    text: 'Two carbon side plates hold a 19 mm camera, tilted up 20° so the view is level when the quad leans forward. The curved slot lets you set more tilt for faster flying.' },
   { title: 'A soft-mounted 30.5 mm stack', focus: any(/^Stack/),
     text: 'Our ER60 ESC and ER-H7 flight controller sit on M3 bolts through rubber grommets, in the middle of the frame where the arms meet. The soft mounts keep motor vibration out of the gyro.' },
   { title: 'Antenna out the back, battery on top', focus: any(/^VTX Antenna/, /^Battery/),
     text: 'The video antenna leaves the back at 45°, clear of the carbon. The battery straps to the top plate through two slots, keeping the weight close to the middle.' },
-  { title: 'Cut files for the carbon shop', focus: any(/Bottom plate/, /Top plate/, /Camera side plate/),
-    text: 'The script exports the plate outlines as DXF files ready for a CNC carbon cutter. Estimated weight: 110–125 g for the frame, 380–420 g dry, about 600 g with a 6S battery.' },
+  { title: 'Flat plates, cut from sheet', focus: any(/plate/, /Arm \(/),
+    text: 'Every carbon part is flat, so a CNC cutter makes it from a sheet: that keeps a frame cheap and easy to repair. Worked out from the model, the frame weighs about 180 g with its screws, and the drone about 670 g with a 6S battery.' },
 ]
 
 // ------------------------------------------------------------------ the stage

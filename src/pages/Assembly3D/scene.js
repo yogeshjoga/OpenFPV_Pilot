@@ -81,7 +81,7 @@ export function createAssembly({ THREE, scene, camera, controls }) {
     if (gone) return
     for (const group of [...quad.children]) for (const part of [...group.children]) {
       if (STAND_IN(part.name)) continue // the frame file's simple motors, propellers and boards; ours come below
-      const wires = part.name.match(/^Motor leads:(\d)/)
+      const wires = part.name.match(/^Motor leads:(\d)/) ?? part.name.match(/^Frame.*Arm (?:guard )?\((\d)\)/) // they move out along their own arm
       add(part, part.name, wires ? [[-1, -1], [1, -1], [-1, 1], [1, 1]][wires[1] - 1] : [0, 0])
     }
     fc.add(extras)
