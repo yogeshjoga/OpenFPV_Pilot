@@ -6,6 +6,7 @@ import useDocumentMeta from '@lib/useDocumentMeta'
 import { GATES } from '@config/gates'
 import { useAuthStore } from '@store/useAuthStore'
 import Loader from '@components/ui/Loader'
+import WorkshopInvite from '@components/sections/workshopInvite/WorkshopInvite'
 import MemberAuthCard from './MemberAuthCard.jsx'
 import styles from './RequireMember.module.css'
 
@@ -93,5 +94,10 @@ function Gate({ gate, children }) {
 const GATE_ON = import.meta.env.VITE_MEMBER_GATE === 'on'
 
 export default function RequireMember({ gate, children }) {
-  return GATE_ON ? <Gate gate={gate}>{children}</Gate> : children
+  return (
+    <>
+      {GATE_ON ? <Gate gate={gate}>{children}</Gate> : children}
+      <WorkshopInvite />
+    </>
+  )
 }

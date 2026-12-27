@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Check, ChevronDown } from 'lucide-react'
 import PageWrapper from '@components/layout/PageWrapper'
+import WorkshopInvite from '@components/sections/workshopInvite/WorkshopInvite'
 import useDocumentMeta from '@lib/useDocumentMeta'
 import { ART, STAGES, STEPS, stepById } from '@config/academy'
 import { currentStep, isDone, resumePath, started } from '@lib/academyProgress'
@@ -23,6 +24,7 @@ export default function Academy() {
 
   return (
     <PageWrapper>
+      <WorkshopInvite />
       <div className={styles.page}>
         <section className={styles.hero}>
           <div className={`container ${styles.heroInner}`}>
