@@ -82,6 +82,9 @@ export function LessonPanel({ bench }) {
           <p>
             <Link to="/workbench">Practise soldering and the multimeter in the Workbench lesson</Link>
           </p>
+          <p>
+            <Link to="/workbench#smoke">Before the first battery: how to use a smoke stopper</Link>
+          </p>
         </details>
         {shown > 0 && (
           <ol className={styles.hints}>

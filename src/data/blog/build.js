@@ -150,7 +150,7 @@ export const BUILD = [
         h: 'Before the first battery',
         steps: ['Look at every joint with a magnifier.', 'Measure between battery plus and minus with a multimeter. A steady beep means a short circuit: stop.', 'Leave the propellers off.', 'Connect through a smoke stopper.', 'If anything gets hot or smells, unplug at once.'],
         p: ['After that, [practise the wiring on the screen](/wiring-lab/lessons) as often as you like. Burning a drawing costs nothing.'],
-        pic: { id: 'bd_smoke', alt: 'A smoke stopper between the battery and the drone for the first power-up', caption: 'A smoke stopper limits the current, so a mistake costs a minute and not a drone.' },
+        pic: { id: 'bd_smoke', alt: 'A smoke stopper between the battery and the drone for the first power-up', caption: 'A smoke stopper cuts the current, so a mistake costs a minute and not a drone.' },
       },
     ],
     faq: [
@@ -220,7 +220,7 @@ export const BUILD = [
         h: 'No video in the goggles',
         steps: ['Are the goggles and the transmitter on the same band and channel?', 'Is the antenna tight, and is the transmitter warm? Cold means no power.', 'Measure the voltage at the transmitter pad.', 'Black picture with text on it: the camera or its wire is the fault.', 'No picture and no text: look at the transmitter.'],
         p: ['Digital systems need to be linked and may need activation or matching firmware on both sides.'],
-        pic: { id: 'video_wiring', alt: 'A camera and a video transmitter with antenna wired to a flight controller', caption: 'Follow the signal: camera, flight controller, transmitter, goggles.' },
+        pic: { id: 'bd_analog', alt: 'A camera and a video transmitter with antenna wired to a flight controller', caption: 'Follow the signal: camera, flight controller, transmitter, goggles.' },
       },
       {
         h: 'Tools worth having',

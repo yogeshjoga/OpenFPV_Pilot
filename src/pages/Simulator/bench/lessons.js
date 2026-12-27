@@ -29,7 +29,7 @@ const RAW_LESSONS = [
     title: 'Power loop',
     focus: ['esc', 'bat', 'cap'],
     why: 'The battery feeds the ESC, and the ESC feeds everything else. At full throttle this pair of wires carries more current than an electric kettle, so it has the thickest wires on the drone. The capacitor is a small, very fast store of energy: each time the ESC switches a motor, the battery voltage jumps, and the capacitor soaks up the jump before it can harm the electronics.',
-    real: 'Tin both pads and both wires first. Use a wide tip at about 400 °C for these big pads, and never solder with the battery plugged in. On a real build the XT60 lead is soldered here, and the battery plugs into it.',
+    real: 'Tin both pads and both wires first. Use a wide tip at about 400 °C for these big pads, and never solder with the battery plugged in. On a real build the XT60 lead is soldered here, and the battery plugs into it. The first time, put a smoke stopper between the two: if plus and minus touch, it cuts the current before anything burns.',
     level: 'Beginner',
     summary: 'Connect the battery and the capacitor to the ESC. This is the first thing every build needs, and the easiest to get wrong.',
     nodes: [part('esc', 'esc', 330, 40), part('bat', 'battery', 230, 600), part('cap', 'capacitor', 540, 620)],

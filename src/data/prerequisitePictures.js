@@ -71,9 +71,10 @@ export const PICTURE_LABELS = {
     { text: 'Mode dial', to: [59.3, 32.0], row: 'bottom' },
   ],
   'smoke-stopper': [
-    { text: 'Battery plugs in here', to: [8.0, 71.4], row: 'top' },
-    { text: 'Bulb glows: a short!', to: [53.0, 23.3], row: 'top' },
-    { text: 'Drone plugs in here', to: [96.1, 64.7], row: 'top' },
+    { text: 'Battery goes here: pins', to: [5.5, 59.1], row: 'top' },
+    { text: 'Green: all is well. Red: a short', to: [56.0, 37.8], row: 'top' },
+    { text: 'Drone goes here: sockets', to: [90.7, 39.6], row: 'top' },
+    { text: 'Trips at 1 A or 2 A', to: [59.8, 43.9], row: 'bottom' },
   ],
   'digital-caliper': [
     { text: 'Fixed jaw', to: [7.9, 48.0], row: 'top' },
@@ -211,9 +212,9 @@ export const PICTURE_LABELS = {
     { text: '4 wires to the flight controller', to: [35.8, 79.5], row: 'bottom' },
   ],
   'vtx-camera': [
-    { text: 'FPV camera lens', to: [21.8, 82.5], row: 'top' },
-    { text: 'Antenna', to: [78.8, 13.0], row: 'top' },
-    { text: 'VTX sends video to the goggles', to: [60.5, 63.4], row: 'bottom' },
+    { text: 'Antenna: always on before power', to: [37.1, 9.6], row: 'top' },
+    { text: 'VTX: sends the picture by radio', to: [64.8, 40.9], row: 'top' },
+    { text: 'Camera: the eye of the drone', to: [19.1, 61.1], row: 'bottom' },
   ],
   'heat-shrink': [
     { text: 'Tube before heating', to: [20.3, 38.1], row: 'top' },

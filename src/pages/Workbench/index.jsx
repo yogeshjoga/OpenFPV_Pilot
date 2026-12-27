@@ -9,6 +9,7 @@ import useDocumentMeta from '@lib/useDocumentMeta'
 import Multimeter from './Multimeter.jsx'
 import SolderLab from './SolderLab.jsx'
 import { GpsChapter, IronChapter, MatchChapter, MotorsChapter, PowerChapter, ReceiverChapter, SheetsChapter, StackChapter, TwoTracks, VideoChapter } from './DroneBuild.jsx'
+import { StopperChapter } from './SmokeStopper.jsx'
 import { PackMaker, PackStory, Xt60Story } from './Stories.jsx'
 import styles from './Workbench.module.css'
 
@@ -139,6 +140,7 @@ const CHAPTERS = [
   { id: 'receiver', title: 'Solder the ELRS receiver', Body: ReceiverChapter, track: 'Build a drone' },
   { id: 'video', title: 'Solder DJI or analog video', Body: VideoChapter, track: 'Build a drone' },
   { id: 'gps', title: 'Solder the GPS', Body: GpsChapter, track: 'Build a drone' },
+  { id: 'smoke', title: 'Use a smoke stopper', Body: StopperChapter, track: 'Build a drone' },
   { id: 'power-up', title: 'First power and rules', Body: PowerChapter, track: 'Build a drone' },
 ]
 
