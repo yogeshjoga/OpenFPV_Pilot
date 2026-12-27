@@ -36,19 +36,19 @@ export const PICTURE_LABELS = {
     { text: 'Handle', to: [37.5, 76.5], row: 'bottom' },
   ],
   'wire-stripper': [
-    { text: 'Insulated handles', to: [26.2, 50.1], row: 'top' },
-    { text: 'Notches for each wire size', to: [78.1, 35.8], row: 'top' },
-    { text: 'Cuts the jacket, not the copper', to: [74.7, 47.6], row: 'bottom' },
+    { text: 'Insulated handles', to: [41.0, 34.5], row: 'top' },
+    { text: 'Notches for each wire size', to: [66.5, 28.8], row: 'top' },
+    { text: 'Cuts the jacket, not the copper', to: [70.9, 54.4], row: 'bottom' },
   ],
   'wire-cutter': [
-    { text: 'Return spring', to: [46.2, 54.6], row: 'top' },
-    { text: 'Flat cutting edge', to: [78.6, 33.6], row: 'top' },
-    { text: 'Grip handles', to: [35.8, 77.7], row: 'bottom' },
+    { text: 'Return spring', to: [51.1, 55.1], row: 'top' },
+    { text: 'Flat cutting edge', to: [80.2, 39.2], row: 'top' },
+    { text: 'Grip handles', to: [56.0, 74.5], row: 'bottom' },
   ],
   'needle-nose-pliers': [
-    { text: 'Soft grips', to: [30.0, 41.8], row: 'top' },
-    { text: 'Long tapered jaws', to: [82.8, 27.7], row: 'top' },
-    { text: 'Pivot', to: [63.4, 44.9], row: 'bottom' },
+    { text: 'Soft grips', to: [45.5, 33.5], row: 'top' },
+    { text: 'Long tapered jaws', to: [85.3, 23.8], row: 'top' },
+    { text: 'Pivot', to: [65.0, 36.4], row: 'bottom' },
   ],
   'hex-drivers': [
     { text: 'Grooved metal handle', to: [38.6, 33.4], row: 'top' },
@@ -61,9 +61,9 @@ export const PICTURE_LABELS = {
     { text: 'Flat tip', to: [12.6, 69.1], row: 'bottom' },
   ],
   'tweezers': [
-    { text: 'Fine pointed tips', to: [34.5, 39.7], row: 'top' },
-    { text: 'Spring arms', to: [65.4, 23.6], row: 'top' },
-    { text: 'ESD-safe: no static zaps', to: [83.3, 30.3], row: 'bottom' },
+    { text: 'Fine pointed tips', to: [21.7, 45.8], row: 'top' },
+    { text: 'Spring arms', to: [52.8, 25.3], row: 'top' },
+    { text: 'ESD-safe: no static zaps', to: [89.5, 27.0], row: 'bottom' },
   ],
   'multimeter': [
     { text: 'Reads volts', to: [52.2, 11.6], row: 'top' },
