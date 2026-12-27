@@ -8,6 +8,7 @@ import { createRealQuad } from '../DroneHardware/widgets/realQuad.js'
 import { makeCloud, makeSlice, makeStreamlines, pressurePixel, pressureSample, speedSample, thresholded } from './cfd.js'
 import { AIR_DENSITY, floorPressure, flowVelocity, rotorPressure } from './flow.js'
 import { CHORD_RAW, EPS as EPSILON, X_LEADING, aerofoilVelocity, outline } from './airfoil.js'
+import { flatArrow } from '../../components/three/flatArrow.js'
 import { HUB_PROFILE, makeBlade } from '../../components/three/propBlade.js'
 
 const RAD = Math.PI / 180
@@ -19,15 +20,9 @@ export const COLORS = { thrust: 0x30a46c, weight: 0xe5484d, drag: 0xf5a524, lift
 
 export { label }
 
-// A solid arrow, thick enough to be seen from the back of a room and always drawn over the drone.
-export function arrow(THREE, scene, color, { opacity = 1 } = {}) {
-  const a = new THREE.Group()
-  const material = new THREE.MeshBasicMaterial({ color, toneMapped: false, depthTest: false, transparent: true, opacity })
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16).translate(0, 0.5, 0), material)
-  const head = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 24).translate(0, 0.5, 0), material)
-  shaft.renderOrder = head.renderOrder = 5
-  a.add(shaft, head)
-  a.userData.parts = { shaft, head }
+// A flat arrow that is always drawn over the drone. (The solid ones used before are in backup/arrows-2026-12-27.)
+export function arrow(THREE, scene, color, options) {
+  const a = flatArrow(THREE, color, options)
   scene.add(a)
   return a
 }
@@ -36,14 +31,9 @@ export function arrow(THREE, scene, color, { opacity = 1 } = {}) {
 export function aim(a, from, dir, len) {
   a.visible = len > 2
   if (!a.visible) return
-  const { shaft, head } = a.userData.parts
-  const tip = Math.min(22, len * 0.42)
-  const wide = Math.min(8, len * 0.17)
   a.position.copy(from)
   a.quaternion.setFromUnitVectors(a.up, dir.clone().normalize()) // a.up is (0, 1, 0)
-  shaft.scale.set(wide * 0.34, len - tip, wide * 0.34)
-  head.position.y = len - tip
-  head.scale.set(wide, tip, wide)
+  a.long(len, Math.min(4.6, len * 0.1), Math.min(17, len * 0.42))
 }
 
 /* The thin arrows used before; most graphics cards draw a line one pixel wide, whatever linewidth says.
@@ -629,15 +619,9 @@ export function createTorque({ THREE, scene }) {
   scene.add(quad.group)
   const arrows = [0, 1, 2, 3].map(() => arrow(THREE, scene, COLORS.thrust))
   const twist = [0, 1, 2, 3].map(() => {
-    const g = new THREE.Group()
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(26, 1.8, 8, 36, Math.PI * 1.55), new THREE.MeshBasicMaterial({ color: 0xa371f7 }))
-    ring.rotation.x = Math.PI / 2
-    const head = new THREE.Mesh(new THREE.ConeGeometry(6, 14, 12), new THREE.MeshBasicMaterial({ color: 0xa371f7 }))
-    head.position.set(26, 0, 0)
-    head.rotation.x = -Math.PI / 2 // along the ring
-    g.add(ring, head)
-    scene.add(g)
-    return g
+    // three quarters of a round, in the plane of the propeller
+    const round = Array.from({ length: 37 }, (_, i) => { const t = 1.5 * Math.PI * (1 - i / 36); return [26 * Math.cos(t), 0, 26 * Math.sin(t)] })
+    return arrow(THREE, scene, 0x8a4fe0).through(round, 3.8, 15)
   })
   const tags = ['front right', 'front left', 'rear right', 'rear left'].map((t) => { const s = label(THREE, t); scene.add(s); return s })
   let roll = 0

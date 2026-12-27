@@ -353,7 +353,7 @@
 .prereqCardLarge {
   flex: 1;
   display: flex;
-  height: 38.75rem; /* Fixed height so slider buttons never shift */
+  height: 40.5rem; /* Fixed height so slider buttons never shift; room for names of three lines */
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
@@ -615,7 +615,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  overflow: hidden;
+  overflow: visible; /* a long name is never cut */
 }
 
 .prereqControlsRight {

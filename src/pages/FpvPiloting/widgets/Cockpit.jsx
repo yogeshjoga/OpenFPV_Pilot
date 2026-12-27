@@ -11,12 +11,15 @@ export default function Cockpit({ intro, stage, controls, step, sticks, path, ta
   const active = tabs.find((t) => t.id === current) ?? tabs[0]
   return (
     <div className={styles.cockpit}>
-      <div className={styles.left}>
-        <div className={styles.stage}>
-          {stage}
-          <div className={styles.minimap}>{path}</div>
+      {/* the stage stays in view beside the words, but only inside this box, so it never slides over the cards below */}
+      <div className={styles.side}>
+        <div className={styles.left}>
+          <div className={styles.stage}>
+            {stage}
+            <div className={styles.minimap}>{path}</div>
+          </div>
+          {controls}
         </div>
-        {controls}
       </div>
       <div className={styles.right}>
         <section className={styles.step} style={{ '--c': color }} aria-live="polite">{step}</section>

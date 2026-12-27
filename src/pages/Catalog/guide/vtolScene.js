@@ -1,6 +1,7 @@
 // The VTOL of the catalog in flight, in 3D: it climbs on four motors, changes over to its wing, cruises and lands again.
 // The model comes from teaching/3d-library/scripts/vtol_glb.py. `live.t` is the time in the flight (data/partGuide.js: vtolAt).
 import { vtolAt } from '@data/partGuide'
+import { flatArrow } from '../../../components/three/flatArrow.js'
 import { MODELS, loadModel } from '../../DroneHardware/widgets/models.js'
 import { printWeaves } from '../../DroneHardware/widgets/realParts.js'
 
@@ -15,12 +16,8 @@ const STRIPES = 16
 const GAP = 70
 
 function arrow(THREE, colour, thick) {
-  const material = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.5, emissive: colour, emissiveIntensity: 0.25 })
-  const g = new THREE.Group()
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(thick, thick, 1, 20), material)
-  const head = new THREE.Mesh(new THREE.ConeGeometry(thick * 2.6, thick * 5, 24), material)
-  g.add(stem, head)
-  return { g, long(v) { g.visible = v > 3; stem.scale.y = v; stem.position.y = v / 2; head.position.y = v + thick * 2.5 } }
+  const g = flatArrow(THREE, colour)
+  return { g, long(v) { g.visible = v > 3; if (g.visible) g.long(v + thick * 5, thick, thick * 5) } }
 }
 
 export function createVtol({ THREE, scene }) {

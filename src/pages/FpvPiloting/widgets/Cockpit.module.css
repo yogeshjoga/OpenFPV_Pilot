@@ -5,6 +5,11 @@
   align-items: start;
 }
 
+.side {
+  align-self: stretch;
+  min-width: 0;
+}
+
 .left,
 .right {
   display: grid;

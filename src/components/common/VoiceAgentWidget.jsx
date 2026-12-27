@@ -5,8 +5,14 @@ import styles from './VoiceAgentWidget.module.css'
 
 // The voice agent server (E:\EgireRobotics_voice_agent, deployed on Vercel). Without it the widget stays hidden.
 const AGENT_URL = (import.meta.env.VITE_VOICE_AGENT_URL || '').replace(/\/+$/, '')
-const wsUrl = (language, voice) =>
-  `${AGENT_URL.replace(/^http/, 'ws')}/ws/web?language=${language}&voice=${voice}&page=${encodeURIComponent(window.location.pathname)}`
+const wsUrl = (language, voice, session) =>
+  `${AGENT_URL.replace(/^http/, 'ws')}/ws/web?language=${language}&voice=${voice}&page=${encodeURIComponent(window.location.pathname)}` +
+  (session ? `&resume=1&session=${encodeURIComponent(session)}` : '')
+// A connection to the agent lasts a few minutes at most (a Vercel limit), so the agent hands the conversation over:
+// it sends a signed copy of the conversation, closes, and the widget reconnects at once and sends the copy back. The
+// same copy picks the conversation up after a dropped connection.
+const MAX_RESUMES = 8
+const sleep = (ms) => new Promise((r) => { setTimeout(r, ms) })
 
 // Shown until the server says otherwise. The founder's voice appears only while it is switched on in the CRM.
 const DEFAULT_VOICES = [{ id: 'priya', label: 'Priya', sub: 'AI assistant' }]
@@ -47,10 +53,14 @@ export default function VoiceAgentWidget() {
   const clientRef = useRef(null)
   const orbRef = useRef(null)
   const statusRef = useRef('idle')
+  const mutedRef = useRef(false)
+  // The conversation, as the server last described it: { token, session, language, ended, handover, resumes }.
+  const convoRef = useRef(null)
 
   const live = status === 'connecting' || status === 'listening' || status === 'speaking'
 
   useEffect(() => { statusRef.current = status }, [status])
+  useEffect(() => { mutedRef.current = muted }, [muted])
 
   // A sleeping agent takes several seconds to wake on Vercel, so wake it quietly once the page has settled.
   useEffect(() => {
@@ -89,6 +99,7 @@ export default function VoiceAgentWidget() {
   const stop = useCallback(async () => {
     const client = clientRef.current
     clientRef.current = null
+    convoRef.current = null
     if (client) {
       try { await client.disconnect() } catch { /* already closed */ }
     }
@@ -96,65 +107,120 @@ export default function VoiceAgentWidget() {
 
   useEffect(() => () => { void stop() }, [stop])
 
+  // One connection to the agent. `resume` carries the conversation over from the previous connection.
+  const connect = async (resume) => {
+    const [{ PipecatClient }, { WebSocketTransport, ProtobufFrameSerializer }, { default: Daily }] = await Promise.all([
+      import('@pipecat-ai/client-js'),
+      import('@pipecat-ai/websocket-transport'),
+      import('@daily-co/daily-js'),
+    ])
+    // The transport uses this microphone helper if it already exists. Made and loaded here so that it comes as a normal script file:
+    // its usual way runs downloaded text with eval, which the site's Content-Security-Policy (vercel.json) blocks. It has to be
+    // loaded before the transport starts the microphone, because the transport replaces these settings.
+    if (!Daily.getCallInstance()) await Daily.createCallObject({ dailyConfig: { avoidEval: true } }).load()
+    const convo = convoRef.current
+    const mine = () => clientRef.current === client
+    const client = new PipecatClient({
+      transport: new WebSocketTransport({
+        serializer: new ProtobufFrameSerializer(),
+        recorderSampleRate: 16000,
+        playerSampleRate: 24000,
+      }),
+      enableMic: !mutedRef.current,
+      enableCam: false,
+      callbacks: {
+        onBotReady: () => {
+          if (!mine()) return
+          if (resume && convo?.token) client.sendClientMessage('resume', { token: convo.token })
+          setStatus('listening')
+        },
+        onBotStartedSpeaking: () => { if (mine()) setStatus('speaking') },
+        onBotStoppedSpeaking: () => { if (mine()) { setStatus('listening'); setLevel(0) } },
+        onDisconnected: () => { if (mine()) void onDropped() },
+        onRemoteAudioLevel: (level) => { if (mine() && statusRef.current === 'speaking') setLevel(level) },
+        onLocalAudioLevel: (level) => { if (mine() && statusRef.current === 'listening') setLevel(level) },
+        onServerMessage: (data) => {
+          if (!mine() || !data || typeof data !== 'object') return
+          const c = convoRef.current
+          if ((data.type === 'resume' || data.type === 'handover') && c && typeof data.token === 'string') {
+            c.token = data.token
+            c.session = typeof data.session === 'string' ? data.session : c.session
+            c.language = LANGUAGES.some((l) => l.code === data.language) ? data.language : c.language
+            if (data.type === 'handover') c.handover = true
+          } else if (data.type === 'end' && c) {
+            c.ended = true
+          } else if (data.type === 'unavailable') {
+            if (c) c.ended = true
+            if (typeof data.url === 'string' && data.url.startsWith('https://wa.me/')) setWhatsappUrl(data.url)
+            setError('Our voice assistant is unavailable right now. Please message us on WhatsApp.')
+          } else if (data.type === 'resumed' && c) {
+            c.resumes = 0
+          } else if (data.type === 'whatsapp' && typeof data.url === 'string' && data.url.startsWith('https://wa.me/')) {
+            // Only ever a wa.me link to our own number, built by the server.
+            setWhatsappUrl(data.url)
+            trackEvent('voice_agent_whatsapp_offered', { language })
+          }
+        },
+      },
+    })
+    clientRef.current = client
+    await client.connect({ wsUrl: wsUrl(resume ? convo.language : language, voice, resume ? convo.session : '') })
+  }
+
+  // The connection closed. Carry on in a new one unless the conversation really ended.
+  const onDropped = async () => {
+    clientRef.current = null
+    setLevel(0)
+    const c = convoRef.current
+    if (!c || c.ended || !c.token || c.resumes >= MAX_RESUMES) {
+      convoRef.current = null
+      setStatus('ended')
+      return
+    }
+    c.resumes += 1
+    const planned = c.handover
+    c.handover = false
+    if (!planned) await sleep(400 * c.resumes)
+    if (convoRef.current !== c) return // the visitor hung up meanwhile
+    try {
+      await connect(true)
+    } catch {
+      if (convoRef.current === c) void onDropped()
+    }
+  }
+
   const start = async () => {
     setError('')
     setWhatsappUrl('')
     setMuted(false)
+    mutedRef.current = false
     setSeconds(0)
     setStatus('connecting')
     trackEvent('voice_agent_start', { language, voice })
-    try {
-      const [{ PipecatClient }, { WebSocketTransport, ProtobufFrameSerializer }, { default: Daily }] = await Promise.all([
-        import('@pipecat-ai/client-js'),
-        import('@pipecat-ai/websocket-transport'),
-        import('@daily-co/daily-js'),
-      ])
-      // The transport uses this microphone helper if it already exists. Made and loaded here so that it comes as a normal script file:
-      // its usual way runs downloaded text with eval, which the site's Content-Security-Policy (vercel.json) blocks. It has to be
-      // loaded before the transport starts the microphone, because the transport replaces these settings.
-      if (!Daily.getCallInstance()) await Daily.createCallObject({ dailyConfig: { avoidEval: true } }).load()
-      const client = new PipecatClient({
-        transport: new WebSocketTransport({
-          serializer: new ProtobufFrameSerializer(),
-          recorderSampleRate: 16000,
-          playerSampleRate: 24000,
-        }),
-        enableMic: true,
-        enableCam: false,
-        callbacks: {
-          onBotReady: () => setStatus('listening'),
-          onBotStartedSpeaking: () => setStatus('speaking'),
-          onBotStoppedSpeaking: () => { setStatus('listening'); setLevel(0) },
-          onDisconnected: () => {
-            clientRef.current = null
-            setLevel(0)
-            setStatus('ended')
-          },
-          onRemoteAudioLevel: (level) => { if (statusRef.current === 'speaking') setLevel(level) },
-          onLocalAudioLevel: (level) => { if (statusRef.current === 'listening') setLevel(level) },
-          onServerMessage: (data) => {
-            // Only ever a wa.me link to our own number, built by the server.
-            if (data?.type === 'whatsapp' && typeof data.url === 'string' && data.url.startsWith('https://wa.me/')) {
-              setWhatsappUrl(data.url)
-              trackEvent('voice_agent_whatsapp_offered', { language })
-            }
-          },
-          onError: () => setError('Something went wrong. Please try again.'),
-        },
-      })
-      clientRef.current = client
-      await client.connect({ wsUrl: wsUrl(language, voice) })
-    } catch (e) {
-      clientRef.current = null
-      setStatus('idle')
-      const msg = String(e?.message || e || '')
-      setError(
-        /permission|NotAllowed|denied/i.test(msg)
-          ? 'Please allow microphone access to talk to us.'
-          : /429|busy|503/.test(msg)
-            ? 'Our assistant is busy right now. Please message us on WhatsApp.'
-            : 'Could not connect. Please try again, or message us on WhatsApp.',
-      )
+    convoRef.current = { token: '', session: '', language, ended: false, handover: false, resumes: 0 }
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await connect(false)
+        return
+      } catch (e) {
+        clientRef.current = null
+        const msg = String(e?.message || e || '')
+        // All assistants on one server busy: another try usually lands on a free one.
+        if (/429|busy|503|1013/i.test(msg) && attempt < 2 && convoRef.current) {
+          await sleep(1200 * (attempt + 1))
+          continue
+        }
+        convoRef.current = null
+        setStatus('idle')
+        setError(
+          /permission|NotAllowed|denied/i.test(msg)
+            ? 'Please allow microphone access to talk to us.'
+            : /429|busy|503|1013/i.test(msg)
+              ? 'Our assistant is busy right now. Please message us on WhatsApp.'
+              : 'Could not connect. Please try again, or message us on WhatsApp.',
+        )
+        return
+      }
     }
   }
 

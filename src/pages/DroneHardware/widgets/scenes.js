@@ -2,22 +2,13 @@
 // Units are about a millimetre. x runs along the part, y is up. The scenes made with our real motor, ESC and drone are in partScenes.js.
 
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { flatArrow } from '../../../components/three/flatArrow.js'
 import { flowWire, groundShadow, label, weaveTexture } from './drawing.js'
 
 const TAU = Math.PI * 2
 
 // an arrow whose tip is at the origin and which points down the -y axis
-function makeArrow(THREE, color, length = 22) {
-  const g = new THREE.Group()
-  const mat = new THREE.MeshBasicMaterial({ color })
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(3.6, 8, 14), mat)
-  cone.rotation.x = Math.PI
-  cone.position.y = 4
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, length - 8, 10), mat)
-  shaft.position.y = 8 + (length - 8) / 2
-  g.add(cone, shaft)
-  return g
-}
+const makeArrow = (THREE, color, length = 22) => flatArrow(THREE, color).through([[0, length, 0], [0, 0, 0]], 2.8, 10)
 
 const drop = (u, tip) => (u < 0 ? 0 : (tip * (3 * u * u - u * u * u)) / 2)
 
